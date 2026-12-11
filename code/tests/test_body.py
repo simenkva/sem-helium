@@ -59,3 +59,28 @@ def test_truncation_in_K_is_variational():
     full = solve(BodyProblem(lu, lv, J=1), shift=-2.2).energies[0]
     k0 = solve(BodyProblem(lu, lv, J=1, K_max=0), shift=-2.2).energies[0]
     assert full < k0
+
+
+# 2p^2 3P^e for infinite mass, Chi, Hsiang and Sheng (2006), table 8.
+MEAN_PP3 = {"1/r1": 0.41809816667770, "1/r12": 0.2513923553540, "r1": 3.089879033146,
+            "r12": 4.676371886388, "r1^2": 11.79098787761, "r12^2": 25.06816973162}
+
+
+def test_expectation_values_agree_with_the_laboratory_frame_at_J0():
+    lu, lv = small()
+    body = solve(BodyProblem(lu, lv, J=0), shift=-2.95).state(0)
+    lab = solve(Problem(lu, lv, J=0), shift=-2.95).state(0)
+    mb, ml = body.mean_values(), lab.mean_values()
+    for key in ml:
+        assert mb[key] == pytest.approx(ml[key], rel=1e-12)
+    assert body.virial_ratio() == pytest.approx(lab.virial_ratio(), rel=1e-12)
+
+
+def test_expectation_values_2p2():
+    """Mean values of the unnatural-parity state against the literature."""
+    lu, lv = small()
+    state = solve(BodyProblem(lu, lv, exchange=-1, J=1, parity=-1), shift=-0.75).state(0)
+    values = state.mean_values()
+    for key, exact in MEAN_PP3.items():
+        assert values[key] == pytest.approx(exact, rel=2e-3)
+    assert state.virial_ratio() == pytest.approx(2, abs=1e-3)

@@ -109,8 +109,7 @@ class State:
 
     def expect(self, poly):
         """<f> for a function f of the distances, given as poly = W f (a polynomial)."""
-        degree = max(poly.shape) - 1 + 2 * self.problem.J
-        form = self.problem.scalar_form(poly, self.problem.moments(kmax=max(degree, 2)))
+        form = self.problem.expectation_form(poly)
         return self.vector @ (form @ self.vector)
 
     def mean_values(self):

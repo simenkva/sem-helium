@@ -423,6 +423,11 @@ class Problem:
             moments,
         )
 
+    def expectation_form(self, poly):
+        """``scalar_form`` with u and v moments exact for the degree of poly."""
+        degree = max(poly.shape) - 1 + 2 * self.J
+        return self.scalar_form(poly, self.moments(kmax=max(degree, 2)))
+
     @cached_property
     def M(self):
         nodal = None

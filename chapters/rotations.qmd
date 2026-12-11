@@ -267,6 +267,21 @@ The two frames are equally accurate at low degree. At $p=6$ the body frame is be
 
 The state $2p^2\,{}^3P^e$ is the lowest of unnatural parity. Its single component $K=1$ costs half as many unknowns as a natural-parity P state. Its energy converges at the same rate, to $6\times10^{-6}$ at $p=6$. With $u$ elements extending to 10 bohr (boundaries $0,0.5,2,5,10$) and the same degree, the energy is $-0.7104996$, with an error of $5.8\times10^{-7}$.
 
+**Expectation values.** A function $f(r_{12},r_1,r_2)$ of the distances commutes with rotations, so its matrix is diagonal in $K$. By @eq-rot-norm it is $\int h^{2k}f\chi\chi'$ in units of $W\,du\,dv\,dw$, the mass matrix with the extra factor $f$. `BodyProblem.scalar_form` assembles it with the quadrature of the mass, so `State.expect`, the mean values and the virial ratio work in both frames. At $J=0$ the two frames give the same values to $10^{-14}$. @tbl-rot-expectation shows the P states and $2p^2\,{}^3P^e$.
+
+| | $2\,^1P$ body | $2\,^1P$ lab | $2\,^3P$ body | $2\,^3P$ lab | $2p^2\,{}^3P^e$ body | $2p^2\,{}^3P^e$ reference |
+|:--|--:|--:|--:|--:|--:|--:|
+| $\langle r_1\rangle$ | 2.910691 | 2.910656 | 2.673951 | 2.673957 | 3.0898793 | 3.0898790 |
+| $\langle r_{12}\rangle$ | 5.138343 | 5.138272 | 4.699933 | 4.699945 | 4.6763722 | 4.6763719 |
+| $\langle r_1^2\rangle$ | 15.76514 | 15.76478 | 13.21143 | 13.21151 | 11.790990 | 11.790988 |
+| $\langle r_{12}^2\rangle$ | 31.59750 | 31.59678 | 26.64217 | 26.64234 | 25.068173 | 25.068170 |
+| $\langle 1/r_1\rangle$ | 1.123174 | 1.123177 | 1.133242 | 1.133241 | 0.41809812 | 0.41809817 |
+| $\langle 1/r_{12}\rangle$ | 0.245017 | 0.245023 | 0.266641 | 0.266641 | 0.25139233 | 0.25139236 |
+
+: Mean values in bohr powers, per electron. P states at $p=6$ on the mesh of @tbl-rot-body graded further toward the axes ($u$ boundaries $0,0.05,0.25,1,3,7,12$; $v$ and $w$ boundaries $0,0.01,0.05,0.25,1,3,7,14,25$). $2p^2\,{}^3P^e$ at $p=7$ on the mesh above, with the full degree in every element; its energy error is $2\times10^{-8}$. Reference: @chi2006. {#tbl-rot-expectation}
+
+Expectation values converge at first order in the error of the wavefunction, not at second order like the energy, so they test the components $\chi_K$ themselves. The two frames agree to $3\times10^{-6}$ relative for the triplet and to $3\times10^{-5}$ for the singlet, which again converges more slowly in the body frame. For $2p^2\,{}^3P^e$ the error falls from $4\times10^{-5}$ at $p=5$ to $2\times10^{-6}$ at $p=6$ and $1\times10^{-7}$ at $p=7$. The virial ratio deviates from 2 by $2\times10^{-7}$ at $p=7$.
+
 **Truncation in $K$.** Dropping $|K|=1$ from the $2P$ states raises both energies by $0.049\,E_\mathrm h$ at $p=6$, although $|K|=1$ carries only 2 to 5 % of the norm. @tbl-rot-truncation shows the same experiment for $3\,^1D$, the lowest $^1D$ state, with $J=2$.
 
 | $K_\mathrm{max}$ | error |

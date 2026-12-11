@@ -72,6 +72,18 @@ def _power(poly, n):
     return out
 
 
+def scalar_forms(channels, poly):
+    """Forms of a function f(r12, r1, r2) of the distances, given as poly = W f.
+
+    f commutes with rotations, so it is diagonal in K. The pairs +-K contribute
+    equally, and (@eq-rot-norm) the term of channel K is m_K W f h^2k chi chi'
+    with m_0 = 1 and m_K = 2 for K > 0. f = 1 gives the mass form.
+    """
+    four_A2 = 4 * area_squared()
+    return {(a, a): [((1 if K == 0 else 2) * _mul(poly, _power(four_A2, K)), 2 * K, None, None)]
+            for a, K in enumerate(channels)}
+
+
 def body_forms(system, J, channels, parity=1):
     """Weak forms {(a, b): [(numerator, p, test dir, trial dir), ...]}.
 
@@ -80,7 +92,7 @@ def body_forms(system, J, channels, parity=1):
     ``channels`` are the independent |K|; ``parity`` is +1 for natural parity
     (Phi_-K = (-1)^K Phi_K) and -1 for unnatural parity (Phi_-K = -(-1)^K Phi_K).
     The returned forms are those of 2T + 2V and of the mass, as two dicts, and
-    include the factor 2 of the pairs +-K.
+    include the factor 2 of the pairs +-K. The mass equals ``scalar_forms(channels, W)``.
     """
     r12, r1, r2 = distance_polynomials()
     W, P = weight_and_potential(system.Z)
@@ -308,9 +320,23 @@ class BodyProblem:
                 full[off[a] : off[a + 1], off[b] : off[b + 1]] += S[a].T @ (S[b].T @ X.T).T
         return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
 
+    def scalar_form(self, poly):
+        """Matrix of a function of the distances, given as poly = W * function.
+
+        The u moments are chosen exact for the degree of poly, so this also serves
+        as ``expectation_form`` for ``State.expect``.
+        """
+        return self._assemble(scalar_forms(self.channels, poly))
+
+    expectation_form = scalar_form
+
     @cached_property
     def M(self):
         return self._assemble(self._forms[1])
+
+    @cached_property
+    def V(self):
+        return self.scalar_form(weight_and_potential(self.system.Z)[1])
 
     @cached_property
     def A(self):

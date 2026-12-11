@@ -8,6 +8,8 @@ Stages:
     body     P states and 2p^2 3P^e solved in the body frame along R (helium_sem.body),
              against the laboratory frame; writes figures/data/body_frame.json
     truncation  3 1D with |K| <= K_max in the body frame; writes body_truncation.json
+    expectation  mean values of distances in the body frame (BodyProblem.scalar_form)
+             against the laboratory frame; writes figures/data/body_expectation.json
 
 Usage: python scripts/rotations.py [stage ...]
 """
@@ -413,7 +415,54 @@ def truncation():
                                  lab=lab, lab_error=lab - exact))
 
 
-STAGES = dict(check=check, weights=weights, body=body, truncation=truncation)
+# 2p^2 3P^e, infinite mass: Chi, Hsiang and Sheng (2006), table 8. Their r2 is our
+# r1 (electron-nucleus) and their r1 our r12.
+MEAN_2P2 = {"1/r1": 0.41809816667770, "1/r12": 0.2513923553540, "r1": 3.089879033146,
+            "r12": 4.676371886388, "r1^2": 11.79098787761, "r12^2": 25.06816973162}
+
+
+def expectation():
+    """<r1>, <r12>, <1/r1>, ... in both frames, graded meshes, by degree."""
+    import time
+
+    from helium_sem import Problem, solve
+    from helium_sem.body import BodyProblem
+
+    rows = []
+    for p in (5, 6, 7):
+        meshes = {
+            # Graded towards both axes, where the body frame needs it (@sec-rot-implementation).
+            1: (Line((0, 0.05, 0.25, 1, 3, 7, 12), (p,) * 4 + (p - 1, p - 2)),
+                Line((0, 0.01, 0.05, 0.25, 1, 3, 7, 14, 25), (p,) * 7 + (p - 1,))),
+            # 2p^2 is compact and needs full degree out to 10 bohr in u.
+            -1: (Line((0, 0.5, 2, 5, 10), (p,) * 4),
+                 Line((0, 0.05, 0.25, 1, 3, 7, 14, 25), (p,) * 7)),
+        }
+        cases = (("2 1P", 1, 1, -2.2), ("2 3P", -1, 1, -2.2), ("2p2 3Pe", -1, -1, -0.75))
+        for name, exchange, parity, shift in cases:
+            if p == 7 and parity > 0:
+                continue  # beyond the memory of a laptop for the P states
+            lu, lv = meshes[parity]
+            frames = [("body", BodyProblem(lu, lv, exchange=exchange, J=1, parity=parity))]
+            if parity > 0:
+                frames.append(("lab", Problem(lu, lv, exchange=exchange, J=1)))
+            for frame, problem in frames:
+                t = time.time()
+                state = solve(problem, shift=shift).state(0)
+                row = dict(state=name, p=p, frame=frame, size=int(problem.size),
+                           energy=float(state.energy),
+                           error=float(state.energy) - REF_BODY[name],
+                           virial=float(state.virial_ratio()))
+                row.update({k: float(v) for k, v in state.mean_values().items()})
+                row["time"] = time.time() - t
+                rows.append(row)
+                print(row, flush=True)
+                save("body_expectation", dict(references=REF_BODY, mean_2p2=MEAN_2P2,
+                                              rows=rows))
+
+
+STAGES = dict(check=check, weights=weights, body=body, truncation=truncation,
+              expectation=expectation)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(STAGES):
