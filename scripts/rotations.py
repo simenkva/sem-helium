@@ -11,7 +11,8 @@ Stages:
     expectation  mean values of distances in the body frame (BodyProblem.scalar_form)
              against the laboratory frame; writes figures/data/body_expectation.json
     dipole   oscillator strengths S -> P in both frames, and the line 2p^2 3P^e ->
-             1s2p 3P^o; writes figures/data/body_dipole.json
+             1s2p 3P^o, in the length and (body frame) velocity gauges; writes
+             figures/data/body_dipole.json
 
 Usage: python scripts/rotations.py [stage ...]
 """
@@ -290,6 +291,71 @@ def check_dipole(Jf, Ji, n=12):
     return dict(Jf=Jf, Ji=Ji, max_error=err / scale)
 
 
+def check_velocity(Jf, Ji, n=10, step=1e-5):
+    """As check_dipole for grad_r: lab gradient by central differences in 6D against
+    g^0_K = d_z Phi_K, g^(+-1)_K = -+(d_h -+ K/h) Phi_K / sqrt(2) in the frame along R."""
+    from numpy.polynomial.legendre import leggauss
+
+    from helium_sem.rotations import clebsch_gordan
+
+    Rlen, h0, z0 = rng.uniform(0.5, 2), rng.uniform(0.3, 2), rng.uniform(-1, 1)
+    coef = {(J, K): rng.normal(size=4) for J in {Ji, Jf} for K in range(-J, J + 1)}
+
+    def phi(J, K, h, z):
+        a, b, c, d = coef[J, K]
+        return h ** abs(K) * (a + b * z + c * h**2 + d * z * h) * np.exp(-0.3 * h**2 - 0.2 * z**2)
+
+    def body_g(J, K, mu):
+        dh = (phi(J, K, h0 + step, z0) - phi(J, K, h0 - step, z0)) / (2 * step)
+        dz = (phi(J, K, h0, z0 + step) - phi(J, K, h0, z0 - step)) / (2 * step)
+        if mu == 0:
+            return dz
+        return -mu * (dh - mu * K * phi(J, K, h0, z0) / h0) / np.sqrt(2)
+
+    def psi(J, Rv, rv):
+        """Psi_JM for all M at a configuration, frame along R."""
+        Rm, _ = body_frame(Rv, rv)
+        Om = euler_zyz(Rm)
+        z = rv @ Rv / np.linalg.norm(Rv)
+        h = np.linalg.norm(rv - z * Rv / np.linalg.norm(Rv))
+        return np.array([sum(np.conj(wigner_D(J, M, K, *Om)) * phi(J, K, h, z)
+                             for K in range(-J, J + 1)) for M in range(-J, J + 1)])
+
+    R0, r0 = np.array([0.0, 0.0, Rlen]), np.array([h0, 0.0, z0])
+    xa = 2 * np.pi * np.arange(2 * n) / (2 * n)
+    xb, wb = leggauss(n)
+    total = np.zeros((2 * Jf + 1, 2 * Ji + 1, 3), complex)  # (M', M, q)
+    for al in xa:
+        for cb, w in zip(xb, wb):
+            be = np.arccos(cb)
+            for ga in xa:
+                Q = rotation_zyz(al, be, ga)
+                Rv, rv = Q @ R0, Q @ r0
+                grad = []
+                for e in np.eye(3):
+                    grad.append((psi(Ji, Rv, rv + step * e) - psi(Ji, Rv, rv - step * e))
+                                / (2 * step))
+                gx, gy, gz = grad
+                comps = {1: -(gx + 1j * gy) / np.sqrt(2), 0: gz, -1: (gx - 1j * gy) / np.sqrt(2)}
+                pf = np.conj(psi(Jf, Rv, rv))
+                for iq, q in enumerate((-1, 0, 1)):
+                    total[:, :, iq] += w * np.outer(pf, comps[q])
+    total *= (2 * np.pi / (2 * n)) ** 2
+    err, scale = 0.0, 0.0
+    for M in range(-Ji, Ji + 1):
+        for iq, q in enumerate((-1, 0, 1)):
+            Mf = M + q
+            if abs(Mf) > Jf:
+                continue
+            body = sum(clebsch_gordan(Ji, K, 1, mu, Jf, K + mu) * phi(Jf, K + mu, h0, z0)
+                       * body_g(Ji, K, mu)
+                       for K in range(-Ji, Ji + 1) for mu in (-1, 0, 1) if abs(K + mu) <= Jf)
+            body *= 8 * np.pi**2 / (2 * Jf + 1) * clebsch_gordan(Ji, M, 1, q, Jf, Mf)
+            err = max(err, abs(total[Mf + Jf, M + Ji, iq] - body))
+            scale = max(scale, abs(body))
+    return dict(Jf=Jf, Ji=Ji, max_error=err / scale)
+
+
 def check_conventions():
     """Y_lm(Q x) = sum_k conj(D^l_mk(Q)) Y_lk(x) and d^J_{-K,K}(pi) = (-1)^(J+K)."""
     from scipy.special import sph_harm_y
@@ -326,6 +392,8 @@ def check():
     print(out["unnatural"])
     out["dipole"] = [check_dipole(Jf, Ji) for Jf, Ji in ((1, 0), (1, 1), (2, 1), (1, 2), (3, 2), (2, 2))]
     print(out["dipole"])
+    out["velocity"] = [check_velocity(Jf, Ji) for Jf, Ji in ((1, 0), (1, 1), (2, 1), (1, 2), (2, 2))]
+    print(out["velocity"])
     save("rotation_checks", out)
 
 
@@ -533,11 +601,14 @@ def dipole():
         up = solve(BodyProblem(lu, lv, J=1, parity=-1, exchange=-1), shift=-0.75).state(0)
         lo = solve(BodyProblem(lu, lv, J=1, exchange=-1), shift=-2.2).state(0)
         K = dipole_form(up.problem, lo.problem)
+        Kv = dipole_form(up.problem, lo.problem, "velocity")
         S, dE = line_strength(up, lo, K), up.energy - lo.energy
         row = dict(p=p, size_2p2=int(up.problem.size), size_2P=int(lo.problem.size),
                    error_2p2=up.energy - REF_BODY["2p2 3Pe"],
                    error_2P=lo.energy - REF_BODY["2 3P"], S=S,
                    f=oscillator_strength(up, lo, K),
+                   S_velocity=line_strength(up, lo, Kv, "velocity"),
+                   f_velocity=oscillator_strength(up, lo, Kv, "velocity"),
                    A=4 / 3 * ALPHA**3 * dE**3 * S / 3 / AU_TIME,
                    wavelength=2 * np.pi / (ALPHA * dE) * BOHR_ANGSTROM)
         row["time"] = time.time() - t
@@ -555,14 +626,18 @@ def dipole():
                 p_ = solve(P(lu, lv, J=1, exchange=exchange), shift=-2.2)
                 if frame == "body":
                     K = dipole_form(p_.problem, s_.problem)
+                    Kv = dipole_form(p_.problem, s_.problem, "velocity")
                     f[frame] = [oscillator_strength(p_.state(0), s_.state(i), K)
                                 for i in range(len(name))]
+                    f["velocity"] = [oscillator_strength(p_.state(0), s_.state(i), Kv, "velocity")
+                                     for i in range(len(name))]
                 else:
                     K = lab_form(p_.problem, s_.problem)
                     f[frame] = [lab_strength(p_.state(0), s_.state(i), K)
                                 for i in range(len(name))]
             for i, key in enumerate(name):
                 row = dict(p=p, transition=key, body=f["body"][i], lab=f["lab"][i],
+                           body_velocity=f["velocity"][i],
                            reference=REF_F[key], time=time.time() - t)
                 out["oscillator"].append(row)
                 print(row, flush=True)

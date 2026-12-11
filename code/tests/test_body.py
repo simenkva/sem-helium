@@ -129,3 +129,38 @@ def test_line_2p2_to_2P():
     lo = solve(BodyProblem(lu, lv, J=1, exchange=-1), shift=-2.2).state(0)
     assert line_strength(up, lo) == pytest.approx(0.570874, rel=1e-3)
     assert line_strength(lo, up) == pytest.approx(line_strength(up, lo), rel=1e-12)
+
+
+@pytest.mark.parametrize("final, initial", [((1, 1), (0, 1)), ((2, 1), (1, 1)),
+                                            ((1, -1), (1, 1)), ((3, -1), (2, -1))])
+def test_velocity_form_is_antihermitian(final, initial):
+    """grad_r is anti-Hermitian: the magnitudes of the two orders agree, with the
+    opposite relative sign to the Hermitian length form."""
+    lu = Line((0, 0.2, 1, 3, 8), (3,) * 4)
+    lv = Line((0, 0.04, 0.2, 1, 3, 7, 14, 25), (3,) * 7)
+    (Jf, pf), (Ji, pi) = final, initial
+    f = BodyProblem(lu, lv, J=Jf, parity=pf, exchange=1)
+    i = BodyProblem(lu, lv, J=Ji, parity=pi, exchange=1)
+    rng = np.random.default_rng(4)
+    x, y = rng.normal(size=f.size), rng.normal(size=i.size)
+    out = {}
+    for gauge in ("length", "velocity"):
+        forward = np.sqrt(2 * Ji + 1) * (x @ (dipole_form(f, i, gauge) @ y))
+        backward = np.sqrt(2 * Jf + 1) * (y @ (dipole_form(i, f, gauge) @ x))
+        assert abs(forward) == pytest.approx(abs(backward), rel=1e-12)
+        out[gauge] = np.sign(forward * backward)
+    assert out["length"] == -out["velocity"]
+
+
+def test_velocity_gauge():
+    """Length and velocity forms agree as the states converge."""
+    lu, lv = small()
+    s = solve(BodyProblem(lu, lv, J=0), shift=-2.95).state(0)
+    p = solve(BodyProblem(lu, lv, J=1), shift=-2.2).state(0)
+    assert abs(oscillator_strength(p, s, gauge="velocity") - 0.2761647039) < 1e-2
+    up = solve(BodyProblem(lu, lv, J=1, parity=-1, exchange=-1), shift=-0.75).state(0)
+    lo = solve(BodyProblem(lu, lv, J=1, exchange=-1), shift=-2.2).state(0)
+    assert line_strength(up, lo, gauge="velocity") == pytest.approx(0.570874, rel=3e-3)
+    # The velocity line strength, too, is symmetric in the two states.
+    assert line_strength(lo, up, gauge="velocity") == pytest.approx(
+        line_strength(up, lo, gauge="velocity"), rel=1e-12)

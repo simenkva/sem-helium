@@ -295,27 +295,38 @@ for components scaled so that $\sum_K\int|\Phi_K|^2W\,du\,dv\,dw=1$, as the solv
 
 The reduction was checked independently: at random shapes the orientation integral of $\overline{\Psi'}r_q\Psi$, computed by quadrature over the Euler angles, agrees with @eq-rot-dipole to $1\times10^{-14}$ for six pairs $(J',J)$ with $J\le3$ (@tbl-rot-checks). The assembled forms satisfy the symmetry $(2J+1)X_{J'\leftarrow J}^2=(2J'+1)X_{J\leftarrow J'}^2$ to rounding for natural and unnatural parity up to $J=3$.
 
-@tbl-rot-dipole-sp compares the oscillator strengths of S–P transitions with the laboratory frame. Both frames use the same mesh, and the S states in the body frame are the single component $K=0$. The pattern is that of the energies: the body frame is less accurate for the singlets, whose coalescence lies on its singular line, and more accurate for the triplet.
+**Velocity form.** From $[H,\mathbf r]=-\nabla_{\mathbf r}/\mu_r$, eigenstates satisfy $\langle f|\mathbf r|i\rangle=-\langle f|\nabla_{\mathbf r}|i\rangle/\bigl(\mu_r(E_f-E_i)\bigr)$. This velocity form of $X$ weights the wavefunction differently, and it agrees with the length form only to the extent that the states are exact. In the body frame, $\nabla_{\mathbf r}$ has a part that the coordinates do not show. Moving $\mathbf r$ within the $x'z'$ plane at fixed $\mathbf R$ leaves the frame unchanged, and gives the derivatives $\partial_h$ and $\partial_z$. Moving it by $\delta y'$ out of the plane rotates the frame about $z'$ by $\delta y'/h$, under which $D^{J*}_{MK}$ gains the phase $e^{iK\phi}$. The body components of the gradient are therefore
 
-| Transition | body frame | laboratory frame | reference |
-|:--|--:|--:|--:|
-| $1\,^1S\to2\,^1P$ | 0.276 147 | 0.276 163 | 0.276 165 |
-| $2\,^1S\to2\,^1P$ | 0.376 468 | 0.376 443 | 0.376 440 |
-| $2\,^3S\to2\,^3P$ | 0.539 089 | 0.539 096 | 0.539 086 |
+$$
+(\nabla_{\mathbf r})'_0=\partial_z,\qquad
+(\nabla_{\mathbf r})'_{\pm1}=\mp\frac1{\sqrt2}\Bigl(\partial_h\mp\frac Kh\Bigr),
+$$ {#eq-rot-gradient}
 
-: Length-gauge oscillator strengths at $p=6$, with full degree in every element, on $u$ boundaries $0,0.05,0.25,1,3,7,12$ and $v$, $w$ boundaries $0,0.01,0.05,0.25,1,3,7,14,25$. References as in @tbl-eigen-oscillator. {#tbl-rot-dipole-sp}
+and @eq-rot-dipole holds with $r'_\mu$ replaced by these operators acting on $\Phi_K$. On $\Phi_K=h^{|K|}\chi_K$ the ladder operators are regular: $(\partial_h\mp K/h)$ removes or doubles the term $|K|h^{|K|-1}\chi_K$. The distances give $\partial_h=h\,(r_1^{-1}\partial_{r_1}+r_2^{-1}\partial_{r_2})$ and $\partial_z=\bigl((z-\tfrac R2)/r_1\bigr)\partial_{r_1}+\bigl((z+\tfrac R2)/r_2\bigr)\partial_{r_2}$, because $r_{1,2}^2=\tfrac14R^2\mp Rz+h^2+z^2$. The weight $W$ cancels $1/r_1$ and $1/r_2$, and all powers of $h$ are again even. The coefficients remain rational with powers of $R$ in the denominators, now with a first derivative of the trial function.
+
+The rotation term was checked against finite differences in six dimensions. The orientation integral of $\overline{\Psi'}(\nabla_{\mathbf r})_q\Psi$ agrees with the body formula to $5\times10^{-11}$, the accuracy of the differences, for $(J',J)$ up to $(2,2)$ (@tbl-rot-checks). In the discrete space the assembled velocity forms are exactly anti-Hermitian. For random vectors $\sqrt{2J+1}\,X_{J'\leftarrow J}$ and $\sqrt{2J'+1}\,X_{J\leftarrow J'}$ agree in magnitude to $10^{-14}$, with the opposite relative sign to the length form, for every parity and $J\le3$. This is the integration by parts of $\nabla_{\mathbf r}$ holding on the mesh, including the faces of the octant.
+
+@tbl-rot-dipole-sp compares the oscillator strengths of S–P transitions with the laboratory frame. Both frames use the same mesh, and the S states in the body frame are the single component $K=0$. The pattern is that of the energies: the body frame is less accurate for the singlets, whose coalescence lies on its singular line, and more accurate for the triplet. The velocity form has errors of the same sign as the length form and about twice as large for the singlets, and of comparable size for the triplet.
+
+| Transition | body, length | body, velocity | laboratory, length | reference |
+|:--|--:|--:|--:|--:|
+| $1\,^1S\to2\,^1P$ | 0.276 147 | 0.276 127 | 0.276 163 | 0.276 165 |
+| $2\,^1S\to2\,^1P$ | 0.376 468 | 0.376 495 | 0.376 443 | 0.376 440 |
+| $2\,^3S\to2\,^3P$ | 0.539 089 | 0.539 084 | 0.539 096 | 0.539 086 |
+
+: Oscillator strengths at $p=6$, with full degree in every element, on $u$ boundaries $0,0.05,0.25,1,3,7,12$ and $v$, $w$ boundaries $0,0.01,0.05,0.25,1,3,7,14,25$. References as in @tbl-eigen-oscillator. {#tbl-rot-dipole-sp}
 
 The new case is the decay of $2p^2\,{}^3P^e$. It lies below the $\mathrm{He}^+(n=2)$ threshold and cannot autoionize, so it decays by emitting a photon. The only state below it that the dipole reaches with the same spin and the opposite parity is $1s2p\,{}^3P^o$. @tbl-rot-dipole gives the line on the mesh of @tbl-rot-dipole-sp.
 
-| $p$ | unknowns | $S$ | $f$ | $A$ ($10^{10}\,\mathrm s^{-1}$) | $\lambda$ (Å) |
-|--:|--:|--:|--:|--:|--:|
-| 4 | 12 672 + 24 576 | 0.570 860 | 0.180 458 | 1.173 28 | 320.300 |
-| 5 | 24 600 + 48 000 | 0.570 866 | 0.180 477 | 1.173 64 | 320.269 |
-| 6 | 42 336 + 82 944 | 0.570 874 | 0.180 481 | 1.173 67 | 320.268 |
+| $p$ | unknowns | $S$, length | $S$, velocity | $f$ | $A$ ($10^{10}\,\mathrm s^{-1}$) | $\lambda$ (Å) |
+|--:|--:|--:|--:|--:|--:|--:|
+| 4 | 12 672 + 24 576 | 0.570 860 | 0.570 126 | 0.180 458 | 1.173 28 | 320.300 |
+| 5 | 24 600 + 48 000 | 0.570 866 | 0.570 830 | 0.180 477 | 1.173 64 | 320.269 |
+| 6 | 42 336 + 82 944 | 0.570 874 | 0.570 873 | 0.180 481 | 1.173 67 | 320.268 |
 
-: The line $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$, nonrelativistic and for infinite nuclear mass. The unknowns are those of the two states. $S$ is the line strength of the orbital transition ($L=1\to1$) in atomic units, $f$ the absorption oscillator strength from $1s2p\,{}^3P^o$, $A=\tfrac43\alpha^3\Delta E^3S/3$ the emission rate, and $\lambda$ the wavelength from the computed $\Delta E$. {#tbl-rot-dipole}
+: The line $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$, nonrelativistic and for infinite nuclear mass. The unknowns are those of the two states. $S$ is the line strength of the orbital transition ($L=1\to1$) in atomic units, $f$ the absorption oscillator strength from $1s2p\,{}^3P^o$ and $A=\tfrac43\alpha^3\Delta E^3S/3$ the emission rate, both in the length gauge, and $\lambda$ the wavelength from the computed $\Delta E$. {#tbl-rot-dipole}
 
-The line strength changes by $1.5\times10^{-5}$ relative from $p=5$ to $p=6$, while the two energies improve twentyfold, to $6\times10^{-7}$ and $7\times10^{-7}$. The computed wavelength is $0.02$ Å shorter than the observed $320.2926$ Å [quoted in @mukherjee2004], a difference due to relativity, QED and the finite nuclear mass rather than to the discretization. We have not found a computed rate in the literature to compare with. In an independent-electron picture, either $2p$ electron can fall to $1s$ at the rate of $\mathrm{He}^+(2p)$, $1.00\times10^{10}\,\mathrm s^{-1}$, which after scaling with $\Delta E^3$ gives $1.7\times10^{10}\,\mathrm s^{-1}$. The computed rate is 30 % lower. A likely cause is that the spectator $2p$ electron is more compact in $2p^2$ than in $1s2p$, so its overlap with the final orbital is below one.
+The line strength changes by $1.5\times10^{-5}$ relative from $p=5$ to $p=6$, while the two energies improve twentyfold, to $6\times10^{-7}$ and $7\times10^{-7}$. The two gauges converge onto each other: they differ by $1.3\times10^{-3}$, $6\times10^{-5}$ and $2.6\times10^{-6}$ relative at $p=4$, 5 and 6. The velocity form tests the derivatives of both states, so this agreement checks the unnatural-parity state and its coupling independently of the length form. The computed wavelength is $0.02$ Å shorter than the observed $320.2926$ Å [quoted in @mukherjee2004], a difference due to relativity, QED and the finite nuclear mass rather than to the discretization. We have not found a computed rate in the literature to compare with. In an independent-electron picture, either $2p$ electron can fall to $1s$ at the rate of $\mathrm{He}^+(2p)$, $1.00\times10^{10}\,\mathrm s^{-1}$, which after scaling with $\Delta E^3$ gives $1.7\times10^{10}\,\mathrm s^{-1}$. The computed rate is 30 % lower. A likely cause is that the spectator $2p$ electron is more compact in $2p^2$ than in $1s2p$, so its overlap with the final orbital is below one.
 
 **Truncation in $K$.** Dropping $|K|=1$ from the $2P$ states raises both energies by $0.049\,E_\mathrm h$ at $p=6$, although $|K|=1$ carries only 2 to 5 % of the norm. @tbl-rot-truncation shows the same experiment for $3\,^1D$, the lowest $^1D$ state, with $J=2$.
 
@@ -343,6 +354,7 @@ All conventions and formulas of this chapter are checked by `scripts/rotations.p
 | unnatural-parity basis @eq-rot-unnatural: $K=0$ part | $J=1,2,3$ | $5\times10^{-14}$ |
 | norm of $2\,^1P$ and $2\,^3P$, @eq-rot-norm against orientation averages | both frames | 15 digits |
 | dipole reduction @eq-rot-dipole against orientation integrals | $(J',J)=(1,0),(1,1),(2,1),(1,2),(3,2),(2,2)$ | $1\times10^{-14}$ |
+| gradient @eq-rot-gradient against 6D differences, $h=10^{-5}$ | $(J',J)=(1,0),(1,1),(2,1),(1,2),(2,2)$ | $5\times10^{-11}$ |
 
 : Numerical checks of the rotation formulas. {#tbl-rot-checks}
 

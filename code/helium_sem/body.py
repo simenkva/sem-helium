@@ -370,20 +370,51 @@ def _sign(K, parity):
     return 1.0 if K >= 0 else parity * (-1.0) ** K
 
 
-def dipole_forms(final, initial):
-    """Forms of X = sum_K,mu <J K 1 mu | J' K+mu> int Phi'_(K+mu) r'_mu Phi_K W.
+def dipole_forms(final, initial, gauge="length"):
+    """Forms of X = sum_K,mu <J K 1 mu | J' K+mu> int Phi'_(K+mu) g^mu_K W.
 
-    ``final`` (J') and ``initial`` (J) are ``BodyProblem``s. In the body frame the
-    vector r from the electron midpoint to the nucleus has the spherical components
-    r'_0 = z and r'_(+-1) = -+h/sqrt(2), because r lies in the x'z' half-plane with
-    x' > 0 at the distance h from the z' axis (@eq-rot-height). With Phi_K =
-    h^k chi_K, the coefficients are rational: W (hR)^2k z R / R^(2k+1) for mu = 0 and
-    W (hR)^(n+1) / R^(n+1), n = k + |K'|, for mu = +-1 (n + 1 is even).
+    ``final`` (J') and ``initial`` (J) are ``BodyProblem``s; the trial functions are
+    those of ``initial``. In the length gauge g^mu_K = r'_mu Phi_K: in the frame along
+    R the vector r lies in the x'z' half-plane at the distance h from the z' axis
+    (@eq-rot-height), so r'_0 = z and r'_(+-1) = -+h/sqrt(2).
+
+    In the velocity gauge g^mu_K is the body component mu of grad_r applied to
+    conj(D^J_MK) Phi_K. Moving r in the x'z' plane at fixed R leaves the frame
+    unchanged; moving it along y' by dy rotates the frame about z' by dy/h, under
+    which conj(D^J_MK) gains the factor exp(i K phi). Hence
+
+        g^0_K = d_z Phi_K,    g^(+-1)_K = -+(d_h -+ K/h) Phi_K / sqrt(2),
+
+    with d_h and d_z at fixed R and the other in-plane coordinate. From
+    r1^2 = R^2/4 - R z + h^2 + z^2 and r2^2 = R^2/4 + R z + h^2 + z^2,
+    d_h = h (d_r1/r1 + d_r2/r2) and d_z = ((z - R/2)/r1) d_r1 + ((z + R/2)/r2) d_r2.
+    On Phi_K = h^k chi_K this gives
+
+        g^mu_K = -mu/sqrt(2) [(k - mu K) h^(k-1) chi + h^(k+1) (d_r1/r1 + d_r2/r2) chi],
+
+    and every power of h in the forms is again even.
     """
+    if gauge not in ("length", "velocity"):
+        raise ValueError("gauge must be 'length' or 'velocity'")
     r12, r1, r2 = distance_polynomials()
     W, _ = weight_and_potential(initial.system.Z)
     four_A2 = 4 * area_squared()
     z_num = (_mul(r2, r2) - _mul(r1, r1)) / 2  # z R
+    half_R2 = _mul(r12, r12) / 2
+    # W times the radial operators, with derivatives d_r1 (index 1) and d_r2 (index 2).
+    W_E = ((1, _mul(r12, r2)), (2, _mul(r12, r1)))  # W (d_r1/r1 + d_r2/r2)
+    W_F = ((1, _mul(r2, z_num - half_R2)), (2, _mul(r1, z_num + half_R2)))  # W d_z
+
+    def derivative_terms(coef, poly, p, radial):
+        """coef * poly / R^p times W (radial operator) chi, as forms on d_q_j chi."""
+        out = []
+        for d, factor in radial:
+            base = coef * _mul(poly, factor)
+            for j in range(3):
+                if B[j, d]:
+                    out.append((B[j, d] * base, p, None, j))
+        return out
+
     J, Jp = initial.J, final.J
     forms = {}
     for a, kp in enumerate(final.channels):
@@ -398,23 +429,33 @@ def dipole_forms(final, initial):
                     c *= _sign(Kp, final.parity) * _sign(K, initial.parity)
                     if not c:
                         continue
-                    if mu == 0:
+                    n = k + kp
+                    if gauge == "length" and mu == 0:
                         terms.append((c * _mul(W, _power(four_A2, k), z_num), 2 * k + 1,
                                       None, None))
-                    else:
-                        n = k + kp
+                    elif gauge == "length":
                         terms.append((-mu * c / np.sqrt(2) * _mul(W, _power(four_A2, (n + 1) // 2)),
                                       n + 1, None, None))
+                    elif mu == 0:
+                        terms += derivative_terms(c, _power(four_A2, k), 2 * k, W_F)
+                    else:
+                        coef = -mu * c / np.sqrt(2)
+                        if k - mu * K:
+                            terms.append(((k - mu * K) * coef * _mul(W, _power(four_A2, (n - 1) // 2)),
+                                          n - 1, None, None))
+                        terms += derivative_terms(coef, _power(four_A2, (n + 1) // 2), n + 1, W_E)
             if terms:
                 forms[a, b] = terms
     return forms
 
 
-def dipole_form(final, initial):
+def dipole_form(final, initial, gauge="length"):
     """Matrix K with X = c_final^T K c_initial, or None if the dipole cannot couple them.
 
-    The dipole conserves the exchange symmetry, changes the parity and changes J by
-    at most one, with J = 0 -> 0 forbidden. Both problems must use the same lines.
+    In the length gauge X is the integral of @eq-rot-dipole for r; in the velocity
+    gauge the same integral for grad_r. The dipole conserves the exchange symmetry,
+    changes the parity and changes J by at most one, with J = 0 -> 0 forbidden. Both
+    problems must use the same lines.
     """
     if (final.line_u, final.line_v, final.points) != (initial.line_u, initial.line_v,
                                                       initial.points):
@@ -424,32 +465,45 @@ def dipole_form(final, initial):
     if (final.exchange != initial.exchange or pi_final != -pi
             or abs(final.J - initial.J) > 1 or final.J == initial.J == 0):
         return None
-    forms = dipole_forms(final, initial)
+    forms = dipole_forms(final, initial, gauge)
     return _assemble(forms, final, initial) if forms else None
 
 
-def line_strength(state_final, state_initial, form=None):
+def reduced_r(state_final, state_initial, form=None, gauge="length"):
+    """X of @eq-rot-dipole, <J'||r||J> / sqrt(2J+1), for vectors with c^T M c = 1.
+
+    The velocity gauge uses [H, r] = -grad_r / mu_r, so that
+    <f| r |i> = -<f| grad_r |i> / (mu_r (E_f - E_i)) for eigenstates.
+    """
+    if form is None:
+        form = dipole_form(state_final.problem, state_initial.problem, gauge)
+    if form is None:
+        return 0.0
+    X = state_final.vector @ (form @ state_initial.vector)
+    if gauge == "velocity":
+        dE = state_final.energy - state_initial.energy
+        X = -state_initial.problem.system.inv_mu_r * X / dE
+    return X
+
+
+def line_strength(state_final, state_initial, form=None, gauge="length"):
     """S = |<J'||D||J>|^2 with D = x1 + x2 = -2 r, for vectors with c^T M c = 1.
 
     The angular integral of the three Wigner functions gives
     <J'M'| r_q |JM> = sqrt((2J+1)/(2J'+1)) <J M 1 q | J' M'> X, so
     <J'||r||J> = sqrt(2J+1) X in the convention of Edmonds; S is symmetric in the
-    two states.
+    two states. ``form`` must be ``dipole_form(final, initial, gauge)``.
     """
-    if form is None:
-        form = dipole_form(state_final.problem, state_initial.problem)
-    if form is None:
-        return 0.0
-    X = state_final.vector @ (form @ state_initial.vector)
+    X = reduced_r(state_final, state_initial, form, gauge)
     return 4 * (2 * state_initial.problem.J + 1) * X**2
 
 
-def oscillator_strength(state_a, state_b, form=None):
-    """Absorption oscillator strength (length form) from the lower to the upper state.
+def oscillator_strength(state_a, state_b, form=None, gauge="length"):
+    """Absorption oscillator strength from the lower to the upper state.
 
-    f = 2 dE S / (3 (2 J_lower + 1)). ``form`` must be ``dipole_form(a, b)``.
+    f = 2 dE S / (3 (2 J_lower + 1)). ``form`` must be ``dipole_form(a, b, gauge)``.
     """
-    S = line_strength(state_a, state_b, form)
+    S = line_strength(state_a, state_b, form, gauge)
     lower = state_a if state_a.energy < state_b.energy else state_b
     dE = abs(state_a.energy - state_b.energy)
     return 2 * dE * S / (3 * (2 * lower.problem.J + 1))
