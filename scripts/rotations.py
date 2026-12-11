@@ -10,6 +10,8 @@ Stages:
     truncation  3 1D with |K| <= K_max in the body frame; writes body_truncation.json
     expectation  mean values of distances in the body frame (BodyProblem.scalar_form)
              against the laboratory frame; writes figures/data/body_expectation.json
+    dipole   oscillator strengths S -> P in both frames, and the line 2p^2 3P^e ->
+             1s2p 3P^o; writes figures/data/body_dipole.json
 
 Usage: python scripts/rotations.py [stage ...]
 """
@@ -245,6 +247,49 @@ def check_unnatural(J, points=4):
     return dict(J=J, K0=k0, parity_relation=sym)
 
 
+def check_dipole(Jf, Ji, n=12):
+    """Orientation integral of conj(Psi'_J'M') r_q Psi_JM at one shape against
+    8 pi^2/(2J'+1) <J M 1 q|J' M'> sum <J K 1 mu|J' K+mu> conj(Phi'_K+mu) r'_mu Phi_K,
+    with r'_0 = z and r'_+-1 = -+h/sqrt(2) (helium_sem.body.dipole_forms)."""
+    from numpy.polynomial.legendre import leggauss
+
+    from helium_sem.rotations import clebsch_gordan
+
+    h, z = rng.uniform(0.3, 2), rng.uniform(-1, 1)
+    r0 = np.array([h, 0.0, z])  # r in the frame along R: x' > 0, y' = 0
+    rb = {0: z, 1: -h / np.sqrt(2), -1: h / np.sqrt(2)}
+    phi_i = {K: complex(*rng.normal(size=2)) for K in range(-Ji, Ji + 1)}
+    phi_f = {K: complex(*rng.normal(size=2)) for K in range(-Jf, Jf + 1)}
+    xa = 2 * np.pi * np.arange(2 * n) / (2 * n)  # trapezoid in alpha, gamma: exact
+    xb, wb = leggauss(n)
+    err, scale = 0.0, 0.0
+    for M in range(-Ji, Ji + 1):
+        for q in (-1, 0, 1):
+            Mf = M + q
+            if abs(Mf) > Jf:
+                continue
+            total = 0j
+            for al in xa:
+                for cb, w in zip(xb, wb):
+                    be = np.arccos(cb)
+                    for ga in xa:
+                        x = rotation_zyz(al, be, ga) @ r0
+                        rq = {1: -(x[0] + 1j * x[1]) / np.sqrt(2), 0: x[2],
+                              -1: (x[0] - 1j * x[1]) / np.sqrt(2)}[q]
+                        psi_i = sum(np.conj(wigner_D(Ji, M, K, al, be, ga)) * v
+                                    for K, v in phi_i.items())
+                        psi_f = sum(np.conj(wigner_D(Jf, Mf, K, al, be, ga)) * v
+                                    for K, v in phi_f.items())
+                        total += w * np.conj(psi_f) * rq * psi_i
+            total *= (2 * np.pi / (2 * n)) ** 2
+            body = sum(clebsch_gordan(Ji, K, 1, mu, Jf, K + mu) * np.conj(phi_f[K + mu])
+                       * rb[mu] * phi_i[K]
+                       for K in phi_i for mu in (-1, 0, 1) if abs(K + mu) <= Jf)
+            body *= 8 * np.pi**2 / (2 * Jf + 1) * clebsch_gordan(Ji, M, 1, q, Jf, Mf)
+            err, scale = max(err, abs(total - body)), max(scale, abs(body))
+    return dict(Jf=Jf, Ji=Ji, max_error=err / scale)
+
+
 def check_conventions():
     """Y_lm(Q x) = sum_k conj(D^l_mk(Q)) Y_lk(x) and d^J_{-K,K}(pi) = (-1)^(J+K)."""
     from scipy.special import sph_harm_y
@@ -279,6 +324,8 @@ def check():
     print(out["harmonics"])
     out["unnatural"] = [check_unnatural(J) for J in (1, 2, 3)]
     print(out["unnatural"])
+    out["dipole"] = [check_dipole(Jf, Ji) for Jf, Ji in ((1, 0), (1, 1), (2, 1), (1, 2), (3, 2), (2, 2))]
+    print(out["dipole"])
     save("rotation_checks", out)
 
 
@@ -461,8 +508,69 @@ def expectation():
                                               rows=rows))
 
 
+# Length form, infinite mass: Sims, Padhy and Ruiz (2026) for the singlets, the
+# extrapolated value of Zhang et al. (2015) for the triplet (@tbl-eigen-oscillator).
+REF_F = {"1 1S-2 1P": 0.2761647039, "2 1S-2 1P": 0.3764402880, "2 3S-2 3P": 0.5390864}
+ALPHA, AU_TIME = 7.2973525693e-3, 2.4188843265864e-17  # CODATA 2022
+BOHR_ANGSTROM = 0.529177210544
+
+
+def dipole():
+    """Body-frame dipole couplings (helium_sem.body.dipole_form) by degree."""
+    import time
+
+    from helium_sem import Problem, solve
+    from helium_sem.body import BodyProblem, dipole_form, line_strength, oscillator_strength
+    from helium_sem.dipole import dipole_form as lab_form
+    from helium_sem.dipole import oscillator_strength as lab_strength
+
+    out = dict(references=REF_F, oscillator=[], line_2p2=[])
+    for p in (4, 5, 6):
+        lu = Line((0, 0.05, 0.25, 1, 3, 7, 12), (p,) * 6)
+        lv = Line((0, 0.01, 0.05, 0.25, 1, 3, 7, 14, 25), (p,) * 8)
+        t = time.time()
+        # Unnatural parity: 2p^2 3P^e -> 1s2p 3P^o, the only state the lab frame lacks.
+        up = solve(BodyProblem(lu, lv, J=1, parity=-1, exchange=-1), shift=-0.75).state(0)
+        lo = solve(BodyProblem(lu, lv, J=1, exchange=-1), shift=-2.2).state(0)
+        K = dipole_form(up.problem, lo.problem)
+        S, dE = line_strength(up, lo, K), up.energy - lo.energy
+        row = dict(p=p, size_2p2=int(up.problem.size), size_2P=int(lo.problem.size),
+                   error_2p2=up.energy - REF_BODY["2p2 3Pe"],
+                   error_2P=lo.energy - REF_BODY["2 3P"], S=S,
+                   f=oscillator_strength(up, lo, K),
+                   A=4 / 3 * ALPHA**3 * dE**3 * S / 3 / AU_TIME,
+                   wavelength=2 * np.pi / (ALPHA * dE) * BOHR_ANGSTROM)
+        row["time"] = time.time() - t
+        out["line_2p2"].append(row)
+        print(row, flush=True)
+        if p == 4:
+            continue
+        # S -> P in both frames on the same mesh.
+        for exchange, shift_S, name in ((1, -2.95, ("1 1S-2 1P", "2 1S-2 1P")),
+                                        (-1, -2.2, ("2 3S-2 3P",))):
+            t = time.time()
+            f = {}
+            for frame, P in (("body", BodyProblem), ("lab", Problem)):
+                s_ = solve(P(lu, lv, J=0, exchange=exchange), k=len(name), shift=shift_S)
+                p_ = solve(P(lu, lv, J=1, exchange=exchange), shift=-2.2)
+                if frame == "body":
+                    K = dipole_form(p_.problem, s_.problem)
+                    f[frame] = [oscillator_strength(p_.state(0), s_.state(i), K)
+                                for i in range(len(name))]
+                else:
+                    K = lab_form(p_.problem, s_.problem)
+                    f[frame] = [lab_strength(p_.state(0), s_.state(i), K)
+                                for i in range(len(name))]
+            for i, key in enumerate(name):
+                row = dict(p=p, transition=key, body=f["body"][i], lab=f["lab"][i],
+                           reference=REF_F[key], time=time.time() - t)
+                out["oscillator"].append(row)
+                print(row, flush=True)
+        save("body_dipole", out)
+
+
 STAGES = dict(check=check, weights=weights, body=body, truncation=truncation,
-              expectation=expectation)
+              expectation=expectation, dipole=dipole)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(STAGES):

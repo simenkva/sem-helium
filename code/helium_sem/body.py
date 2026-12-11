@@ -52,6 +52,7 @@ from .operators import (
     weight_and_potential,
     weighted_metric,
 )
+from .rotations import clebsch_gordan
 
 
 def _linear(cu, cv, cw):
@@ -244,6 +245,21 @@ def _assemble_vw(terms, quad, n):
     return out
 
 
+def _assemble(forms, test, trial):
+    """KroneckerSum of forms {(a, b): terms}, channel a of ``test``, b of ``trial``."""
+    n = test.line_v.size
+    St, Ss = test.symmetrizers, trial.symmetrizers
+    ot, os_ = test.channel_offsets, trial.channel_offsets
+    kmax = max(trim(poly).shape[0] - 1 for terms in forms.values() for poly, *_ in terms)
+    Tu = test.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2)
+    blocks = {}
+    for (a, b), terms in forms.items():
+        for key, X in _assemble_vw(terms, test._quadrature, n).items():
+            full = blocks.setdefault(key, np.zeros((ot[-1], os_[-1])))
+            full[ot[a] : ot[a + 1], os_[b] : os_[b + 1]] += St[a].T @ (Ss[b].T @ X.T).T
+    return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+
+
 @dataclass(frozen=True)
 class BodyProblem:
     """Discretized problem at fixed J in the body frame along R (@sec-rotations).
@@ -308,17 +324,7 @@ class BodyProblem:
         return body_forms(self.system, self.J, self.channels, self.parity)
 
     def _assemble(self, forms):
-        n = self.line_v.size
-        S = self.symmetrizers
-        off = self.channel_offsets
-        kmax = max(trim(poly).shape[0] - 1 for terms in forms.values() for poly, *_ in terms)
-        Tu = self.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2)
-        blocks = {}
-        for (a, b), terms in forms.items():
-            for key, X in _assemble_vw(terms, self._quadrature, n).items():
-                full = blocks.setdefault(key, np.zeros((off[-1], off[-1])))
-                full[off[a] : off[a + 1], off[b] : off[b + 1]] += S[a].T @ (S[b].T @ X.T).T
-        return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+        return _assemble(forms, self, self)
 
     def scalar_form(self, poly):
         """Matrix of a function of the distances, given as poly = W * function.
@@ -354,3 +360,96 @@ def body_components(state, u, v, w):
         h = np.where(v + w > 0, 2 * np.sqrt(A2) / (v + w), 0.0)
     return {K: h**K * state.perimetric(u, v, w, channel=a)
             for a, K in enumerate(state.problem.channels)}
+
+
+# -- dipole coupling ---------------------------------------------------------
+
+
+def _sign(K, parity):
+    """Phi_K = sign * Phi_|K|: 1 for K >= 0, parity (-1)^K for K < 0."""
+    return 1.0 if K >= 0 else parity * (-1.0) ** K
+
+
+def dipole_forms(final, initial):
+    """Forms of X = sum_K,mu <J K 1 mu | J' K+mu> int Phi'_(K+mu) r'_mu Phi_K W.
+
+    ``final`` (J') and ``initial`` (J) are ``BodyProblem``s. In the body frame the
+    vector r from the electron midpoint to the nucleus has the spherical components
+    r'_0 = z and r'_(+-1) = -+h/sqrt(2), because r lies in the x'z' half-plane with
+    x' > 0 at the distance h from the z' axis (@eq-rot-height). With Phi_K =
+    h^k chi_K, the coefficients are rational: W (hR)^2k z R / R^(2k+1) for mu = 0 and
+    W (hR)^(n+1) / R^(n+1), n = k + |K'|, for mu = +-1 (n + 1 is even).
+    """
+    r12, r1, r2 = distance_polynomials()
+    W, _ = weight_and_potential(initial.system.Z)
+    four_A2 = 4 * area_squared()
+    z_num = (_mul(r2, r2) - _mul(r1, r1)) / 2  # z R
+    J, Jp = initial.J, final.J
+    forms = {}
+    for a, kp in enumerate(final.channels):
+        for b, k in enumerate(initial.channels):
+            terms = []
+            for Kp in {kp, -kp}:
+                for K in {k, -k}:
+                    mu = Kp - K
+                    if abs(mu) > 1:
+                        continue
+                    c = clebsch_gordan(J, K, 1, mu, Jp, Kp)
+                    c *= _sign(Kp, final.parity) * _sign(K, initial.parity)
+                    if not c:
+                        continue
+                    if mu == 0:
+                        terms.append((c * _mul(W, _power(four_A2, k), z_num), 2 * k + 1,
+                                      None, None))
+                    else:
+                        n = k + kp
+                        terms.append((-mu * c / np.sqrt(2) * _mul(W, _power(four_A2, (n + 1) // 2)),
+                                      n + 1, None, None))
+            if terms:
+                forms[a, b] = terms
+    return forms
+
+
+def dipole_form(final, initial):
+    """Matrix K with X = c_final^T K c_initial, or None if the dipole cannot couple them.
+
+    The dipole conserves the exchange symmetry, changes the parity and changes J by
+    at most one, with J = 0 -> 0 forbidden. Both problems must use the same lines.
+    """
+    if (final.line_u, final.line_v, final.points) != (initial.line_u, initial.line_v,
+                                                      initial.points):
+        raise ValueError("both problems must use the same lines and quadrature")
+    pi = initial.parity * (-1) ** initial.J
+    pi_final = final.parity * (-1) ** final.J
+    if (final.exchange != initial.exchange or pi_final != -pi
+            or abs(final.J - initial.J) > 1 or final.J == initial.J == 0):
+        return None
+    forms = dipole_forms(final, initial)
+    return _assemble(forms, final, initial) if forms else None
+
+
+def line_strength(state_final, state_initial, form=None):
+    """S = |<J'||D||J>|^2 with D = x1 + x2 = -2 r, for vectors with c^T M c = 1.
+
+    The angular integral of the three Wigner functions gives
+    <J'M'| r_q |JM> = sqrt((2J+1)/(2J'+1)) <J M 1 q | J' M'> X, so
+    <J'||r||J> = sqrt(2J+1) X in the convention of Edmonds; S is symmetric in the
+    two states.
+    """
+    if form is None:
+        form = dipole_form(state_final.problem, state_initial.problem)
+    if form is None:
+        return 0.0
+    X = state_final.vector @ (form @ state_initial.vector)
+    return 4 * (2 * state_initial.problem.J + 1) * X**2
+
+
+def oscillator_strength(state_a, state_b, form=None):
+    """Absorption oscillator strength (length form) from the lower to the upper state.
+
+    f = 2 dE S / (3 (2 J_lower + 1)). ``form`` must be ``dipole_form(a, b)``.
+    """
+    S = line_strength(state_a, state_b, form)
+    lower = state_a if state_a.energy < state_b.energy else state_b
+    dE = abs(state_a.energy - state_b.energy)
+    return 2 * dE * S / (3 * (2 * lower.problem.J + 1))

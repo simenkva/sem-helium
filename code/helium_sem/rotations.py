@@ -85,6 +85,25 @@ def stretched_cg(j1, m1, j2, m2):
     return np.sqrt(comb(2 * j1, j1 + m1) * comb(2 * j2, j2 + m2) / comb(2 * J, J + M))
 
 
+def clebsch_gordan(j1, m1, j2, m2, J, M):
+    """<j1 m1 j2 m2 | J M> for integer angular momenta (Racah's formula)."""
+    if (m1 + m2 != M or not abs(j1 - j2) <= J <= j1 + j2
+            or abs(m1) > j1 or abs(m2) > j2 or abs(M) > J):
+        return 0.0
+    f = factorial
+    pre = ((2 * J + 1) * f(J + j1 - j2) * f(J - j1 + j2) * f(j1 + j2 - J) / f(j1 + j2 + J + 1)
+           * f(J + M) * f(J - M) * f(j1 - m1) * f(j1 + m1) * f(j2 - m2) * f(j2 + m2))
+    total = 0.0
+    for k in range(j1 + j2 - J + 1):
+        args = (k, j1 + j2 - J - k, j1 - m1 - k, j2 + m2 - k, J - j2 + m1 + k, J - j1 - m2 + k)
+        if min(args) >= 0:
+            denominator = 1
+            for a in args:
+                denominator *= f(a)
+            total += (-1) ** k / denominator
+    return float(np.sqrt(pre) * total)
+
+
 def plus_power_norm(n):
     """c_n with r^n Y_nn(r_hat) = c_n (x + i y)^n."""
     return (-1) ** n * np.sqrt(factorial(2 * n + 1) / (4 * np.pi)) / (2**n * factorial(n))

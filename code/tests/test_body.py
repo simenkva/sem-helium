@@ -4,7 +4,13 @@ import numpy as np
 import pytest
 
 from helium_sem import Line, Problem, solve
-from helium_sem.body import BodyProblem, body_components
+from helium_sem.body import (
+    BodyProblem,
+    body_components,
+    dipole_form,
+    line_strength,
+    oscillator_strength,
+)
 
 E_2P1 = -2.123843086498101
 E_2P3 = -2.133164190779283
@@ -84,3 +90,42 @@ def test_expectation_values_2p2():
     for key, exact in MEAN_PP3.items():
         assert values[key] == pytest.approx(exact, rel=2e-3)
     assert state.virial_ratio() == pytest.approx(2, abs=1e-3)
+
+
+@pytest.mark.parametrize("final, initial", [((2, 1), (1, 1)), ((1, -1), (1, 1)),
+                                            ((2, -1), (2, 1)), ((3, -1), (2, -1))])
+def test_line_strength_is_symmetric(final, initial):
+    """(2J+1) X^2 does not depend on which state is called initial."""
+    lu = Line((0, 0.2, 1, 3, 8), (3,) * 4)
+    lv = Line((0, 0.04, 0.2, 1, 3, 7, 14, 25), (3,) * 7)
+    (Jf, pf), (Ji, pi) = final, initial
+    f = BodyProblem(lu, lv, J=Jf, parity=pf, exchange=-1)
+    i = BodyProblem(lu, lv, J=Ji, parity=pi, exchange=-1)
+    rng = np.random.default_rng(3)
+    x, y = rng.normal(size=f.size), rng.normal(size=i.size)
+    forward = (2 * Ji + 1) * (x @ (dipole_form(f, i) @ y)) ** 2
+    backward = (2 * Jf + 1) * (y @ (dipole_form(i, f) @ x)) ** 2
+    assert forward == pytest.approx(backward, rel=1e-12)
+
+
+def test_dipole_selection_rules():
+    lu, lv = small(3)
+    assert dipole_form(BodyProblem(lu, lv, J=2), BodyProblem(lu, lv, J=0)) is None  # parity
+    assert dipole_form(BodyProblem(lu, lv, J=1), BodyProblem(lu, lv, J=0, exchange=-1)) is None
+
+
+def test_oscillator_strength_1S_2P():
+    """The body frame reproduces 1 1S -> 2 1P (Sims et al. 2026), as the laboratory frame does."""
+    lu, lv = small()
+    s = solve(BodyProblem(lu, lv, J=0), shift=-2.95).state(0)
+    p = solve(BodyProblem(lu, lv, J=1), shift=-2.2).state(0)
+    assert abs(oscillator_strength(p, s) - 0.2761647039) < 5e-3
+
+
+def test_line_2p2_to_2P():
+    """2p^2 3P^e -> 1s2p 3P^o against the converged value of scripts/rotations.py."""
+    lu, lv = small()
+    up = solve(BodyProblem(lu, lv, J=1, parity=-1, exchange=-1), shift=-0.75).state(0)
+    lo = solve(BodyProblem(lu, lv, J=1, exchange=-1), shift=-2.2).state(0)
+    assert line_strength(up, lo) == pytest.approx(0.570874, rel=1e-3)
+    assert line_strength(lo, up) == pytest.approx(line_strength(up, lo), rel=1e-12)

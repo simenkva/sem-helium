@@ -282,6 +282,41 @@ The state $2p^2\,{}^3P^e$ is the lowest of unnatural parity. Its single componen
 
 Expectation values converge at first order in the error of the wavefunction, not at second order like the energy, so they test the components $\chi_K$ themselves. The two frames agree to $3\times10^{-6}$ relative for the triplet and to $3\times10^{-5}$ for the singlet, which again converges more slowly in the body frame. For $2p^2\,{}^3P^e$ the error falls from $4\times10^{-5}$ at $p=5$ to $2\times10^{-6}$ at $p=6$ and $1\times10^{-7}$ at $p=7$. The virial ratio deviates from 2 by $2\times10^{-7}$ at $p=7$.
 
+**Dipole couplings.** The field couples to the dipole $\mathbf d=2\mathbf r$ of neutral helium (@eq-dipole-jacobi), which is minus the sum of the electron positions, $\mathbf D=\mathbf x_1+\mathbf x_2=-2\mathbf r$, with the nucleus at the origin. The sign drops out of every line strength. In the frame along $\mathbf R$ the vector $\mathbf r$ lies in the $x'z'$ half-plane, at height $h$ above the $z'$ axis, so its spherical components are $r'_0=z$ and $r'_{\pm1}=\mp h/\sqrt2$. The laboratory components follow by the rule of @eq-rot-Y, $r_q=\sum_\mu D^{1*}_{q\mu}(\Omega)\,r'_\mu$. The integral of three $D$ functions over $\Omega$ then reduces the matrix element to the body components:
+
+$$
+\langle\Psi'_{J'M'}|r_q|\Psi_{JM}\rangle=\sqrt{\frac{2J+1}{2J'+1}}\,\langle JM\,1q|J'M'\rangle\,X,\qquad
+X=\sum_{K,\mu}\langle JK\,1\mu|J',K{+}\mu\rangle\int\overline{\Phi'_{K+\mu}}\;r'_\mu\;\Phi_K\,W\,du\,dv\,dw ,
+$$ {#eq-rot-dipole}
+
+for components scaled so that $\sum_K\int|\Phi_K|^2W\,du\,dv\,dw=1$, as the solver returns them. The reduced matrix element is $\langle J'\|r\|J\rangle=\sqrt{2J+1}\,X$, and the line strength is $S=|\langle J'\|D\|J\rangle|^2=4(2J+1)X^2$. The component $\mu=0$ couples $K$ to $K$ with the weight $h^{2k}z$, and $\mu=\pm1$ couples $K$ to $K\pm1$ with $h^{k+k'+1}$, an even power. After the factors $h^{|K|}$ are stripped, every coefficient is again a polynomial divided by a power of $R$, and in the length gauge there are no derivatives. The forms are assembled exactly like the mass matrix, between two problems on the same mesh (`dipole_form` in `helium_sem.body`).
+
+@eq-rot-dipole contains the selection rules. The dipole changes parity, so two states of natural parity differ by one in $J$, and $\Delta J=0$ connects natural with unnatural parity. For a field polarized along $z$, $q=0$, and $\langle J0\,10|J0\rangle=0$. Starting from $M=0$, a linearly polarized field therefore never takes a step with $\Delta J=0$, and from the ground state it reaches natural parity only (@sec-laser-symmetry).
+
+The reduction was checked independently: at random shapes the orientation integral of $\overline{\Psi'}r_q\Psi$, computed by quadrature over the Euler angles, agrees with @eq-rot-dipole to $1\times10^{-14}$ for six pairs $(J',J)$ with $J\le3$ (@tbl-rot-checks). The assembled forms satisfy the symmetry $(2J+1)X_{J'\leftarrow J}^2=(2J'+1)X_{J\leftarrow J'}^2$ to rounding for natural and unnatural parity up to $J=3$.
+
+@tbl-rot-dipole-sp compares the oscillator strengths of S–P transitions with the laboratory frame. Both frames use the same mesh, and the S states in the body frame are the single component $K=0$. The pattern is that of the energies: the body frame is less accurate for the singlets, whose coalescence lies on its singular line, and more accurate for the triplet.
+
+| Transition | body frame | laboratory frame | reference |
+|:--|--:|--:|--:|
+| $1\,^1S\to2\,^1P$ | 0.276 147 | 0.276 163 | 0.276 165 |
+| $2\,^1S\to2\,^1P$ | 0.376 468 | 0.376 443 | 0.376 440 |
+| $2\,^3S\to2\,^3P$ | 0.539 089 | 0.539 096 | 0.539 086 |
+
+: Length-gauge oscillator strengths at $p=6$, with full degree in every element, on $u$ boundaries $0,0.05,0.25,1,3,7,12$ and $v$, $w$ boundaries $0,0.01,0.05,0.25,1,3,7,14,25$. References as in @tbl-eigen-oscillator. {#tbl-rot-dipole-sp}
+
+The new case is the decay of $2p^2\,{}^3P^e$. It lies below the $\mathrm{He}^+(n=2)$ threshold and cannot autoionize, so it decays by emitting a photon. The only state below it that the dipole reaches with the same spin and the opposite parity is $1s2p\,{}^3P^o$. @tbl-rot-dipole gives the line on the mesh of @tbl-rot-dipole-sp.
+
+| $p$ | unknowns | $S$ | $f$ | $A$ ($10^{10}\,\mathrm s^{-1}$) | $\lambda$ (Å) |
+|--:|--:|--:|--:|--:|--:|
+| 4 | 12 672 + 24 576 | 0.570 860 | 0.180 458 | 1.173 28 | 320.300 |
+| 5 | 24 600 + 48 000 | 0.570 866 | 0.180 477 | 1.173 64 | 320.269 |
+| 6 | 42 336 + 82 944 | 0.570 874 | 0.180 481 | 1.173 67 | 320.268 |
+
+: The line $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$, nonrelativistic and for infinite nuclear mass. The unknowns are those of the two states. $S$ is the line strength of the orbital transition ($L=1\to1$) in atomic units, $f$ the absorption oscillator strength from $1s2p\,{}^3P^o$, $A=\tfrac43\alpha^3\Delta E^3S/3$ the emission rate, and $\lambda$ the wavelength from the computed $\Delta E$. {#tbl-rot-dipole}
+
+The line strength changes by $1.5\times10^{-5}$ relative from $p=5$ to $p=6$, while the two energies improve twentyfold, to $6\times10^{-7}$ and $7\times10^{-7}$. The computed wavelength is $0.02$ Å shorter than the observed $320.2926$ Å [quoted in @mukherjee2004], a difference due to relativity, QED and the finite nuclear mass rather than to the discretization. We have not found a computed rate in the literature to compare with. In an independent-electron picture, either $2p$ electron can fall to $1s$ at the rate of $\mathrm{He}^+(2p)$, $1.00\times10^{10}\,\mathrm s^{-1}$, which after scaling with $\Delta E^3$ gives $1.7\times10^{10}\,\mathrm s^{-1}$. The computed rate is 30 % lower. A likely cause is that the spectator $2p$ electron is more compact in $2p^2$ than in $1s2p$, so its overlap with the final orbital is below one.
+
 **Truncation in $K$.** Dropping $|K|=1$ from the $2P$ states raises both energies by $0.049\,E_\mathrm h$ at $p=6$, although $|K|=1$ carries only 2 to 5 % of the norm. @tbl-rot-truncation shows the same experiment for $3\,^1D$, the lowest $^1D$ state, with $J=2$.
 
 | $K_\mathrm{max}$ | error |
@@ -307,6 +342,7 @@ All conventions and formulas of this chapter are checked by `scripts/rotations.p
 | body components @eq-rot-map, resummed, against $R_+^{J-l}r_+^l$ | both frames, $J=1,\ldots,4$ | $1\times10^{-13}$ |
 | unnatural-parity basis @eq-rot-unnatural: $K=0$ part | $J=1,2,3$ | $5\times10^{-14}$ |
 | norm of $2\,^1P$ and $2\,^3P$, @eq-rot-norm against orientation averages | both frames | 15 digits |
+| dipole reduction @eq-rot-dipole against orientation integrals | $(J',J)=(1,0),(1,1),(2,1),(1,2),(3,2),(2,2)$ | $1\times10^{-14}$ |
 
 : Numerical checks of the rotation formulas. {#tbl-rot-checks}
 
