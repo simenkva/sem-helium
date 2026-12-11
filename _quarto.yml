@@ -1,0 +1,56 @@
+project:
+  type: book
+
+book:
+  title: "Spectral Elements for Helium in Perimetric Coordinates"
+  subtitle: "From Hylleraas to two-electron dynamics in intense laser fields"
+  chapters:
+    - index.qmd
+    - part: "The physical problem"
+      chapters:
+        - chapters/hamiltonian.qmd
+        - chapters/coalescences.qmd
+    - part: "Hylleraas"
+      chapters:
+        - chapters/hylleraas.qmd
+    - part: "Spectral elements"
+      chapters:
+        - chapters/perimetric.qmd
+        - chapters/elements.qmd
+        - chapters/rotations.qmd
+    - part: "Eigenstates"
+      chapters:
+        - chapters/eigenstates.qmd
+        - chapters/wavefunctions.qmd
+    - part: "Helium in intense fields"
+      chapters:
+        - chapters/laser.qmd
+        - chapters/phenomena.qmd
+    - references.qmd
+  appendices:
+    - appendices/code.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    css: styles.css
+    toc: true
+    number-sections: true
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml-nofont.js"
+    include-in-header: mathjax-config.html
+    code-fold: true
+    theme:
+      light:
+        - cosmo
+        - brand
+        - theme-colors.scss
+      dark:
+        - darkly
+        - brand
+        - theme-colors.scss
+
+crossref:
+  eq-prefix: "Eq."

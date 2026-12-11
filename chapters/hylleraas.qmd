@@ -1,0 +1,116 @@
+# Hylleraas and the ground state of helium {#sec-hylleraas}
+
+In 1927 it was an open question whether the new quantum mechanics described any atom with more than one electron. The ionization energy of helium, $24.59\,\mathrm{eV}$, was known from experiment. First-order perturbation theory gave $E=-\tfrac{11}{4}=-2.75\,E_\mathrm h$, and a variational product of two hydrogen-like orbitals with a screened charge gave $-(27/16)^2=-2.8477\,E_\mathrm h$ [@kellner1927]. Both were far outside the experimental uncertainty. Egil Hylleraas, then a young Norwegian working with Max Born in Göttingen, closed the gap in two papers [@hylleraas1928; @hylleraas1929]. His second paper introduced the idea on which this book and most later work rest: write the wavefunction in the interparticle distances, including $r_{12}$ explicitly.
+
+This chapter describes the two approaches and their results, recomputes the 1929 calculation with the weak form of this book, and follows the line of work that grew from it.
+
+## The 1928 paper: partial waves
+
+Hylleraas's first attack expanded the ground state in the two radial distances and the angle $\theta_{12}$ between the electrons,
+
+$$
+\Psi=\sum_{\ell}f_\ell(r_1,r_2)\,P_\ell(\cos\theta_{12}),
+$$ {#eq-partial-waves}
+
+and determined the radial functions variationally [@hylleraas1928]. In modern language this is configuration interaction in partial waves. The approach is sound but converges slowly. The reason is the electron–electron cusp: $r_{12}=\sqrt{r_1^2+r_2^2-2r_1r_2\cos\theta_{12}}$ has a kink in $\cos\theta_{12}$ at $r_1=r_2$, and a sum of Legendre polynomials reproduces a kink only slowly. Schwartz later showed that the energy contribution of partial wave $\ell$ falls only like $(\ell+\tfrac12)^{-4}$ [@schwartz1962].
+
+## The 1929 paper: the distances themselves {#sec-hylleraas-1929}
+
+### Coordinates
+
+An S state depends only on the triangle of the three particles (@sec-symmetries). Hylleraas used the coordinates
+
+$$
+s=r_1+r_2,\qquad t=r_1-r_2,\qquad u=r_{12},
+$$ {#eq-hylleraas-stu}
+
+with $0\le|t|\le u\le s$. (In this book $u$ is a perimetric coordinate, so we write $r_{12}$ for his $u$.) Integrating over the orientation of the triangle gives the volume element
+
+$$
+d^3x_1\,d^3x_2=8\pi^2\,r_1r_2r_{12}\;dr_1\,dr_2\,dr_{12}=\pi^2\,(s^2-t^2)\,r_{12}\;ds\,dt\,dr_{12}.
+$$ {#eq-hylleraas-volume}
+
+The weight $r_1r_2r_{12}$ cancels every Coulomb singularity of the potential. The same weight is the starting point of @sec-perimetric.
+
+### Trial functions
+
+Hylleraas expanded the ground state as
+
+$$
+\Psi=e^{-ks/2}\sum_{n,l,m}c_{nlm}\,s^n\,t^{2l}\,r_{12}^{\,m},
+$$ {#eq-hylleraas-basis}
+
+with even powers of $t$ because the spatial function of the singlet is symmetric under $r_1\leftrightarrow r_2$. The linear coefficients $c_{nlm}$ follow from a matrix eigenvalue problem. The single nonlinear parameter $k$ follows from a scaling argument. If all lengths are scaled by $\lambda$ at fixed linear coefficients, the kinetic energy $T$ scales as $\lambda^2$ and the Coulomb energy $V$ as $\lambda$. The energy $\lambda^2T+\lambda V$ is minimized at $\lambda=-V/2T$, where it equals $-V^2/4T$ and the virial theorem $2T=-V$ holds. Hylleraas thus needed only the matrices at one value of $k$.
+
+The decisive term is $r_{12}$. It contains the electron–electron cusp exactly, and it lets the function increase as the electrons move apart at fixed $r_1$ and $r_2$. That is the **correlation hole** in its simplest form (@sec-correlation-hole).
+
+### Results
+
+The three-term function
+
+$$
+\Psi=e^{-ks/2}\bigl(1+c_1r_{12}+c_2t^2\bigr)
+$$ {#eq-hylleraas-three}
+
+already brought the energy within about $0.04$ percent of the exact value. Recomputing it with the weak form and quadrature of this book gives:
+
+| Trial function | Terms | $k$ | Energy ($E_\mathrm h$) | Error ($E_\mathrm h$) |
+|:--|--:|--:|--:|--:|
+| $e^{-ks/2}$ | 1 | 3.375 | $-2.847656$ | $5.6\times10^{-2}$ |
+| $e^{-ks/2}(1+c_1r_{12}+c_2t^2)$ | 3 | 3.632 | $-2.902432$ | $1.3\times10^{-3}$ |
+| $\ldots+c_3s+c_4s^2+c_5r_{12}^2$ | 6 | 3.511 | $-2.903329$ | $3.9\times10^{-4}$ |
+| all $n+2l+m\le9$ | 125 | 5.003 | $-2.903724344$ | $3.3\times10^{-8}$ |
+| exact [@schwartz2006] | | | $-2.903724377034$ | |
+
+: Hylleraas-type trial functions, recomputed with the code of this book. The one-term function is the screened-charge product, with $k/2=27/16$. {#tbl-hylleraas-recomputed}
+
+The three-term energy agrees with Hylleraas's 1929 value of $-2.90243\,E_\mathrm h$, as tabulated by @nakashima2007. The optimal exponent $k/2=1.816$ is smaller than the nuclear charge, because each electron partly screens the other.
+
+::: {.callout-note}
+## A check of the code
+@blinder2005 redid Hylleraas's calculation on a personal computer with ten terms, $1,r_{12},t^2,s,s^2,r_{12}^2,sr_{12},t^2r_{12},r_{12}^3,t^2r_{12}^2$, one more than Hylleraas used, and obtained $-2.90360\,E_\mathrm h$ at $k/2=1.75$. The code of this book gives $-2.903602\,E_\mathrm h$ for the same terms and exponent. Optimizing $k$ lowers this only to $-2.903603\,E_\mathrm h$.
+:::
+
+In ionization energies, the screened-charge function misses the exact nonrelativistic value by $1.5\,\mathrm{eV}$, and the three-term function by $0.04\,\mathrm{eV}$. That limit, $24.5916\,\mathrm{eV}$ with a clamped nucleus, still differs from the measured $24.5874\,\mathrm{eV}$. The finite nuclear mass lowers it by $0.0040\,\mathrm{eV}$ (@sec-eigen-mass), and relativity and quantum electrodynamics account for the remaining $0.0002\,\mathrm{eV}$. In 1929 this was the first quantitative confirmation of quantum mechanics beyond hydrogen.
+
+### What followed from the method
+
+Hylleraas and his contemporaries drew three further results from the same functions.
+
+- **Excited states and bounds.** Hylleraas and Undheim proved that the $n$th eigenvalue of a Rayleigh–Ritz matrix lies above the $n$th exact eigenvalue of the same symmetry, and that adding functions lowers every eigenvalue [@hylleraasundheim1930; @macdonald1933]. Every excited state computed in @sec-eigenstates is an upper bound for this reason, because the integrals are exact.
+- **The hydride ion.** Bethe showed in 1929 that a three-term Hylleraas function binds $\mathrm H^-$ [@bethe1929]. The screened product alone does not. Recomputed with the code of this book, the one-term energy is $-0.4727\,E_\mathrm h$, above the threshold at $-\tfrac12$, while the three terms give $-0.52531\,E_\mathrm h$, below it.
+- **The $1/Z$ expansion.** Hylleraas expanded the energy of the two-electron ions in powers of $1/Z$ and showed that a single treatment covers $\mathrm H^-$, He, $\mathrm{Li}^+$, and so on [@hylleraas1930hminus].
+
+Hylleraas reviewed the problem and its history himself in 1964 [@hylleraas1964].
+
+## Limits of the global expansion {#sec-hylleraas-limits}
+
+![Energy error of Hylleraas expansions with all terms $n+2l+m\le N$, each with its optimal $k$, against the number of terms. Black dots mark the one-, three-, and six-term functions of @tbl-hylleraas-recomputed. The convergence slows down, and in double precision the overlap matrix becomes singular beyond 125 terms.](../figures/hylleraas-convergence.svg){#fig-hylleraas-convergence .theme-illustration width=75% fig-alt="A logarithmic plot of the energy error against the number of terms. The curve falls quickly from 1e-2 at three terms to 1e-5 at twenty terms and then flattens, reaching about 3e-8 at 125 terms."}
+
+@fig-hylleraas-convergence shows the price of the missing logarithm of @sec-fock. The error falls quickly for the first twenty terms and then much more slowly. At the same time the basis becomes nearly linearly dependent, and the condition number of the overlap matrix grows by two orders of magnitude per order of the expansion. Both effects have the same root: the functions are global, and many of them are needed to describe the small region near the triple coalescence.
+
+The decades after Hylleraas found several remedies.
+
+| Work | Idea | Result |
+|:--|:--|:--|
+| Kinoshita 1957 [@kinoshita1957] | negative powers of $s$, which imitate the logarithm | $-2.903\,722\,5$ with up to 39 terms |
+| Pekeris 1958–59 [@pekeris1958; @pekeris1959] | perimetric coordinates and Laguerre polynomials; the coefficients become a sparse recursion | $-2.903724375$ with 1078 terms |
+| Frankowski and Pekeris 1966 [@frankowski1966] | explicit $\log s$ terms | $-2.903\,724\,377\,032\,6$, twelve digits |
+| Drake and coworkers [@drake2002; @drake2006] | doubled Hylleraas bases with two exponents | about 20 digits; accurate excited states |
+| Korobov [@korobov2001] | exponentials $e^{-\alpha r_1-\beta r_2-\gamma r_{12}}$ with many complex exponents | about 20 digits; finite nuclear mass |
+| Schwartz 2006 [@schwartz2006] | Hylleraas basis with logarithms, in extended precision | about 36 digits |
+| Nakashima and Nakatsuji 2007 [@nakashima2007] | free complement method | more than 40 digits |
+
+: Some milestones after Hylleraas. {#tbl-hylleraas-milestones}
+
+Pekeris's choice is the direct ancestor of this book. Perimetric coordinates range independently over $[0,\infty)$, and all coefficients of the Schrödinger equation multiplied by the weight $r_1r_2r_{12}$ are polynomials. In a Laguerre basis this makes the matrices banded. Here the same property makes every matrix element of a local polynomial basis an exact Gauss integral (@sec-perimetric).
+
+## Why another method
+
+For the ground state, global correlated bases are unbeatable in compactness: twenty digits with a few thousand terms. Their weakness lies elsewhere.
+
+1. **Excited and continuum states.** One set of exponents serves one state or one Rydberg series well. A continuum electron that travels far from the nucleus requires many functions of different scales, and the basis becomes ill-conditioned.
+2. **Time dependence.** A wavepacket in a laser field changes shape, splits, and reaches tens to hundreds of bohr. A global basis optimized for the ground state is not suited to it.
+3. **Locality.** Matrices of global bases are dense. Absorbing boundaries, surface-flux methods, and parallel computation all prefer a local representation.
+
+Grid and element methods have the opposite profile. They represent any function on a region with uniform accuracy, and their matrices are sparse. In the usual coordinates $(r_1,r_2,\theta_{12})$ or in Cartesian grids, they meet the electron–electron cusp in the same way as Hylleraas's 1928 expansion. The method of the next two chapters keeps Hylleraas's insight, the distances as coordinates, and replaces his global functions by local polynomials.

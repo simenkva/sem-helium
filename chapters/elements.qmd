@@ -1,0 +1,111 @@
+# Tensor-product spectral elements {#sec-elements}
+
+The weak form @eq-weak-form is posed on an octant, with polynomial coefficients. This chapter chooses the functions. On each coordinate axis the shape function is approximated by continuous piecewise polynomials of high degree, and the three-dimensional basis is the tensor product of three such lines. The chapter explains the choice of nodes, the grading toward the corner, why every integral is exact, and how the matrices are stored and solved.
+
+## One line of elements {#sec-line}
+
+Divide the half line $[0,L]$ into elements $[x_{e-1},x_e]$. In each element the approximation is a polynomial of degree $p_e$, represented by its values at $p_e+1$ nodes. The basis function of a node is 1 at that node and 0 at all others in the same element, the Lagrange polynomial. Neighboring elements share the node on their common boundary, so the approximation is continuous and its derivative may jump. A method of this kind with high degree and few elements is a **spectral-element** method.
+
+The nodes are crowded toward the ends of each element, which keeps interpolation stable at high degree. Two classical sets do this and come with accurate integration rules:
+
+| Element | Nodes | Ends included | Exact to degree |
+|:--|:--|:--|:--|
+| first element $[0,x_1]$ | $p+1$ Gauss–Radau points | $x_1$ only | $2p$ |
+| every other element | $p+1$ Gauss–Lobatto points | both | $2p-1$ |
+
+On $[-1,1]$, the $n$ Radau points that include $+1$ are $+1$ and the zeros of the Jacobi polynomial $P_{n-1}^{(1,0)}$. The $n$ Lobatto points are $\pm1$ and the zeros of $P_{n-2}^{(1,1)}$.
+
+**Why Radau where the element touches zero.** In three dimensions a point with two vanishing coordinates lies on an axis of the octant, where a Coulomb singularity sits and the weight $W$ vanishes. With Radau nodes in the first element of every line, no node of the tensor product lies on an axis or on a face. The value of the wavefunction there is determined by the polynomial, and the minimization chooses it. This is the natural condition of @sec-natural-cusp. It also means that $W$ is positive at every node, which allows a diagonal mass matrix (@sec-nodal-mass).
+
+**Lobatto elsewhere.** The other elements need nodes at both ends to connect to their neighbors.
+
+**The outer end.** The wavefunction is set to zero at $x=L$ by deleting the last node. This is the only imposed condition.
+
+![One graded line of elements, as used for $u$, $v$, and $w$. Top: element boundaries, with geometric refinement toward zero, ratio $\sigma=0.2$, and degrees growing away from zero. The first element carries Radau nodes (no node at zero), the others Lobatto nodes. The open circle at the right end is deleted. Bottom: a few of the nodal basis functions.](../figures/element-line.svg){#fig-element-line .theme-illustration width=100% fig-alt="A horizontal axis with element boundaries that become geometrically smaller toward zero. Dots mark nodes. In the first element the dots avoid zero. Below, several Lagrange basis functions, each peaked at one node, including a hat-like function across a shared boundary."}
+
+## Tensor products {#sec-tensor}
+
+With lines of basis functions $\phi_i(u)$ and $\psi_j$ for both $v$ and $w$, the shape function is
+
+$$
+F(u,v,w)=\sum_{ijk}c_{ijk}\,\phi_i(u)\,\psi_j(v)\,\psi_k(w).
+$$ {#eq-tensor-basis}
+
+An element of the three-dimensional mesh is a box, the product of one element from each line. A box that touches a coordinate plane uses Radau nodes in the direction normal to that plane. A box along an axis uses them in two directions, and the corner box in all three. This is exactly the rule that the elements touching the axes, where the Coulomb singularities are, carry Radau nodes, and all other elements Lobatto nodes.
+
+**Exchange symmetry.** The same line serves $v$ and $w$. The mirror $v\leftrightarrow w$ then maps nodes onto nodes, and a singlet or triplet basis is formed from the combinations
+
+$$
+\tfrac1{\sqrt2}\bigl(\psi_j(v)\psi_k(w)\pm\psi_k(v)\psi_j(w)\bigr),\quad j<k,
+\qquad\text{and}\quad \psi_j(v)\psi_j(w)\ \text{for singlets}.
+$$ {#eq-exchange-basis}
+
+This halves the number of unknowns. With $N_u$ nodes in $u$ and $N_v$ in $v$, a singlet S state has $N_u\,N_v(N_v+1)/2$ unknowns.
+
+## Graded refinement toward the corner {#sec-grading}
+
+@sec-fock showed that the wavefunction has a term $\varrho^2\log\varrho$ at the triple coalescence, and that geometric refinement restores exponential convergence for such singularities. The corner of the octant is the only place where this is needed: along the axes the wavefunction is analytic in the distances (@sec-binary-cusp), and on the faces it is smooth.
+
+A tensor product can refine near the corner only by grading each line toward zero. The first element $[0,h]$ is replaced by
+
+$$
+0,\ h\sigma^{L},\ h\sigma^{L-1},\ \ldots,\ h\sigma,\ h,
+$$ {#eq-geometric-mesh}
+
+with $L$ levels and ratio $\sigma\approx0.2$. The degrees grow from a low value in the smallest element to the full degree $p$ in the elements of size $h$ and larger. This is the classical $hp$ mesh [@madaymarcati2019].
+
+The price is that the refinement also applies along the faces and the axes, where it is not needed. A refined element in $u$ is multiplied with every element in $v$ and $w$. With low degrees in the small elements, each level adds only a few nodes per line, and the growth in the number of unknowns stays modest. @sec-eigen-grading measures what grading gains for the energy and for the wavefunction at the corner, and @sec-laser-stiffness what it costs for a propagation.
+
+## Every integral is exact {#sec-exact-quadrature}
+
+Every coefficient of @eq-weak-form has degree at most two in each coordinate, and the basis functions are polynomials of degree $p$ in each element. The integrands of the energy and mass matrices are therefore polynomials of degree at most $2p+2$ per direction. Gauss rules integrate them exactly with
+
+$$
+n=\begin{cases}p+2 & \text{Radau points in the first element,}\\ p+3 & \text{Lobatto points in all other elements.}\end{cases}
+$$ {#eq-quadrature-order}
+
+For $J>0$ the degree of the coefficients is $2J+2$ and $J$ more points are needed. Three consequences follow.
+
+1. **No integration error.** The only approximation is the choice of basis. Adding quadrature points changes nothing beyond roundoff.
+2. **Upper bounds.** The discrete problem is a Rayleigh–Ritz problem. By the theorem of Hylleraas and Undheim [@hylleraasundheim1930; @macdonald1933], the $n$th computed energy of each symmetry is an upper bound to the $n$th exact energy.
+3. **No singular integrands.** The Coulomb potential is never evaluated. The weight has absorbed it before any integral is computed.
+
+## Assembly by Kronecker products {#sec-kronecker}
+
+The mesh is a tensor product over the whole octant, and the coefficients are polynomials. Each monomial $u^kv^lw^m$ in a coefficient therefore contributes a Kronecker product of three one-dimensional matrices. Define
+
+$$
+T^{(k,\alpha\beta)}_{ij}=\int x^k\,\phi_i^{(\alpha)}(x)\,\phi_j^{(\beta)}(x)\,dx,
+\qquad k=0,1,2,\quad\alpha,\beta\in\{0,1\},
+$$ {#eq-moments}
+
+where $\alpha$ and $\beta$ count derivatives. The mass matrix, for example, is
+
+$$
+\mathsf M=\sum_{klm}W_{klm}\;T_u^{(k,00)}\otimes T_v^{(l,00)}\otimes T_w^{(m,00)},
+\qquad W=\sum_{klm}W_{klm}u^kv^lw^m .
+$$ {#eq-kronecker}
+
+The code collects all terms with the same factor in $u$. For $J=0$ there are at most 12 distinct $u$ factors, $3$ powers times $4$ derivative patterns. The energy matrix is stored as
+
+$$
+A=\sum_{t=1}^{12}U_t\otimes X_t ,
+$$ {#eq-kronecker-sum}
+
+with $U_t$ a small $N_u\times N_u$ matrix and $X_t$ a dense matrix on the symmetrized $(v,w)$ basis. A product $A\mathbf c$ costs twelve matrix products of moderate size and is fast on any machine.
+
+## Solving the eigenvalue problem {#sec-solver}
+
+The discrete problem is $A\mathbf c=E\,\mathsf M\mathbf c$. The lowest states come from Lanczos iteration on $(A-E_s\mathsf M)^{-1}\mathsf M$ with a shift $E_s$ below the lowest eigenvalue of the symmetry class. Each step needs one solve with $A-E_s\mathsf M$.
+
+Order the unknowns by their node in $u$. Neighboring $u$ elements share only one node, so $A-E_s\mathsf M$ is block tridiagonal, with one dense block per element in $u$. A block Cholesky factorization proceeds element by element. It exists exactly when the shift lies below the whole discrete spectrum, so a successful factorization **certifies** that no spurious state lies below the shift. Memory grows linearly with the number of $u$ elements and quadratically with the size of the $(v,w)$ basis. The latter is the limiting resource: @sec-eigenstates uses up to about 1500 symmetrized $(v,w)$ functions.
+
+## A diagonal mass matrix {#sec-nodal-mass}
+
+For a propagation in time, every step needs $\mathsf M^{-1}$. If the mass integral is computed with the nodes themselves as quadrature points, $\mathsf M$ becomes diagonal:
+
+$$
+\mathsf M_{ijk,i'j'k'}=\delta_{ii'}\delta_{jj'}\delta_{kk'}\;w_iw_jw_k\,W(u_i,v_j,w_k).
+$$ {#eq-nodal-mass}
+
+The entries are positive because no node lies on an axis, where $W=0$. This is the second reason for Radau nodes. The rule is not exact, two degrees short in each direction, so the energies are no longer upper bounds. @sec-eigen-nodal measures the change.

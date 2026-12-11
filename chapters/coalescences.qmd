@@ -1,0 +1,113 @@
+# Where particles meet {#sec-coalescences}
+
+The Coulomb potential is infinite where two particles coincide, and the wavefunction cannot be smooth there. How fast a polynomial approximation converges depends on how the coordinates and the mesh treat these points. This chapter collects what is known. For two particles the answer is a **cusp**: a kink with a known slope, linear in the distance. For all three particles at once a **logarithm** appears, and no polynomial in the distances reproduces it. The first fact explains why no cusp needs to be imposed in perimetric coordinates. The second explains why the mesh is graded toward one corner.
+
+## Two particles: the cusp {#sec-binary-cusp}
+
+Let a pair $i,j$ with charges $q_i,q_j$ approach each other while the third particle stays at a finite distance. Write $d$ for the pair distance and $\mu_{ij}=m_im_j/(m_i+m_j)$ for the reduced mass. Near $d=0$ the Hamiltonian is dominated by
+
+$$
+-\frac1{2\mu_{ij}}\nabla_{\mathbf d}^2+\frac{q_iq_j}{d},
+$$
+
+and the $1/d$ terms in the Schrödinger equation must cancel. A term $Bd$ in the wavefunction contributes $-2B/(2\mu_{ij}d)$ through the Laplacian, and the contact value $A$ contributes $q_iq_jA/d$ through the potential. Their sum is finite only if $B=\mu_{ij}q_iq_jA$. This is the Kato cusp condition [@kato1957; @packbrown1966]. In terms of the average $\overline\Psi$ over the directions of $\mathbf d$, with the third particle held fixed relative to the center of mass of the pair,
+
+$$
+\left.\frac{\partial\overline\Psi}{\partial d}\right|_{d=0}=\mu_{ij}\,q_iq_j\,\Psi(d=0).
+$$ {#eq-kato}
+
+For an S state the average over directions removes the terms linear in $\mathbf d$, and @eq-kato becomes a condition on the partial derivative with respect to $d$, holding the other two distances fixed. The coefficients for helium are:
+
+| Pair | $d$ | $\mu_{ij}q_iq_j$, clamped nucleus | $^4$He |
+|:--|:--|--:|--:|
+| electron–nucleus | $r_1$ or $r_2$ | $-Z=-2$ | $-ZmM/(m+M)=-1.999726$ |
+| electron–electron | $r_{12}$ | $+\tfrac12$ | $+\tfrac12$ |
+
+In a triplet state the spatial wavefunction is odd under exchange and vanishes at $r_{12}=0$. The condition then applies to the first nonvanishing partial wave. For a component that starts as $A\,r_{12}^{\,j}$, the next coefficient is $\mu_{ij}q_iq_jA/(j+1)$ [@packbrown1966]. A triplet with $j=1$ starts as $r_{12}(1+r_{12}/4+\cdots)$.
+
+The laser field adds no $1/d$ term, so the same cusps hold at every instant of a propagation.
+
+### Cusps are linear in the distances
+
+@eq-kato says that near a coalescence the wavefunction is $A(1+\mu_{ij}q_iq_jd)$ plus smooth terms. The kink is in the Cartesian position of a particle, not in the distance. As a function of $d$ the wavefunction starts with a finite slope and is otherwise smooth. A polynomial in $d$ reproduces it without effort.
+
+The same holds for the whole of the binary coalescence, not only the leading slope. Away from the triple point, the wavefunction near $r_1=0$ has the form $F_1+r_1F_2$ with $F_1$ and $F_2$ real analytic in the Cartesian coordinates [@fournais2009]. For an S state the angular dependence of $F_1$ and $F_2$ enters only through $\mathbf x_1\cdot\mathbf x_2=(r_1^2+r_2^2-r_{12}^2)/2$, which is a polynomial in the distances. So $\Psi(r_1,r_2,r_{12})$ is analytic in the three distances near the line $r_1=0$, as long as $r_2>0$.
+
+![The cusp of $e^{-2|\mathbf x|}$, the hydrogen-like orbital for $Z=2$. Left: along a line through the nucleus, with a kink at the origin. Right: as a function of the distance $r_1$, with interpolating polynomials of degree 2, 3 and 4 on $0\le r_1\le2$.](../figures/cusp-coordinates.svg){#fig-cusp-coordinates .theme-illustration width=100% fig-alt="Left: a peaked curve with a sharp kink at the nucleus. Right: the same function against the distance, a smooth decaying curve closely followed by polynomials; degree four lies on top of the curve."}
+
+This is the reason perimetric coordinates need no special cusp treatment. The distances are linear in $(u,v,w)$, so a polynomial in the distances is a polynomial in the coordinates. For example, the product of two hydrogen-like orbitals with the correct electron–nucleus cusps is
+
+$$
+e^{-Z(r_1+r_2)}=e^{-Z(2u+v+w)},
+$$
+
+an entire function of $u$, $v$, and $w$. The electron–electron factor $e^{r_{12}/2}$ is $e^{(v+w)/2}$. A piecewise polynomial approximates both at a spectral rate. The values of the slopes are not built into the basis. They emerge from minimizing the energy, because the weak form contains exactly the terms that produce them (@sec-natural-cusp).
+
+## Three particles: the Fock logarithm {#sec-fock}
+
+At the triple coalescence all three potentials become singular together. Shrink the triangle at fixed shape. The pair expansions assume that the third particle is far away compared with the pair distance, so they do not apply here.
+
+### The hyperradius
+
+Scale the Jacobi vectors of @eq-jacobi so that both kinetic terms have the coefficient of the electron mass $m_0=m$:
+
+$$
+\mathbf X=\sqrt{\mu_R/m_0}\,\mathbf R,\qquad
+\mathbf Y=\sqrt{\mu_r/m_0}\,\mathbf r,\qquad
+\varrho^2=X^2+Y^2 .
+$$ {#eq-hyperradius}
+
+With a clamped nucleus $\mu_R=\tfrac12$ and $\mu_r=2$, and $\varrho^2=r_1^2+r_2^2$. The hyperangles $\omega$ fix the shape and orientation on the unit sphere $S^5$. In these variables the Schrödinger equation reads
+
+$$
+\left[-\frac1{2m_0}\Bigl(\partial_\varrho^2+\frac5\varrho\partial_\varrho-\frac{\Lambda^2}{\varrho^2}\Bigr)+\frac{U(\omega)}{\varrho}\right]\Psi=E\Psi,
+\qquad
+U(\omega)=\varrho\Bigl(\frac1{r_{12}}-\frac Z{r_1}-\frac Z{r_2}\Bigr),
+$$ {#eq-hyperradial}
+
+where $\Lambda^2$ is the grand angular momentum operator, with eigenvalues $n(n+4)$ on the hyperspherical harmonics of degree $n$.
+
+### Powers are not enough
+
+Try a power series, $\Psi=\sum_k\varrho^k\phi_k(\omega)$. Inserting it into @eq-hyperradial and collecting powers of $\varrho$ gives
+
+$$
+\bigl[\Lambda^2-k(k+4)\bigr]\phi_k=2m_0\bigl(E\,\phi_{k-2}-U\phi_{k-1}\bigr).
+$$ {#eq-fock-recurrence}
+
+The operator on the left is singular when $k(k+4)$ is an eigenvalue of $\Lambda^2$, which happens for every integer $k$. The equation can then be solved only if the right side has no component along the corresponding harmonics. At $k=1$ it has none, and the solution is the first-order Fock term, which contains the two cusps:
+
+$$
+\phi_1=\Psi(0)\,\Bigl[\tfrac12r_{12}-Z(r_1+r_2)\Bigr]\Big/\varrho .
+$$
+
+At $k=2$ the right side, $-2m_0U\phi_1$ plus the energy term, has a component along the harmonic $h(\omega)=(X^2-Y^2)/\varrho^2$, which is proportional to $\mathbf x_1\cdot\mathbf x_2/\varrho^2$. No function $\phi_2$ solves the equation. Bartlett, Gibbons, and Dunn showed in 1935 that no expansion in integer powers of $r_1$, $r_2$, $r_{12}$ satisfies the Schrödinger equation of helium [@bartlett1935]. Fock found the cure in 1954 [@fock1954]: the series must include powers of $\log\varrho$,
+
+$$
+\Psi=\sum_{k\ge0}\sum_{j=0}^{\lfloor k/2\rfloor}\varrho^k(\log\varrho)^j\,\phi_{kj}(\omega).
+$$ {#eq-fock-expansion}
+
+Morgan proved that this expansion converges for S states of helium [@morgan1986]. Myers, Umrigar, Sethna, and Morgan worked out the leading terms and their connection to the cusps [@myers1991].
+
+### The first logarithm
+
+A term $\varrho^2\log\varrho\,\phi_{21}$ removes the obstruction, because $\Lambda^2-12$ acting on it produces $\varrho^2\,4\phi_{21}$ without a logarithm. Projecting the $k=2$ equation onto $h$ fixes $\phi_{21}$. With a clamped nucleus the result is Fock's
+
+$$
+\Psi=\Psi(0)\Bigl[1-Z(r_1+r_2)+\tfrac12r_{12}
+-\frac{2(\pi-2)}{3\pi}\,Z\;\mathbf x_1\cdot\mathbf x_2\,\log\varrho+O(\varrho^2)\Bigr].
+$$ {#eq-fock-log}
+
+The code computes the coefficient by projecting numerically, for any charge and masses. For $Z=1,2,3$ it reproduces $-2(\pi-2)Z/3\pi$ to 13 digits. For helium the coefficient is $-0.4845$.
+
+### What the logarithm costs
+
+The term $\varrho^2\log\varrho$ is continuous with continuous first derivatives, and its second derivatives grow like $\log\varrho$. In the energy norm it is a mild singularity, which explains why variational energies can be good while the wavefunction near the corner is wrong. The cost appears in the rate of convergence.
+
+- **Global bases** of Hylleraas type are polynomials in the distances times exponentials. They reproduce @eq-fock-log only in the limit of infinitely many terms, and the energy converges algebraically in the number of terms. Kinoshita and Pekeris needed hundreds to a thousand terms for eight to nine digits [@kinoshita1957; @pekeris1959]. Including logarithms explicitly restored fast convergence [@frankowski1966; @schwartz2006].
+- **Elements of fixed size** suffer the same limit, but only in the elements that touch the corner. On a fixed mesh the error decreases algebraically with the degree once the smooth part has converged.
+- **Geometrically graded elements** restore exponential convergence. Elements of size $h,h\sigma,h\sigma^2,\ldots$ toward the singular point, with degrees that grow away from it, are the classical $hp$ remedy for point singularities [@madaymarcati2019]. The ratio $\sigma\approx0.15$ to $0.2$ is close to optimal for many problems.
+
+![Interpolating $f(x)=x^2\log x$ on $[0,1]$ at the nodes of continuous piecewise polynomials, a one-dimensional analog of the Fock term. Left: the error against $x$ for one element of degree 20 and for a geometric mesh with $\sigma=0.2$, five levels, and degrees growing from 2 at zero. On one element the error is largest near the singular end. Right: the maximum error against the number of nodes. One element converges algebraically; the geometric mesh keeps converging much faster.](../figures/log-approximation.svg){#fig-log-approximation .theme-illustration width=100% fig-alt="Left: two error curves on log-log axes; the single element has a large flat error toward x equal zero, the geometric mesh an error two orders of magnitude smaller. Right: the maximum error against nodes; the single element curve flattens near 1e-5 while the geometric mesh curve falls to 1e-10 at 120 nodes."}
+
+In perimetric coordinates the triple coalescence is the corner $u=v=w=0$. A tensor-product mesh can grade toward it only by grading each axis toward zero, which also refines near the three faces. @sec-grading describes this choice and its price, and @sec-eigen-grading measures what it gains.

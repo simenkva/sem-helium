@@ -1,0 +1,15 @@
+/.quarto/
+/_book/
+.DS_Store
+
+**/*.quarto_ipynb
+
+__pycache__/
+.pytest_cache/
+
+# LaTeX build files
+/index.aux
+/index.log
+/index.pdf
+/index.tex
+/index.toc

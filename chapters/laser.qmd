@@ -1,0 +1,165 @@
+# Helium in a laser field {#sec-laser}
+
+This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested (@sec-eigen-oscillator). A propagation has not yet been carried out. @sec-phenomena turns to the processes that the propagation is meant to describe.
+
+## The time-dependent Schrödinger equation {#sec-laser-tdse}
+
+The wavelengths considered here, from the near infrared down to the extreme ultraviolet, are much longer than the atom. The field is then uniform over the atom, and its magnetic part can be neglected. In this **dipole approximation** a classical field $\mathbf E(t)=-\partial_t\mathbf A(t)$ acts on the charges $q_i$ through
+
+$$
+H(t)=H_\mathrm{lab}-\mathbf E(t)\cdot\sum_iq_i\mathbf x_i .
+$$ {#eq-length-gauge-lab}
+
+**The center of mass separates.** Write $\sum_iq_i\mathbf x_i=Q\,\mathbf X_\mathrm{cm}+\mathbf d$, with total charge $Q=Z-2$ and the internal dipole $\mathbf d=\sum_iq_i(\mathbf x_i-\mathbf X_\mathrm{cm})$. The first term moves the center of mass and the second acts on the internal motion, so the separation of @sec-cm survives the field. In Jacobi coordinates,
+
+$$
+\mathbf d=\kappa\,\mathbf r,\qquad \kappa=\frac{2(M+mZ)}{M+2m},
+$$ {#eq-dipole-jacobi}
+
+so the field couples only to $\mathbf r$, the vector from the electron midpoint to the nucleus. For neutral helium $\kappa=2$ for any nuclear mass. The field never acts on $\mathbf R$, which is the coordinate of relative motion of the two electrons.
+
+**Length and velocity gauge.** The internal Hamiltonian in the length gauge is
+
+$$
+H_E(t)=H_\mathrm{int}-\kappa\,\mathbf E(t)\cdot\mathbf r .
+$$ {#eq-length-gauge}
+
+A gauge transformation gives the velocity form, in which the field couples to the time derivative of the dipole:
+
+$$
+H_A(t)=H_\mathrm{int}-\frac{\kappa}{\mu_r}\,\mathbf A(t)\cdot\mathbf p_{\mathbf r},\qquad \mathbf p_{\mathbf r}=-i\nabla_{\mathbf r},
+$$ {#eq-velocity-gauge}
+
+up to a term proportional to $A^2$, which only changes the phase. With a clamped nucleus, $\kappa/\mu_r=1$ and the coupling is $\mathbf A\cdot(\mathbf p_1+\mathbf p_2)$, as expected. The length gauge is usually more accurate for bound states and the velocity gauge for fast electrons in long-wavelength fields. Both lead to polynomial matrix elements (@sec-laser-coupling).
+
+## What a linearly polarized field preserves {#sec-laser-symmetry}
+
+Let the field point along $z$. Then:
+
+1. **$M_J$ is conserved**, because rotations about $z$ commute with $H(t)$. From the ground state, $M_J=0$ throughout.
+2. **Electron exchange is conserved.** The field acts on the symmetric coordinate $\mathbf r$, and the spin is untouched. A singlet stays a singlet.
+3. **Natural parity is conserved.** The operator $r_z$ changes parity and changes $J$ by one. It cannot connect two states of the same $J$ with $M_J=0$, because the Clebsch–Gordan coefficient $\langle J0;10|J0\rangle$ vanishes. Each interaction therefore changes both $\pi$ and $(-1)^J$, and $\pi(-1)^J$ is conserved. Starting from the ground state, with $\pi(-1)^J=+1$, only natural-parity states are reached.
+
+The wavefunction during and after the pulse is therefore a sum over $J$ of natural-parity, $M_J=0$, singlet components:
+
+$$
+\Psi(t)=\sum_{J=0}^{J_\mathrm{max}}\ \sum_{l=0}^{J}\mathcal Y^{J}_{l}(\mathbf R,\mathbf r)\,F_{Jl}(u,v,w,t),
+$$ {#eq-td-expansion}
+
+where $\mathcal Y^J_l$ is the $M_J=0$ member of the family whose stretched member is $R_+^{J-l}r_+^l$ in @eq-natural-parity, that is, the bipolar solid harmonic $R^{J-l}r^l[Y_{J-l}(\hat{\mathbf R})\otimes Y_l(\hat{\mathbf r})]_{J0}$. Bipolar harmonics with $l_1+l_2=J+2,J+4,\ldots$ also have natural parity, but each equals a combination of those with $l_1+l_2=J$ times polynomials in $R^2$, $\mathbf R\cdot\mathbf r$, and $r^2$. These scalars are functions of the distances and are absorbed in the $F_{Jl}$. The expansion @eq-td-expansion is therefore complete in the natural-parity sector.
+
+Elliptical or circular polarization breaks both $M_J$ conservation and the restriction to natural parity. Unnatural-parity components, such as $p^2\,{}^3P^e$-like states, then appear and need their own harmonics, @eq-rot-unnatural.
+
+## Dipole coupling is polynomial {#sec-laser-coupling}
+
+The length-gauge coupling between components $J$ and $J\pm1$ is an orientation average of the same kind as in @sec-natural-parity:
+
+$$
+\langle\Psi'|r_z|\Psi\rangle=16\pi^2\int\!\!\!\int\!\!\!\int W\sum_{a,b}\overline{F'_a}\,\mathcal D_{ab}(u,v,w)\,F_b\;d^3q,
+\qquad
+\mathcal D_{ab}=\bigl\langle\overline{\mathcal Y'_a}\,r_z\,\mathcal Y_b\bigr\rangle .
+$$ {#eq-dipole-reduced}
+
+Since $r_z\mathcal Y^J_l$ is again a combination of bipolar harmonics times scalars, $\mathcal D_{ab}$ is a polynomial in the squared distances. For the coupling of $J=0$ to $J=1$,
+
+$$
+\mathcal D_{0}\propto\mathbf R\cdot\mathbf r=\tfrac12(r_2^2-r_1^2),\qquad
+\mathcal D_{1}\propto r^2=\tfrac12(r_1^2+r_2^2)-\tfrac14r_{12}^2 ,
+$$
+
+for the components multiplying $R_+$ and $r_+$. The code implements this case and reproduces the known oscillator strengths (@sec-eigen-oscillator).
+
+In the velocity gauge the operator $\nabla_{\mathbf r}$ acts on the harmonic and on the shape function. The chain rule produces $\nabla_{\mathbf r}d_i$, with denominators $d_i$ that the weight $W$ cancels. The integrand is again polynomial.
+
+The consequence is the same as for the field-free problem: **every matrix element of the time-dependent problem is an exact Gauss integral**, and every matrix is a short sum of Kronecker products of one-dimensional matrices.
+
+## The coupled equations {#sec-laser-coupled}
+
+Collect the coefficients of all components in a vector $\mathbf c(t)$. The Galerkin equations are
+
+$$
+i\,\mathsf M\,\dot{\mathbf c}=\bigl(A-\kappa E(t)\,D\bigr)\mathbf c ,
+$$ {#eq-galerkin-tdse}
+
+where $A$ and $\mathsf M$ are block diagonal in $J$, with the blocks of @sec-elements, and $D$ couples neighboring $J$. Within a $J$ block there are $J+1$ shape functions, and each block of $A$, $\mathsf M$, and $D$ is a sum of Kronecker products.
+
+**Observables in the discrete space.** The dipole and its derivatives follow from the discrete equations themselves. With $\langle D\rangle=\mathbf c^\dagger D\mathbf c$,
+
+$$
+\frac{d}{dt}\langle D\rangle=i\,\mathbf c^\dagger\bigl(H\mathsf M^{-1}D-D\mathsf M^{-1}H\bigr)\mathbf c,
+$$ {#eq-discrete-ehrenfest}
+
+with $H=A-\kappa E(t)D$, and the second derivative is the analogous double commutator. The dipole acceleration needed for high-harmonic spectra (@sec-phenomena-hhg) is thus computed from matrix–vector products, consistently with the discretization. The pointwise force $Z\,\mathbf x_i/r_i^3$, which is not polynomial after multiplication by $W$, is never integrated.
+
+## Angular momentum in strong fields {#sec-laser-angular}
+
+A weak field of high frequency, as in two-photon double ionization, populates only $J\le2$. A strong infrared field drives the electron through many absorption and emission steps, and $J$ grows to tens. Two representations of the angular part are then available.
+
+**Solid harmonics**, @eq-natural-parity and @eq-td-expansion. All integrals are polynomial and exact. There are $J+1$ shape functions per $J$. When one electron is far from the nucleus and the other is bound, $\mathbf R\approx\mathbf x_1$ and $\mathbf r\approx-\tfrac12\mathbf x_1$ are almost parallel, and the $J+1$ harmonics become nearly linearly dependent. The determinant of their overlap for $J=1$ is $R^2r^2-(\mathbf R\cdot\mathbf r)^2=|\mathbf R\times\mathbf r|^2$, which is four times the squared area of the particle triangle and vanishes like $r_2^2r_1^2\sin^2\theta$. The conditioning worsens with $J$. This representation is the natural choice for few-photon processes.
+
+**A body-fixed frame.** Attach the $z'$ axis to $\mathbf R$, the vector between the electrons, and expand in Wigner functions,
+
+$$
+\Psi^{JM_J}=\sum_{K}D^{J*}_{M_JK}(\alpha,\beta,\gamma)\;\chi_{JK}(u,v,w),
+$$ {#eq-body-frame}
+
+where $K$ is the projection of $J$ on $\mathbf R$. The angular functions are orthonormal for every shape, so the conditioning problem disappears. The physical point is that $K$ stays small where it matters. With electron 1 far away, $\mathbf R$ points along $\mathbf x_1$, so $K$ is the projection of the bound electron's angular momentum on the direction of the free one. For a bound electron in $1s$ or $2p$, $|K|\le1$. A truncation $|K|\le K_\mathrm{max}$ with $K_\mathrm{max}=2$ or 3 then covers the single-ionization channels at any $J$. Near the nucleus the truncation is more expensive: for the bound $3\,^1D$ state each additional $|K|$ lowers the energy error only by a factor of about 30 (@tbl-rot-truncation), so $K_\mathrm{max}$ is a convergence parameter. The number of shape functions grows like $J_\mathrm{max}K_\mathrm{max}$ instead of $J_\mathrm{max}^2/2$.
+
+The body frame costs the polynomial property. The rotational and Coriolis terms contain $1/R^2=1/r_{12}^2$ and factors of the distance of the nucleus from the $\mathbf R$ axis, and these are rational in $(u,v,w)$. The $(v,w)$ factors of the integrals are then computed by two-dimensional quadrature, which @sec-rot-implementation shows to converge to machine precision. This representation was developed for $\mathrm H_2^+$ in the companion book, where the body axis is also the vector between the two identical particles, so its structure carries over with the charges and masses exchanged. @sec-rotations derives the coupled equations for helium (@eq-rot-body-kinetic), shows that the axis along $\mathbf R$ keeps the coefficients rational with only powers of $r_{12}=v+w$ in the denominators, and finds that in the computed $2P$ states the share of $|K|=1$ falls to about $10^{-3}$ once the outer electron is 20 bohr away (@fig-rot-weights).
+
+| Process | $J$ needed | Recommended angular basis |
+|:--|:--|:--|
+| bound states, oscillator strengths | $\le3$ | solid harmonics, exact |
+| two-photon double ionization | $\le2$ | solid harmonics, exact |
+| attosecond spectroscopy of doubly excited states | $\le3$ | solid harmonics, exact |
+| high-harmonic generation, infrared | tens | body frame, $\lvert K\rvert\le2$ or 3 |
+| nonsequential double ionization | tens, with large $K$ in the double continuum | body frame, $K_\mathrm{max}$ a convergence parameter |
+
+: Angular momentum and representation for the target processes. {#tbl-laser-angular}
+
+## Channels and boundaries {#sec-laser-channels}
+
+The octant separates the fragmentation channels geometrically (@fig-channels).
+
+- **Bound states** occupy a region near the corner, of a few bohr in $u$ and up to $2n^2$ bohr in $v$ and $w$.
+- **Single ionization** with electron 1 free and electron 2 bound has $r_2=u+v$ bounded and $r_1\approx r_{12}\approx w$ large. This is a tube around the $w$ axis, and its mirror image is around the $v$ axis. The bound electron's state is resolved in the cross-section $(u,v)$ of the tube, and the free electron moves along it.
+- **Double ionization** fills the interior far from the axes. The three distances grow linearly in time, and their ratios record the energy sharing and the mutual angle.
+- **The $u$ axis** at large $u$ describes two electrons far from the nucleus and close to each other. The repulsion keeps this region nearly empty.
+
+![The channels in the plane $u=0.5$ of the octant, for a singlet state. Bound states live near the corner. Single ionization runs along the $v$ and $w$ axes, where one electron stays near the nucleus. Double ionization fills the interior. The outer shaded band marks where an absorber or complex scaling acts in each coordinate.](../figures/laser-channels.svg){#fig-channels .theme-illustration width=75% fig-alt="A square plot with axes v and w. A dark spot at the origin is labeled bound. Two strips along the axes are labeled single ionization, electron 1 free and electron 2 free. The interior is labeled double ionization. An L-shaped band at large v and w is labeled absorber."}
+
+**Absorbing boundaries.** The mesh must end somewhere, and outgoing flux must not reflect. Two options fit the method.
+
+1. **Exterior complex scaling** in each perimetric coordinate, $q\mapsto q_0+e^{i\theta}(q-q_0)$ for $q>q_0$ [@mccurdy2004; @scrinzi2010]. Because the weak form is polynomial, its analytic continuation is immediate: the one-dimensional matrices of @eq-moments become complex in the scaled elements, and the Kronecker structure is kept. Scaling $w$ beyond $w_0$ scales both $r_1=u+w$ and $r_{12}=v+w$ and leaves $r_2$ alone, which is exactly the scaling of the distances to the outgoing electron 1 in the single-ionization tube. In the double continuum all three coordinates are scaled. The analyticity conditions under which complex scaling is exact are established for Cartesian and spherical coordinates. For perimetric coordinates they still need to be verified.
+2. **A complex absorbing potential** $-i\eta\sum_q\theta(q-q_0)(q-q_0)^n$, multiplied by $W$ like the Coulomb potential. It is simpler, keeps a diagonal mass matrix, and reflects slow electrons.
+
+**Spectra.** Photoelectron spectra can be computed from the flux through surfaces, the time-dependent surface flux method [@tao2012], which needs the wavefunction only on a surface and allows small boxes. In perimetric coordinates the single-ionization surface is $w=w_s$ inside the tube, and the double-ionization surface is the boundary of the interior region. The double-emission version of the method [@scrinzi2012] is the most promising route to fully differential double-ionization spectra.
+
+## Time stepping and stiffness {#sec-laser-stiffness}
+
+@eq-galerkin-tdse is stiff. The largest eigenvalue of $\mathsf M^{-1}A$ grows like $p^4/h^2$ in the smallest element. The geometric grading of @sec-grading, which helps the wavefunction at the triple point, therefore raises the largest eigenvalue: @sec-eigen-grading gives the numbers. Three remedies are available.
+
+1. **Krylov propagators** (short-iterative Lanczos or Arnoldi) with a diagonal mass matrix, @eq-nodal-mass. The number of Krylov vectors per step grows with the product of the time step and the largest eigenvalue, but much more slowly than for explicit Runge–Kutta methods.
+2. **Low degree in the smallest elements**, as in the $hp$ grading already used. The largest eigenvalue is dominated by the smallest elements, and there the degree can be kept low at little cost in accuracy.
+3. **Spectral truncation.** Eigenvectors of $\mathsf M^{-1}A$ with eigenvalues far above any energy reachable in the pulse can be projected out. This changes the dynamics negligibly.
+
+## Grid requirements {#sec-laser-grid}
+
+The field sets the length and momentum scales. For a peak field $E_0$ and angular frequency $\omega$, a free electron quivers with amplitude $\alpha=E_0/\omega^2$ and mean kinetic energy $U_p=E_0^2/4\omega^2$. An electron that returns to the ion carries at most $3.17\,U_p$. The highest harmonic photon energy is about $I_p+3.17\,U_p$ [@krause1992; @corkum1993].
+
+| Field | $\omega$ (a.u.) | $E_0$ (a.u.) | $\alpha$ (bohr) | $U_p$ (eV) | $k_\mathrm{max}$ (a.u.) | Harmonic cutoff |
+|:--|--:|--:|--:|--:|--:|--:|
+| 800 nm, $1\times10^{14}\,\mathrm{W/cm^2}$ | 0.057 | 0.053 | 16 | 6.0 | 1.2 | order 28 |
+| 800 nm, $3\times10^{14}\,\mathrm{W/cm^2}$ | 0.057 | 0.092 | 28 | 18 | 2.0 | order 52 |
+| 400 nm, $5\times10^{14}\,\mathrm{W/cm^2}$ | 0.114 | 0.119 | 9 | 7.5 | 1.3 | — |
+| 45 eV, $1\times10^{13}\,\mathrm{W/cm^2}$ | 1.65 | 0.017 | 0.006 | $7\times10^{-4}$ | 1.2 (one photon) | — |
+
+: Scales of representative fields. $k_\mathrm{max}$ is the largest momentum of a returning electron, $\sqrt{2\times3.17\,U_p}$, or of a photoelectron for the extreme ultraviolet. {#tbl-laser-scales}
+
+From these scales follow the requirements on the mesh:
+
+- **Extent.** For high-harmonic generation, $v$ and $w$ must reach a few quiver amplitudes plus the size of the ion, 50 to 100 bohr at 800 nm. The $u$ direction, which stays small in the single-ionization tubes, needs only the extent of the bound electron, about 10 bohr. For double ionization all three directions must be long, or absorbing boundaries with surface-flux analysis must be used.
+- **Resolution.** A wave $e^{ikx}$ needs about two nodes per wavelength at high polynomial degree, so the node density in $v$ and $w$ must be at least $k_\mathrm{max}/\pi$ per bohr, about one node per bohr for the cases above. The bound region near the nucleus needs the denser nodes of @sec-eigenstates.
+- **Angular momentum.** For high-harmonic generation, $J_\mathrm{max}$ of a few tens with $|K|\le2$ or 3 (@tbl-laser-angular).
+
+As an estimate for 800 nm at $10^{14}\,\mathrm{W/cm^2}$: 20 nodes in $u$, 90 in $v$ and $w$ (about 4000 symmetric $(v,w)$ functions), and 40 values of $J$ with three values of $K$. That is about $10^7$ complex unknowns. A product $A\mathbf c$ applied factor by factor, without forming the dense $(v,w)$ matrices, costs a few times $10^9$ operations. A propagation over ten optical cycles needs some $10^5$ to $10^6$ such products, which is a large calculation on a cluster, or a moderate one on a few graphics processors. The Kronecker structure maps well onto both.

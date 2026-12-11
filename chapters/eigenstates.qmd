@@ -1,0 +1,171 @@
+# Eigenstates {#sec-eigenstates}
+
+This chapter tests the method on the bound states of helium and of three other two-electron systems, against the most accurate values in the literature. All results come from `scripts/compute_eigenstates.py` and can be reproduced in about an hour on a workstation with 32 GB of memory.
+
+| Result | Error against reference | Section |
+|:--|:--|:--|
+| He ground state, $M=\infty$ | $5.4\times10^{-14}\,E_\mathrm h$ (62 370 unknowns); $3.8\times10^{-14}$ graded | @sec-eigen-ground, @sec-eigen-grading |
+| $^4$He ground state, finite mass | $5.9\times10^{-14}\,E_\mathrm h$ | @sec-eigen-mass |
+| Expectation values $r_1^{\pm1},r_{12}^{\pm1},r_1^2,r_{12}^2$ | all ten quoted digits | @sec-eigen-ground |
+| Electron–nucleus and electron–electron cusps | $10^{-9}$ to $10^{-5}$, not enforced | @sec-eigen-cusps |
+| $n=2,3$ singlet and triplet S states | $\le2.5\times10^{-10}\,E_\mathrm h$ | @sec-eigen-excited |
+| $n=2,3$ singlet and triplet P states | $\le1\times10^{-7}\,E_\mathrm h$ | @sec-eigen-excited |
+| Oscillator strengths, $n\le3$ | $\le7\times10^{-7}$, down to $2\times10^{-8}$ on refined meshes | @sec-eigen-oscillator |
+| H$^-$, Li$^+$, Ps$^-$ | $8\times10^{-10}$, $5\times10^{-13}$, $2\times10^{-10}\,E_\mathrm h$ | @sec-eigen-others |
+
+: Summary of the tests in this chapter. {#tbl-eigen-summary}
+
+Meshes are given by their element boundaries in bohr and the polynomial degree in each element. The same line serves $v$ and $w$.
+
+## Method {#sec-eigen-method}
+
+The lowest states of each symmetry come from the shift-invert Lanczos iteration of @sec-solver, followed by one step of inverse iteration per state. The residual is measured in the norm dual to the energy norm and was below $10^{-13}$ for all ground-state results. All integrals are exact, so every computed energy is an upper bound to the exact energy of the same rank and symmetry (@sec-exact-quadrature). Adding two quadrature points per direction changed the energy by less than $10^{-12}\,E_\mathrm h$ on the test meshes, the level of roundoff in the Lanczos iteration.
+
+## The ground state {#sec-eigen-ground}
+
+The most accurate run uses the $u$ line $(0,1,3,8)$ with degree 14 in each element, and the $v$ line $(0,\tfrac14,1,3,7,14)$ with degrees $(10,10,12,12,10)$. That gives 62 370 unknowns in the exchange-symmetric basis of @eq-exchange-basis. Factorization, Lanczos iteration and inverse iteration together take 145 s.
+
+| | Value |
+|:--|--:|
+| $E$, this work | $-2.903\,724\,377\,034\,07$ |
+| $E$, @schwartz2006 | $-2.903\,724\,377\,034\,12$ |
+| $E-E_\text{ref}$ | $5.4\times10^{-14}$ |
+| Residual | $4.0\times10^{-14}$ |
+| Virial ratio $-\langle V\rangle/\langle T\rangle$ | $2-3.4\times10^{-13}$ |
+
+: The ground state of helium with a clamped nucleus, on the best mesh. {#tbl-eigen-ground}
+
+The error is positive, as it must be for an upper bound. It is within a factor of a few of the roundoff floor for a total energy near 3 in double precision. The virial ratio is satisfied to 13 digits. That is a separate check: the variational principle does not enforce it on a fixed mesh, because the mesh is not scale invariant.
+
+@tbl-eigen-expectation compares expectation values with the literature. Each is computed by exact quadrature of a polynomial weight against $F^2$ (`State.expect`), except the two delta functions, which are point values of the density on the axes.
+
+| Operator | This work | Literature |
+|:--|--:|--:|
+| $r_1$ | $0.929\,472\,294\,87$ | |
+| $r_{12}$ | $1.422\,070\,255\,56$ | |
+| $r_1^2$ | $1.193\,482\,995\,00$ | $1.193\,482\,995$ |
+| $r_{12}^2$ | $2.516\,439\,312\,79$ | $2.516\,439\,313$ |
+| $1/r_1$ | $1.688\,316\,800\,72$ | $1.688\,316\,801$ |
+| $1/r_{12}$ | $0.945\,818\,448\,80$ | $0.945\,818\,448\,8$ |
+| $\delta(\mathbf r_1)$ | $1.810\,429\,349$ | $1.810\,429\,318$ |
+| $\delta(\mathbf r_{12})$ | $0.106\,345\,369\,6$ | $0.106\,345\,370\,6$ |
+
+: Ground-state expectation values in atomic units, with literature values rounded to ten digits. $1/r_1$, $1/r_{12}$ and the delta functions are from @fang2023. $r_1^2$ and $r_{12}^2$ follow from $\langle r_1^2+r_2^2\rangle$ and $\langle\mathbf r_1\cdot\mathbf r_2\rangle$ of @puchalski2023. No reference value with more than four digits was found for $r_1$ and $r_{12}$. {#tbl-eigen-expectation}
+
+The smooth operators agree to all ten digits shown. Their error is second order in the error of $F$, like the energy. The delta functions are different. They are values of $F^2$ at a point, and their error is first order. $\delta(\mathbf r_1)$ is off by $3\times10^{-8}$ and $\delta(\mathbf r_{12})$ by $1\times10^{-9}$, relative errors of 2 and 1 parts in $10^8$. The standard remedy is to replace the point value by a global operator with the same expectation value for the exact eigenstate, as done for example by @fang2023, which restores second-order accuracy. The Fock and cusp analysis of @sec-wavefunctions shows where the remaining error sits: in the first element along each axis, where the Radau polynomial must reproduce the cusp from the weak form alone.
+
+## Finite nuclear mass {#sec-eigen-mass}
+
+Finite nuclear mass costs nothing extra. Only the inverse masses in the metric $C_q$ change (@eq-internal-hamiltonian), and with them the moments of @eq-moments; the mesh, the quadrature and the solver stay the same. For $^4$He with $M=7294.299508\,m_e$, the best mesh gives
+
+$$
+E(^4\text{He}) = -2.903\,304\,557\,727\,88, \qquad E_\text{ref} = -2.903\,304\,557\,727\,94,
+$$
+
+where the reference is from @korobov2001. The error, $5.9\times10^{-14}$, is the same as for $M=\infty$. The total mass shift is $4.198\,193\times10^{-4}\,E_\mathrm h$. Of that, the normal mass shift $-E_\infty/(M+1)$ accounts for $3.980\,268\times10^{-4}$. The rest, $2.179\times10^{-5}$, is the specific mass shift from the mass polarization term of @eq-mass-polarization. It is positive because $\langle\mathbf p_1\cdot\mathbf p_2\rangle>0$ in the ground state: the electrons tend to sit on opposite sides of the nucleus. The test suite checks the shift to $2\times10^{-7}$ on a small mesh.
+
+The calculation is non-perturbative in $1/M$. The same code with $M=m$ treats the positronium negative ion in @sec-eigen-others, where no Born–Oppenheimer-like separation exists at all.
+
+## Grading toward the corner {#sec-eigen-grading}
+
+@fig-eigen-convergence shows the ground-state error as the degree $p$ is raised on three families of meshes. All three have the same elements of size 1 bohr and larger: $u$ $(0,1,3,8)$ and $v$ $(0,1,3,7,14)$. The graded families replace the first element of both lines by one or two geometric levels (@eq-geometric-mesh) with $\sigma=0.2$. The degree drops by 2 per level toward zero, with a minimum of 3.
+
+![Ground-state energy error against the degree (left) and against the cube root of the number of unknowns (right), for meshes with 0, 1, and 2 levels of geometric grading toward the corner. On the right, a straight line means exponential convergence in the degree. The star is the best mesh of @tbl-eigen-ground, which uses a smaller first element on the $v$ line only.](../figures/eigen-convergence.svg){#fig-eigen-convergence .theme-illustration width=100% fig-alt="Left: error on a log scale against degree 4 to 13. The three curves coincide down to 1e-10; below that the ungraded curve bends and flattens near 5e-13, while the graded curves continue straight to 4e-14. Right: the same data against the cube root of unknowns; the graded curves are shifted right but stay straight."}
+
+Down to $10^{-10}$ the three curves coincide. The error falls by a factor of 15 to 25 per degree, at a rate set by the smooth part of the wavefunction in the large elements. Below $10^{-10}$ the ungraded curve bends. The factors per degree drop to 7, 4 and 3.3 at $p=11$, 12 and 13. This is the behavior predicted in @sec-fock: once the smooth part has converged, an element of fixed size around the logarithm converges only algebraically in the degree. The only non-analytic point of $F$ in the closed octant is the corner [@fournais2009], and the Radau elements handle the axes, so the bend is the Fock logarithm. One level of grading restores the exponential rate, with factors of 20 to 32 per degree all the way down. It reaches $3.8\times10^{-14}$ at $p=12$ with 78 706 unknowns, the smallest error in this chapter. A second level gives the same energies. It would pay off only below $10^{-15}$, beyond double precision.
+
+The right panel shows the cost. Above $10^{-12}$ the ungraded mesh needs fewer unknowns for the same error, because every level of grading multiplies through the tensor product. The graded mesh wins only where the ungraded one stalls. The best mesh of @tbl-eigen-ground compromises: one small element of $\tfrac14$ bohr on the $v$ line and a higher degree on an ungraded $u$ line.
+
+At moderate accuracy the energy does not notice the corner at all. @tbl-eigen-corner shows the ground-state energy at degree 8 with 0 to 3 geometric levels of refinement toward the corner, $\sigma=0.2$, on both lines. The first level lowers the error from $1.58\times10^{-8}$ to $1.49\times10^{-8}$. Further levels change it by less than $2\times10^{-13}$. At this degree the error comes from the large elements.
+
+| Levels | Smallest element (bohr) | Unknowns | $E-E_\text{ref}$ | $\lambda_\text{max}$ (nodal) |
+|--:|--:|--:|--:|--:|
+| 0 | 1 | 12 672 | $1.58\times10^{-8}$ | $2.5\times10^{3}$ |
+| 1 | 0.2 | 22 230 | $1.49\times10^{-8}$ | $2.2\times10^{4}$ |
+| 2 | 0.04 | 30 702 | $1.49\times10^{-8}$ | $1.5\times10^{5}$ |
+| 3 | 0.008 | 38 295 | $1.49\times10^{-8}$ | $1.7\times10^{6}$ |
+
+: Geometric grading toward the triple coalescence at degree 8. The last column is the largest eigenvalue of $\mathsf M^{-1}\mathsf A$ with the nodal mass of @sec-eigen-nodal. {#tbl-eigen-corner}
+
+The wavefunction is a different matter. @fig-eigen-corner subtracts the constant and linear Fock terms from the computed $F$ along the ray $u=0$, $v=w$. That is the collinear configuration with the nucleus between the electrons. What remains is divided by $\varrho^2$. According to @eq-fock-log, that quotient should be a straight line in $\log\varrho$ with slope $c\,h$, where $h=1$ is the angular factor on this ray. On the ungraded mesh the computed quotient leaves the line below $\varrho\approx0.05$ and diverges. Each level of grading moves the point of departure inward by roughly the factor $\sigma$. With three levels the logarithm is followed down to $\varrho\approx10^{-3}$, and the fitted slope between $10^{-3}$ and $10^{-1}$ is $0.22$, against the exact $c\,h=0.242$. Grading therefore pays off twice: for the energy below $10^{-11}$, and for local quantities near the corner at any accuracy, such as the triple-coalescence behavior that matters for double ionization (@sec-phenomena-2pdi).
+
+![The second-order Fock residual of the ground state along the collinear ray $u=0$, $v=w$, for 0 to 3 levels of corner grading at degree 8. The dashed line has the exact logarithmic slope of @eq-fock-log and passes through the three-level curve at $\varrho=0.05$.](../figures/eigen-corner.svg){#fig-eigen-corner}
+
+The price is in the last column of @tbl-eigen-corner. The largest eigenvalue grows by about an order of magnitude per level. The shift-invert solver does not care. An explicit propagator, whose time step is bounded by $\lambda_\text{max}^{-1/2}$, does (@sec-laser-stiffness).
+
+## A diagonal mass matrix {#sec-eigen-nodal}
+
+With Gauss–Lobatto–Radau nodes and the same points as quadrature, the mass matrix becomes diagonal (@eq-nodal-mass). That quadrature is no longer exact for the mass integrand, so the energy loses its guarantee as an upper bound. @tbl-eigen-corner's meshes give the comparison:
+
+| Levels | Exact mass | Nodal mass | Difference |
+|--:|--:|--:|--:|
+| 0 | $1.58\times10^{-8}$ | $1.23\times10^{-8}$ | $-3.6\times10^{-9}$ |
+| 1 | $1.49\times10^{-8}$ | $1.18\times10^{-8}$ | $-3.1\times10^{-9}$ |
+| 2 | $1.49\times10^{-8}$ | $1.18\times10^{-8}$ | $-3.1\times10^{-9}$ |
+| 3 | $1.49\times10^{-8}$ | $1.18\times10^{-8}$ | $-3.1\times10^{-9}$ |
+
+: Ground-state energy error with the exact and the nodal mass matrix, degree 8. {#tbl-eigen-nodal}
+
+Underintegrating the mass lowers the energy by a few times $10^{-9}$, about a fifth of the discretization error, and the result stays above the exact value here. The perturbation converges at the same spectral rate as the discretization itself. For time propagation the diagonal mass is what makes explicit and exponential integrators cheap, so this is the trade worth making there. For eigenvalues, the exact mass is the better choice, because it keeps the bound.
+
+## Excited states {#sec-eigen-excited}
+
+Excited states need room. The outer electron of a $1s\,ns$ state has $\langle r\rangle\approx\tfrac32n^2$ bohr and a tail several times longer, so the $v$ line must extend much further than for the ground state. The $u$ line does not, because $u\le\min(r_1,r_2)$ follows the inner electron (@sec-octant). The S states use the $u$ line $(0,1,3,8,14)$ with degrees $(10,10,10,8)$ and the $v$ line $(0,\tfrac12,2,5,10,18,30,45,64)$ with degrees $(6,8,\dots,8)$. That gives 74 214 unknowns for the singlets and 71 858 for the triplets. One shift-invert run gives the lowest four singlets or three triplets at once. The P states, with two channels $l=0,1$ in @eq-natural-parity, use the smaller mesh $u$: $(0,1,3,7,12)$, degrees $(7,7,6,4)$; $v$: $(0,\tfrac12,2,5,10,18,30,48)$, degrees $(6,8,\dots,8)$. That gives 69 984 unknowns.
+
+| State | $E$, this work | $E_\text{ref}$ | $E-E_\text{ref}$ |
+|:--|--:|--:|--:|
+| $1\,^1S$ | $-2.903\,724\,376\,42$ | $-2.903\,724\,377\,03$ | $6.1\times10^{-10}$ |
+| $2\,^1S$ | $-2.145\,974\,045\,80$ | $-2.145\,974\,046\,05$ | $2.5\times10^{-10}$ |
+| $3\,^1S$ | $-2.061\,271\,989\,55$ | $-2.061\,271\,989\,74$ | $1.9\times10^{-10}$ |
+| $4\,^1S$ | $-2.033\,586\,594$ | $-2.033\,586\,717$ | $1.2\times10^{-7}$ |
+| $2\,^3S$ | $-2.175\,229\,377\,99$ | $-2.175\,229\,378\,24$ | $2.5\times10^{-10}$ |
+| $3\,^3S$ | $-2.068\,689\,067\,28$ | $-2.068\,689\,067\,47$ | $1.9\times10^{-10}$ |
+| $4\,^3S$ | $-2.036\,512\,057$ | $-2.036\,512\,083$ | $2.7\times10^{-8}$ |
+| $2\,^1P$ | $-2.123\,842\,989$ | $-2.123\,843\,086$ | $9.8\times10^{-8}$ |
+| $3\,^1P$ | $-2.055\,146\,298$ | $-2.055\,146\,362$ | $6.4\times10^{-8}$ |
+| $2\,^3P$ | $-2.133\,164\,115$ | $-2.133\,164\,191$ | $7.6\times10^{-8}$ |
+| $3\,^3P$ | $-2.058\,081\,035$ | $-2.058\,081\,084$ | $5.0\times10^{-8}$ |
+
+: Bound states of helium with a clamped nucleus, $J\le1$. Reference values from @aznabaev2018. {#tbl-eigen-excited}
+
+Every error in @tbl-eigen-excited is positive. That is the Hylleraas–Undheim theorem at work: the $k$-th eigenvalue of each symmetry is an upper bound to the $k$-th exact one. For $n=2,3$ the S states are accurate to $2\times10^{-10}$ with a single mesh. The $n=4$ states are worse by two to three orders of magnitude. Their outer lobe lies in elements 12 to 19 bohr wide at degree 8, where it is under-resolved. The P states use a coarser mesh, chosen to keep the two-channel factorization within memory, and are accurate to about $10^{-7}$. @sec-eigen-oscillator tests how far that limits the transition properties.
+
+The triplets need no separate code. The exchange-antisymmetric basis of @eq-exchange-basis removes the diagonal $v=w$ from the node set, and everything else is the same.
+
+## Oscillator strengths {#sec-eigen-oscillator}
+
+Transition strengths test the wavefunctions at larger distances than the energy does. In the length gauge the dipole operator weights the coordinates linearly, and its error is first order in the error of the states. For a transition from an S state to a P state,
+
+$$
+f = 2\,\Delta E\,\bigl|\langle P, M_J{=}0\,|\,z_1+z_2\,|\,S\rangle\bigr|^2 .
+$$
+
+The matrix element is again an exact quadrature of polynomials in the perimetric coordinates (@eq-dipole-reduced). The test computes the S and P states on a common mesh: the P-state mesh of @sec-eigen-excited. It then refines that mesh in two ways: two more elements at the outer end of the $v$ line, and one degree more on the $u$ line.
+
+| Transition | Base mesh | $v$ refined | $u$ refined | Reference |
+|:--|--:|--:|--:|--:|
+| $1\,^1S\to2\,^1P$ | 0.276 164 54 | 0.276 164 54 | 0.276 164 69 | 0.276 164 70 |
+| $1\,^1S\to3\,^1P$ | 0.073 435 17 | 0.073 434 86 | 0.073 435 21 | 0.073 434 90 |
+| $2\,^1S\to2\,^1P$ | 0.376 440 98 | 0.376 440 98 | 0.376 440 37 | 0.376 440 29 |
+| $2\,^1S\to3\,^1P$ | 0.151 342 10 | 0.151 341 47 | 0.151 342 26 | 0.151 341 67 |
+| $2\,^3S\to2\,^3P$ | 0.539 086 71 | | | 0.539 086 4 |
+
+: Length-gauge oscillator strengths. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 ($v$) and 81 648 ($u$). References: @sims2026 for the singlets, the extrapolated value of @zhang2015 for the triplet. {#tbl-eigen-oscillator}
+
+On the base mesh every value agrees with the reference to within $7\times10^{-7}$, consistent with the P-state energies. The two refinements act where expected, and each moves the values it affects toward the reference. The $v$ refinement changes only the transitions to $3\,^1P$, whose outer lobe reaches the end of the line. It brings $1\,^1S\to3\,^1P$ to within $4\times10^{-8}$ of the reference. The $u$ refinement improves the inner electron and brings $1\,^1S\to2\,^1P$ to within $2\times10^{-8}$ and $2\,^1S\to2\,^1P$ to within $8\times10^{-8}$. The triplet transition agrees with the extrapolated reference to $3\times10^{-7}$. Achieving more digits would require the two-channel P states at the accuracy of the S states, that is, a factorization that does not hold a dense block for each $u$ element. That is a matter of solver engineering, not of the discretization.
+
+## Other two-electron systems {#sec-eigen-others}
+
+Nothing in the method is specific to $Z=2$ or to a heavy nucleus. @tbl-eigen-others shows three other systems, each with the mesh scaled to its own length scale.
+
+| System | $Z$ | $M$ | Unknowns | $E$, this work | $E_\text{ref}$ | $E-E_\text{ref}$ | Virial ratio $-2$ |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| H$^-$ | 1 | $\infty$ | 66 402 | $-0.527\,751\,015\,8$ | $-0.527\,751\,016\,5$ | $7.7\times10^{-10}$ | $3.7\times10^{-9}$ |
+| Li$^+$ | 3 | $\infty$ | 53 460 | $-7.279\,913\,412\,669$ | $-7.279\,913\,412\,669$ | $4.7\times10^{-13}$ | $2.6\times10^{-13}$ |
+| Ps$^-$ | 1 | $m_e$ | 44 550 | $-0.262\,005\,070\,0$ | $-0.262\,005\,070\,2$ | $2.5\times10^{-10}$ | $-1.6\times10^{-8}$ |
+
+: Other two-electron systems. References: @nakashima2007 for H$^-$ and Li$^+$, @frolov2007 for Ps$^-$. {#tbl-eigen-others}
+
+- **Li$^+$** is more compact than helium. The best helium mesh scaled by $2/3$, with degree 12 instead of 14 on the $u$ line, gives an error of $6\times10^{-14}$ relative to the energy, close to the helium result.
+- **H$^-$** has a single bound state, and its outer electron is held by polarization alone. It decays slowly, with $\sqrt{2\times0.0277}=0.24$ per bohr, so the $v$ line runs to 64 bohr. The energy is good to $8\times10^{-10}$. The virial ratio is less accurate than the energy because the Dirichlet condition at the end of the line breaks scale invariance.
+- **Ps$^-$** is the extreme case: two electrons and a positron with equal masses. There is no heavy particle, the "nucleus" moves as much as the electrons, and the mass polarization term is as large as the kinetic energy. In the Jacobi coordinates of @eq-jacobi it is just another choice of $\mu_r$, and the code runs unchanged. The cusp at the positron is now $-Z\mu_{eN}=-\tfrac12$. It comes out of the weak form like every other cusp, with no change to the method.

@@ -1,0 +1,78 @@
+color:
+  palette:
+    ink-black: "#001219"
+    dark-teal: "#005f73"
+    dark-cyan: "#0a9396"
+    pearl-aqua: "#94d2bd"
+    vanilla-custard: "#e9d8a6"
+    golden-orange: "#ee9b00"
+    burnt-caramel: "#ca6702"
+    rusty-spice: "#bb3e03"
+    oxidized-iron: "#ae2012"
+    brown-red: "#9b2226"
+    evergreen: "#132a13"
+    hunter-green: "#31572c"
+    fern: "#4f772d"
+    palm-leaf: "#90a955"
+    lime-cream: "#ecf39e"
+    
+    # Remap these slots to change the theme without changing the named palette.
+    theme-1: ink-black
+    theme-2: dark-teal
+    theme-3: dark-cyan
+    theme-4: pearl-aqua
+    theme-5: vanilla-custard
+    theme-6: golden-orange
+    theme-7: burnt-caramel
+    theme-8: rusty-spice
+    theme-9: oxidized-iron
+    theme-10: brown-red
+    theme-11: evergreen
+    theme-12: hunter-green
+    theme-13: fern
+    theme-14: palm-leaf
+    theme-15: lime-cream
+    
+  foreground: "#000000"
+  primary: theme-1
+
+typography:
+  fonts:
+    - family: Roboto
+      source: file
+      files:
+        - path: fonts/Roboto-Regular.ttf
+          weight: 400
+          style: normal
+        - path: fonts/Roboto-Medium.ttf
+          weight: 500
+          style: normal
+        - path: fonts/Roboto-Bold.ttf
+          weight: 700
+          style: normal
+    - family: STIX Two Text
+      source: file
+      files:
+        - path: fonts/STIXTwoText-Regular.woff2
+          weight: 400
+          style: normal
+        - path: fonts/STIXTwoText-Italic.woff2
+          weight: 400
+          style: italic
+        - path: fonts/STIXTwoText-Bold.woff2
+          weight: 700
+          style: normal
+        - path: fonts/STIXTwoText-BoldItalic.woff2
+          weight: 700
+          style: italic
+    - family: STIX Two Math
+      source: file
+      files:
+        - path: fonts/STIXTwoMath-Regular.woff2
+          weight: 400
+          style: normal
+  base:
+    family: STIX Two Text
+  headings:
+    family: Roboto
+    weight: 500

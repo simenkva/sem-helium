@@ -1,0 +1,309 @@
+# The full wavefunction: rotations {#sec-rotations}
+
+An S state depends only on the shape of the particle triangle, and @sec-perimetric turned its Schrödinger equation into a problem on the perimetric octant. A state with $J>0$ also depends on how the triangle is oriented in space. Six internal coordinates remain after the center of mass is removed: three describe the shape and three the orientation. The orientation dependence is fixed by symmetry, so the unknowns can always be reduced to functions on the octant. There are two ways to do this.
+
+1. **Rotate first.** Attach a coordinate frame to the triangle, describe its orientation by three Euler angles, and expand in Wigner functions of those angles. The unknowns are the body-frame components $\Phi_K$, labeled by the projection $K$ of $\mathbf J$ on a body axis.
+2. **Couple first.** Keep the laboratory axes and multiply functions on the octant by solid harmonics of the Jacobi vectors, coupled to total $J$. This is Breit's form [@breit1930] and the one used in the code (@sec-natural-parity).
+
+Both representations are exact and complete, and the same states are found with either. They differ in their numerical behavior. In molecular scattering the two are known as the body-fixed and space-fixed representations [@pack1974]. This chapter derives both for helium in perimetric coordinates, gives the explicit map between them, and checks all formulas numerically. It then uses the map to look at the computed P states in the body frame.
+
+## Jacobi vectors and the kinetic energy {#sec-rot-jacobi}
+
+The internal Hamiltonian @eq-internal-hamiltonian uses $\mathbf R=\mathbf x_1-\mathbf x_2$ and $\mathbf r$, the vector from the center of the electron pair to the nucleus. Its kinetic energy is diagonal,
+
+$$
+T=-\frac1{2\mu_R}\nabla_{\mathbf R}^2-\frac1{2\mu_r}\nabla_{\mathbf r}^2 .
+$$
+
+The derivation below holds for any pair of vectors $\mathbf a,\mathbf b$ with a diagonal kinetic energy $-\nabla_{\mathbf a}^2/2\mu_a-\nabla_{\mathbf b}^2/2\mu_b$, so it is written for general $\mathbf a$ and $\mathbf b$. The body axis will lie along $\mathbf a$. The two natural choices are $\mathbf a=\mathbf R$, $\mathbf b=\mathbf r$, and the reverse. The shape of the triangle is given by $a$, $b$, and the angle $\theta$ between the two vectors, and these are related to the distances by @eq-scalar-products:
+
+$$
+R=r_{12},\qquad r^2=\tfrac12(r_1^2+r_2^2)-\tfrac14r_{12}^2,\qquad Rr\cos\theta=\mathbf R\cdot\mathbf r=\tfrac12(r_2^2-r_1^2).
+$$
+
+The area $A$ of the triangle enters through $|\mathbf R\times\mathbf r|=Rr\sin\theta=2A$. With Heron's formula and @eq-perimetric-inverse it is a polynomial,
+
+$$
+A^2=uvw\,(u+v+w).
+$$ {#eq-rot-area}
+
+The three faces of the octant are exactly the collinear configurations, where $\sin\theta=0$.
+
+## Route 1: the body frame {#sec-rot-body}
+
+### Frame and Wigner functions
+
+Let $z'$ point along $\mathbf a$, $y'$ along $\mathbf a\times\mathbf b$, and $x'=y'\times z'$. Then $\mathbf b$ lies in the $x'z'$ plane with a positive $x'$ component, at the angle $\theta$ from $z'$ (@fig-rot-frame). The rotation $Q$ that carries the laboratory axes onto the body axes has Euler angles $\Omega=(\alpha,\beta,\gamma)$, $Q=R_z(\alpha)R_y(\beta)R_z(\gamma)$. The Wigner functions are
+
+$$
+D^j_{mk}(\alpha,\beta,\gamma)=e^{-im\alpha}\,d^j_{mk}(\beta)\,e^{-ik\gamma},
+$$
+
+with Wigner's $d^j$ as in Edmonds [@edmonds1957]. With this convention a spherical harmonic of a rotated direction is
+
+$$
+Y_{lm}(Q\hat{\mathbf x})=\sum_{k}D^{l*}_{mk}(Q)\,Y_{lk}(\hat{\mathbf x}).
+$$ {#eq-rot-Y}
+
+Phase conventions for the $D$ functions differ between books. The code fixes this one by checking @eq-rot-Y numerically.
+
+![Left: the body frame along $\mathbf R$. The axis $z'$ lies along $\mathbf R$, which is drawn beside the triangle side it lies on; $x'$ points toward the nucleus side of the triangle and $y'$ into the page. The angle $\theta$ is between $\mathbf R$ and $\mathbf r$. Right: the places in the perimetric octant where a frame is undefined. Every frame fails on the faces, where $\mathbf a$ and $\mathbf b$ are parallel. In addition, a frame along $\mathbf R$ fails on the $u$ axis, a frame along $\mathbf r$ on the line $u=0$, $v=w$, and a frame along an electron position on a coalescence axis.](../figures/body-frame.svg){#fig-rot-frame .theme-illustration width=100% fig-alt="Left: two electrons and a nucleus form a triangle. An orange arrow R runs from electron 2 to electron 1 beside the side between them. From the midpoint of that side, a blue arrow r points to the nucleus, and black axes z prime along R and x prime toward the nucleus side are drawn, with a green arc marking the angle theta between R and r. Right: the perimetric octant with its three faces shaded, the u axis in orange, the diagonal line u equals zero, v equals w in green, and the v axis in blue, with a legend."}
+
+### The expansion
+
+A state with angular momentum $J$ and projection $M$ on the laboratory $z$ axis is
+
+$$
+\Psi_{JM}(\mathbf a,\mathbf b)=\sum_{K=-J}^{J}D^{J*}_{MK}(\Omega)\,\Phi_K(a,b,\theta).
+$$ {#eq-rot-expansion}
+
+This follows from @eq-rot-Y. Any function of $\mathbf a$ and $\mathbf b$ is a function of the body components of the two vectors and of $Q$. Its dependence on $Q$ is fixed by the requirement that $\Psi$ transform like $Y_{JM}$. The $\Phi_K$ are the components of $\Psi$ in the body frame, and $K$ is the eigenvalue of $J_{z'}$. Because $\mathbf a$ lies along $z'$, $\mathbf J_{z'}$ equals the projection of the angular momentum of $\mathbf b$ alone, $L_{b,z'}$.
+
+The $D$ functions are orthogonal over the Euler angles, $\int D^{J*}_{MK}D^{J}_{MK'}\,d\Omega=8\pi^2\delta_{KK'}/(2J+1)$. The volume element is $d^3a\,d^3b=a^2b^2\sin\theta\,da\,db\,d\theta\,d\Omega$. For $(\mathbf a,\mathbf b)=(\mathbf R,\mathbf r)$ in either order, $a^2b^2\sin\theta\,da\,db\,d\theta=r_1r_2r_{12}\,dr_1\,dr_2\,dr_{12}=2W\,du\,dv\,dw$, as in @eq-volume. Then
+
+$$
+\int|\Psi_{JM}|^2\,d^3a\,d^3b=\frac{16\pi^2}{2J+1}\sum_K\int|\Phi_K|^2\,W\,du\,dv\,dw .
+$$ {#eq-rot-norm}
+
+For $J=0$ this is @eq-volume. The components are orthogonal for every shape of the triangle. This is the main advantage of the body frame.
+
+### Kinetic energy in the body frame
+
+Write $\mathbf L_a$ and $\mathbf L_b$ for the angular momenta of the two vectors, so that $\mathbf J=\mathbf L_a+\mathbf L_b$. The kinetic energy of $\mathbf a$ contains $\mathbf L_a^2/a^2$, and
+
+$$
+\mathbf L_a^2=(\mathbf J-\mathbf L_b)^2=\mathbf J^2+\mathbf L_b^2-2\,\mathbf J\cdot\mathbf L_b .
+$$
+
+In the body frame $\mathbf J^2$ gives $J(J+1)$, $J_{z'}L_{b,z'}$ gives $K^2$, and the ladder components of $\mathbf J\cdot\mathbf L_b$ couple $K$ to $K\pm1$. These are the **Coriolis terms**. The ladder operators of $\mathbf J$ in the body frame obey reversed commutation relations, which fixes their signs. The result is that $2T\Psi=\sum_KD^{J*}_{MK}(\Omega)\,(2T\Phi)_K$ with
+
+$$
+\begin{aligned}
+(2T\Phi)_K={}&-\frac1{\mu_a}\frac1a\partial_a^2(a\Phi_K)-\frac1{\mu_b}\frac1b\partial_b^2(b\Phi_K)
++\Bigl(\frac1{\mu_aa^2}+\frac1{\mu_bb^2}\Bigr)\ell_K\Phi_K
++\frac{J(J+1)-2K^2}{\mu_aa^2}\Phi_K\\
+&+\frac1{\mu_aa^2}\Bigl[-\lambda^-_{JK}\bigl(\partial_\theta-(K-1)\cot\theta\bigr)\Phi_{K-1}
++\lambda^+_{JK}\bigl(\partial_\theta+(K+1)\cot\theta\bigr)\Phi_{K+1}\Bigr],
+\end{aligned}
+$$ {#eq-rot-body-kinetic}
+
+where
+
+$$
+\ell_K=-\frac1{\sin\theta}\partial_\theta\sin\theta\,\partial_\theta+\frac{K^2}{\sin^2\theta},\qquad
+\lambda^\pm_{JK}=\sqrt{J(J+1)-K(K\pm1)} .
+$$
+
+The derivatives act at fixed $a$, $b$, $\theta$. The coupling is Hermitian in the measure $\sin\theta\,d\theta$, because the adjoint of $\partial_\theta$ there is $-\partial_\theta-\cot\theta$ and $\lambda^-_{J,K+1}=\lambda^+_{JK}$. Only the mass of the vector on the body axis multiplies the rotational and Coriolis terms. For $J=0$ only $K=0$ remains, and @eq-rot-body-kinetic is the kinetic energy of an S state in the variables $a$, $b$, $\theta$.
+
+The formula was checked against finite differences in all six Cartesian coordinates. For $J=1,2,3$, with unequal masses and random $\Phi_K$, the largest difference falls from $3.6\times10^{-6}$ to $2.3\times10^{-7}$ when the step is halved. That is the $h^4$ convergence of the five-point stencil used, so the remaining difference is the error of the stencil and @eq-rot-body-kinetic is exact.
+
+### Parity and exchange
+
+Inversion of all positions sends $\mathbf a\mapsto-\mathbf a$ and $\mathbf b\mapsto-\mathbf b$. The shape is unchanged, and the new body frame is the old one turned by $\pi$ about $y'$. With $d^J_{-K,K}(\pi)=(-1)^{J+K}$, parity acts as
+
+$$
+(P\Psi)_K=(-1)^{J+K}\,\Phi_{-K} .
+$$
+
+A state of parity $\pi$ therefore has $\Phi_{-K}=\pi(-1)^{J+K}\Phi_K$, and only $K\ge0$ are independent.
+
+- **Natural parity**, $\pi=(-1)^J$: $\Phi_{-K}=(-1)^K\Phi_K$. The independent components are $K=0,\ldots,J$, which is $J+1$ functions.
+- **Unnatural parity**, $\pi=-(-1)^J$: $\Phi_{-K}=-(-1)^K\Phi_K$, so $\Phi_0=0$. The independent components are $K=1,\ldots,J$, which is $J$ functions.
+
+The angular functions that go with an independent $\Phi_K$ are the combinations $D^{J*}_{MK}+\pi(-1)^{J+K}D^{J*}_{M,-K}$.
+
+Exchange of the electrons sends $\mathbf R\mapsto-\mathbf R$ and leaves $\mathbf r$ alone. It maps $\theta$ to $\pi-\theta$, which in the octant is the mirror $v\leftrightarrow w$. The frame is turned by $\pi$ about $z'$ if it lies along $\mathbf r$, and about $y'$ if it lies along $\mathbf R$. Combined with parity, exchange becomes a symmetry of each component separately (@tbl-rot-symmetry). Each $\Phi_K$ is then even or odd under $v\leftrightarrow w$, exactly like an S state, and can use the same symmetrized basis on a mesh that is the same in $v$ and $w$.
+
+| | frame along $\mathbf R$ | frame along $\mathbf r$ |
+|:--|:--|:--|
+| exchange, any parity | $(P_{12}\Psi)_K=(-1)^J\,\Phi_{-K}(u,w,v)$ | $(P_{12}\Psi)_K=(-1)^K\,\Phi_{K}(u,w,v)$ |
+| a state with $\sigma$ and $\pi$ | $\Phi_K(u,w,v)=\sigma\pi(-1)^K\,\Phi_K(u,v,w)$ | $\Phi_K(u,w,v)=\sigma(-1)^K\,\Phi_K(u,v,w)$ |
+
+: Electron exchange in the two body frames. $\sigma=\pm1$ for singlets and triplets, $\pi$ is the parity. {#tbl-rot-symmetry}
+
+All rules were checked on random rotations of random triangles to $2\times10^{-16}$.
+
+### Where a frame fails
+
+A frame is undefined where its two vectors are parallel or where the vector on $z'$ vanishes. In the octant (@fig-rot-frame):
+
+| Frame along | Undefined on | Configuration there |
+|:--|:--|:--|
+| any vector | the three faces | collinear triangle |
+| $\mathbf R$ | the $u$ axis | the electrons coincide, $r_{12}=0$ |
+| $\mathbf r$ | the line $u=0$, $v=w$ | the nucleus midway between the electrons |
+| $\mathbf x_1$ | the $v$ axis | electron 1 at the nucleus |
+
+: Singular sets of the body frames. {#tbl-rot-singular}
+
+The faces are harmless. On a face $\Phi_K$ must vanish like $\sin^{|K|}\theta$, because the rotation about the common axis of the two vectors is then a rotation about $z'$, and it multiplies $\Phi_K$ by a phase $e^{iK\gamma}$. The factor $\sin\theta=2A/(ab)$ can be taken out explicitly, so the remaining function is smooth on the face.
+
+The other singular sets are not harmless. There the $1/a^2$ of the rotational and Coriolis terms diverges, and the components $\Phi_K$ of a smooth $\Psi$ become functions of the direction from which the singular line is approached. A frame along an electron position puts this singularity on a Coulomb axis, where the cusp already needs all the resolution, and it mixes $K$ under exchange. It is not considered further.
+
+### The frame along R keeps the weak form rational
+
+In the frame along $\mathbf R$, the body coordinates of the nucleus relative to the center of the electron pair are
+
+$$
+h=r\sin\theta=\frac{2A}{R},\qquad z=r\cos\theta=\frac{r_2^2-r_1^2}{2R} .
+$$ {#eq-rot-height}
+
+Here $h$ is the height of the particle triangle over the side $r_{12}$, that is, the distance of the nucleus from the line through the electrons. Both $h^2$ and $z$ are rational in $(u,v,w)$, with only $R=v+w$ in the denominator. Write
+
+$$
+\Phi_K=h^{|K|}\chi_K .
+$$ {#eq-rot-strip}
+
+The derivative at fixed $R$ and $r$ follows from $\partial_\theta r_1^2=-\partial_\theta r_2^2=2A$ and is
+
+$$
+\partial_\theta=A\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr),\qquad
+\cot\theta\,\partial_\theta=\frac{\mathbf R\cdot\mathbf r}{2}\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr).
+$$
+
+The factors $h^{|K|}$ pass through the Coriolis terms by the identities
+
+$$
+\bigl(\partial_\theta-K\cot\theta\bigr)\sin^K\theta\,\chi=\sin^K\theta\,\partial_\theta\chi,\qquad
+\bigl(\partial_\theta+(K+1)\cot\theta\bigr)\sin^{K+1}\theta\,\chi=\sin^K\theta\,\bigl(2(K+1)\cos\theta\,\chi+\sin\theta\,\partial_\theta\chi\bigr),
+$$
+
+and through the kinetic energy of $\mathbf r$ by the cylindrical identity $\nabla^2(h^Ke^{iK\varphi}\chi)=h^Ke^{iK\varphi}\bigl(\nabla^2\chi+\tfrac{2K}{h}\partial_h\chi\bigr)$, with $\tfrac1h\partial_h=\tfrac1{r_1}\partial_{r_1}+\tfrac1{r_2}\partial_{r_2}$ at fixed $z$ and $R$. Collecting terms, every coefficient of the weak form for the $\chi_K$, multiplied by $W$, is a polynomial in $(u,v,w)$ divided by a power of $R=v+w$. The S-state part is still Hylleraas's polynomial form, and the factors $1/R$ come from the rotational and Coriolis terms and from $h^2$.
+
+In the frame along $\mathbf r$ the same steps put odd powers of $r$ in the denominators, through $R\sin\theta=2A/r$. Since $r$ is the square root of a polynomial, the coefficients there are not rational. This was confirmed symbolically with the body components of the solid harmonics, the entries $T_{Kl}$ of @eq-rot-map below. For $J\le4$, every entry in the frame along $\mathbf R$, divided by $h^{|K|}$, is rational in $(u,v,w)$. In the frame along $\mathbf r$, divided by $(R\sin\theta)^{|K|}$, 16 of the 34 nonzero entries with $K\ge0$ contain an odd power of $r=\sqrt{r^2}$.
+
+Two further points favor the frame along $\mathbf R$. Its singular line, the $u$ axis, is the intersection of the planes $v=0$ and $w=0$, toward which the mesh is already graded (@sec-elements). The line $r=0$ is the diagonal $v=w$ of a face, which a tensor-product mesh cannot follow. Near the $u$ axis the integrands behave like $1/R$ in the plane $(v,w)$, which is integrable. Split the corner square of the $(v,w)$ mesh along its diagonal, and use the collapsed coordinates $v=s$, $w=st$ on the triangle $w\le v$, and the mirror image on the other. Then $R=s(1+t)$, $A^2=us^2t\,(u+s(1+t))$, and $\mathbf R\cdot\mathbf r=\tfrac12s(1-t)(2u+s(1+t))$. The powers of $s$ in the denominators cancel against the Jacobian $s$ and the factors $s^2$ in $A^2$, so the integrand is a polynomial in $s$. In $t$ it is a polynomial divided by a power of $1+t$, which is analytic on $[0,1]$, and Gauss quadrature converges exponentially. All other element pairs have $R$ bounded away from zero and smooth rational integrands.
+
+The price is that the weak form is no longer polynomial. Exact quadrature of the kind used in @sec-weak-form is lost, and the quadrature error must be controlled like any other discretization error.
+
+## Route 2: solid harmonics in the laboratory frame {#sec-rot-lab}
+
+The second route never introduces Euler angles. @sec-natural-parity writes a natural-parity state as $\Psi_{JJ}=\sum_lR_+^{J-l}r_+^lF_l$, using the $J+1$ products of the components $y_+=y_x+iy_y$. Each product is a homogeneous harmonic polynomial with $M=J$ and pure total angular momentum $J$. The total angular momentum raising operator acts on a product of $+$ components as a derivation and annihilates each factor, so the product is the highest-weight state $|J,J\rangle$.
+
+The same argument gives a basis for **unnatural parity**. The cross product $\mathbf R\times\mathbf r$ is a vector that is even under inversion, and
+
+$$
+\Psi_{JJ}=\sum_{l=0}^{J-1}(\mathbf R\times\mathbf r)_+\,R_+^{J-1-l}\,r_+^{\,l}\;G_l(u,v,w)
+$$ {#eq-rot-unnatural}
+
+has $J$ terms, each of pure angular momentum $J$ and parity $-(-1)^J$. This is the expected count. The basis was checked by projecting it onto the body frame: the $K=0$ component vanishes to $5\times10^{-14}$, and $\Phi_{-K}=-(-1)^K\Phi_K$ holds to $10^{-13}$, for $J=1,2,3$. The lowest unnatural-parity state of helium, $2p^2\,{}^3P^e$, has $J=1$ and the single term $(\mathbf R\times\mathbf r)_+G_0$, where exchange requires $G_0(u,w,v)=G_0(u,v,w)$. The code computes unnatural parity in the body frame instead (@sec-rot-implementation).
+
+The orientation averages of products of these functions are polynomials in $R^2$, $\mathbf R\cdot\mathbf r$, and $r^2$ (@eq-addition-theorem), so the whole weak form stays polynomial and is integrated exactly. The disadvantage is the overlap of the angular functions. Their Gram matrix depends on the shape and becomes singular on the faces. For natural parity with $J=1$ its determinant is $R^2r^2-(\mathbf R\cdot\mathbf r)^2=4A^2$, and the conditioning worsens with $J$.
+
+## The map between the routes {#sec-rot-map}
+
+The two representations are related by an explicit, triangular map. Write $R_+^{J-l}r_+^l$ as a stretched coupled product,
+
+$$
+R_+^{J-l}r_+^l=\frac{R^{J-l}r^l}{c_{J-l}\,c_l}\,\bigl[Y_{J-l}(\hat{\mathbf R})\otimes Y_l(\hat{\mathbf r})\bigr]_{JJ},
+\qquad c_n=\frac{(-1)^n}{2^nn!}\sqrt{\frac{(2n+1)!}{4\pi}},
+$$
+
+and evaluate the spherical harmonics in the body frame with @eq-rot-Y. In the frame along $\mathbf R$, $\hat{\mathbf R}$ is the $z'$ axis, so only $m=0$ survives in the first factor, and the natural-parity state has the components
+
+$$
+\Phi_K=\sum_{l\ge|K|}T_{Kl}\,F_l,\qquad
+T_{Kl}=\frac{R^{J-l}r^l}{c_{J-l}\,c_l}\sqrt{\frac{2(J-l)+1}{4\pi}}\;\langle J-l,0;\,l,K|J,K\rangle\;Y_{lK}(\theta,0) .
+$$ {#eq-rot-map}
+
+The Clebsch–Gordan coefficient of a stretched coupling has a closed form,
+
+$$
+\langle j_1m_1;\,j_2m_2|j_1+j_2,m_1+m_2\rangle=\left[\binom{2j_1}{j_1+m_1}\binom{2j_2}{j_2+m_2}\Big/\binom{2J}{J+M}\right]^{1/2}.
+$$
+
+In the frame along $\mathbf r$ the roles of the two factors are exchanged. There $T_{Kl}$ contains $Y_{J-l,K}(\theta,0)$ and is nonzero for $|K|\le J-l$. In both frames $Y_{lK}(\theta,0)\propto\sin^{|K|}\theta$, so the map produces the required behavior on the faces automatically. Summed with the $D$ functions as in @eq-rot-expansion, the components of @eq-rot-map reproduce $R_+^{J-l}r_+^l$ at random configurations to $10^{-13}$ for $J\le4$, in both frames.
+
+The matrix $T$ is triangular, $T_{Kl}=0$ for $l<|K|$. Its diagonal is proportional to $R^{J-K}r^K\sin^K\theta=R^{J-K}h^K$, which vanishes only on the faces and on the $u$ axis. Wherever the frame is defined, the map can therefore be inverted, and every set of components $\Phi_K$ corresponds to a unique set of $F_l$. The two expansions describe the same functions. The expansion in coupled harmonics goes back to Breit [@breit1930]. Bhatia and Temkin derived the body-frame equations in a frame that treats the two electrons symmetrically [@bhatiatemkin1964].
+
+## The P states in the body frame {#sec-rot-pstates}
+
+The map @eq-rot-map turns the computed $2\,^1P$ and $2\,^3P$ states (@sec-eigen-excited) into body-frame components without solving anything new. @tbl-rot-weights gives the share of the norm @eq-rot-norm in each $|K|$. The body-frame norm agrees with the norm from the orientation averages of the solid harmonics to 15 digits, which checks @eq-rot-norm and the map together.
+
+| State | frame along $\mathbf R$: $K=0$ | $\lvert K\rvert=1$ | frame along $\mathbf r$: $K=0$ | $\lvert K\rvert=1$ |
+|:--|--:|--:|--:|--:|
+| $2\,^1P$ | 95.4 % | 4.6 % | 97.5 % | 2.5 % |
+| $2\,^3P$ | 97.6 % | 2.4 % | 93.1 % | 6.9 % |
+
+: Share of the norm in each $|K|$ for the two lowest P states, with the axis along $\mathbf R$ or along $\mathbf r$. {#tbl-rot-weights}
+
+The singlet is mostly $K=0$ about $\mathbf r$ and the triplet mostly $K=0$ about $\mathbf R$. In a $1s\,2p$ configuration the $p$ orbital points along $z_1$ or $z_2$. The symmetric combination is close to $z_1+z_2=-2r_z$ times a symmetric function, and the antisymmetric one close to $z_1-z_2=R_z$. These are pure $K=0$ functions in the frame along $\mathbf r$ and along $\mathbf R$, respectively.
+
+Far from the nucleus the two frames agree. With electron 1 far away, both $\mathbf R$ and $\mathbf r$ point along $\mathbf x_1$, and $K$ becomes the projection of the inner electron's angular momentum on the direction of the outer one. In a $1s\,np$ state the inner electron is in an s orbital, so $K=0$ there in either frame. @fig-rot-weights shows the share of $|K|=1$ among configurations whose outer electron is farther away than a given distance. It falls from a few percent near the nucleus to about $10^{-3}$ at 20 bohr. The remaining $|K|=1$ part is the polarization of the inner electron by the outer one, which decays as an inverse power of the distance.
+
+![Share of the norm in $|K|=1$ among configurations with $\max(r_1,r_2)>s$, for $2\,^1P$ (left) and $2\,^3P$ (right), in the frames along $\mathbf R$ and along $\mathbf r$. The legend gives the share over all configurations.](../figures/rotation-weights.svg){#fig-rot-weights .theme-illustration width=100% fig-alt="Two panels with a logarithmic vertical axis, the share of K equal one, against the distance of the outer electron from 0 to 20 bohr. In both panels two curves, one per frame, start at a few percent and fall below one percent beyond about 10 bohr. In the singlet panel the frame along r is lower near the nucleus, in the triplet panel the frame along R."}
+
+This supports the truncation $|K|\le K_\mathrm{max}$ proposed for strong fields in @sec-laser-angular. In the single-ionization channels, which dominate high-harmonic generation, the body-frame expansion converges quickly in $|K|$ for any $J$. Near the nucleus both $K$ values matter. A small share of the norm does not mean a small share of the energy there: @sec-rot-implementation shows that dropping $|K|=1$ raises the energy of the $2P$ states by $0.05\,E_\mathrm h$.
+
+## Implementation {#sec-rot-implementation}
+
+The class `BodyProblem` of `helium_sem.body` discretizes the body frame along $\mathbf R$. Its unknowns are the $\chi_K$ of @eq-rot-strip, one per independent $K$, each on the same tensor mesh as an S state and with the exchange symmetry of @tbl-rot-symmetry. It handles natural and unnatural parity and an optional truncation $|K|\le K_\mathrm{max}$, and it uses the solver of @sec-elements unchanged.
+
+With the factor $h^{|K|}$ taken out, the weak form for the $\chi_K$ is, in units of $W\,du\,dv\,dw$,
+
+$$
+\begin{aligned}
+\langle\chi|2H|\chi'\rangle_{KK}&=\int h^{2k}\Bigl[\nabla\chi\cdot C\,\nabla\chi'+2V\chi\chi'+\frac{J(J+1)-k(k-1)}{\mu_RR^2}\chi\chi'\Bigr],\\
+\langle\chi|2H|\chi'\rangle_{K,K\pm1}&=\pm\frac{\lambda^\pm_{JK}}{\mu_R}\int\frac{h^{n-1}}{R^2}\Bigl[(m+c)\,z\,\chi\chi'+\frac{2A^2}{R}\,\chi\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr)\chi'\Bigr],
+\end{aligned}
+$$ {#eq-rot-weak}
+
+with $k=|K|$, $m=|K\pm1|$, $n=k+m$, $c=K+1$ for the upper and $c=-(K-1)$ for the lower sign, $C$ the metric of the S states (@eq-metric), and $h$, $z$ from @eq-rot-height. The mass matrix is $\int h^{2k}\chi\chi'$. The diagonal form follows from @eq-rot-body-kinetic by an integration by parts with the weight $h^{2k}$, which cancels the first-order terms that $h^{|K|}$ produces. The two Coriolis terms are separately not symmetric, but their sum is. In the code the forms of $\pm K$ are combined with the parity relation, so each independent $\chi_K$ with $K>0$ appears once.
+
+**Quadrature.** Every coefficient is a polynomial in $u$, so the $u$ factors are the exact one-dimensional integrals of @eq-moments and the Kronecker structure of the assembly is kept. The $(v,w)$ factors are rational and are integrated element pair by element pair with Gauss rules, in the collapsed coordinates of @sec-rot-body on the corner pair. With the default of $2p+8$ points per direction, adding points changes the matrices by less than $10^{-11}$ of their size and the energies by $10^{-14}$. The matrices are symmetric to rounding, and at $J=0$ the energies agree with the laboratory-frame code to $10^{-11}$.
+
+**Accuracy.** @tbl-rot-body compares the two frames on the same mesh: in $u$, elements with boundaries $0,0.2,1,3,7,12$; in $v$ and $w$, boundaries $0,0.04,0.2,1,3,7,14,25$. The degree is $p$, lowered by one or two in the outer elements. Both frames have the same number of unknowns.
+
+| $p$ | unknowns | $2\,^1P$ lab | $2\,^1P$ body | $2\,^3P$ lab | $2\,^3P$ body | $2p^2\,{}^3P^e$ body |
+|--:|--:|--:|--:|--:|--:|--:|
+| 4 | 12393 | $4.6\times10^{-4}$ | $3.8\times10^{-4}$ | $4.4\times10^{-4}$ | $3.4\times10^{-4}$ | $4.4\times10^{-4}$ |
+| 5 | 25432 | $2.9\times10^{-5}$ | $2.9\times10^{-5}$ | $2.7\times10^{-5}$ | $1.8\times10^{-5}$ | $5.5\times10^{-5}$ |
+| 6 | 45387 | $1.7\times10^{-6}$ | $7.2\times10^{-6}$ | $1.5\times10^{-6}$ | $9.0\times10^{-7}$ | $5.7\times10^{-6}$ |
+
+: Energy errors in hartree of the lowest P states in the laboratory frame (solid harmonics) and in the body frame along $\mathbf R$, and of $2p^2\,{}^3P^e$, which only the body frame represents. The unknowns are those of the P states; $2p^2\,{}^3P^e$ has about half as many. References: @aznabaev2018 for the P states, $-0.7105001556$ for $2p^2\,{}^3P^e$ [@mukherjee2004]. {#tbl-rot-body}
+
+The two frames are equally accurate at low degree. At $p=6$ the body frame is better for the triplet and worse for the singlet, by a factor of four. This is the place where the frame is singular. The $\chi_K$ have a limit on the $u$ axis that depends on the direction of approach, and only the singlet is nonzero there. More grading toward the $u$ axis helps. On a mesh whose $v$ elements start at $0,0.01,0.05,0.25$, with $u$ elements starting at $0,0.05,0.25$, the singlet error at $p=6$ is $2.5\times10^{-6}$ in the body frame against $1.4\times10^{-6}$ in the laboratory frame. The body frame is not slower: at $p=6$ a solve takes 78 s against 86 s.
+
+The state $2p^2\,{}^3P^e$ is the lowest of unnatural parity. Its single component $K=1$ costs half as many unknowns as a natural-parity P state. Its energy converges at the same rate, to $6\times10^{-6}$ at $p=6$. With $u$ elements extending to 10 bohr (boundaries $0,0.5,2,5,10$) and the same degree, the energy is $-0.7104996$, with an error of $5.8\times10^{-7}$.
+
+**Truncation in $K$.** Dropping $|K|=1$ from the $2P$ states raises both energies by $0.049\,E_\mathrm h$ at $p=6$, although $|K|=1$ carries only 2 to 5 % of the norm. @tbl-rot-truncation shows the same experiment for $3\,^1D$, the lowest $^1D$ state, with $J=2$.
+
+| $K_\mathrm{max}$ | error |
+|:--|--:|
+| 0 | $2.4\times10^{-2}$ |
+| 1 | $7.2\times10^{-4}$ |
+| 2 | $1.2\times10^{-5}$ |
+| laboratory frame | $1.6\times10^{-5}$ |
+
+: Energy error in hartree of $3\,^1D$ in the body frame along $\mathbf R$ with $|K|\le K_\mathrm{max}$, at $p=5$ on the mesh of @tbl-rot-body extended in $v$ and $w$ to 40 bohr. $K_\mathrm{max}=2$ is the full expansion. Reference $-2.0556207328522$ [@aznabaev2018]. {#tbl-rot-truncation}
+
+Each additional $|K|$ lowers the error by a factor of about 30. The expansion in $K$ converges fast, but near the nucleus it does not stop at the first term. For bound states the full expansion costs only $J+1$ components. In strong fields the truncation must be tested for each process, as the convergence parameter it is.
+
+## Verification {#sec-rot-checks}
+
+All conventions and formulas of this chapter are checked by `scripts/rotations.py check`, which writes the results to `figures/data/rotation_checks.json`.
+
+| Check | Cases | Largest error |
+|:--|:--|--:|
+| @eq-rot-Y with the $D$ convention, a random rotation | $l\le3$ | $3\times10^{-16}$ |
+| @eq-rot-body-kinetic against 6D finite differences, $h=0.002$ | $J=1,2,3$ | $2\times10^{-7}$ ($h^4$ convergence) |
+| parity and exchange, @tbl-rot-symmetry | both frames, $J=1,2,3$ | $2\times10^{-16}$ |
+| body components @eq-rot-map, resummed, against $R_+^{J-l}r_+^l$ | both frames, $J=1,\ldots,4$ | $1\times10^{-13}$ |
+| unnatural-parity basis @eq-rot-unnatural: $K=0$ part | $J=1,2,3$ | $5\times10^{-14}$ |
+| norm of $2\,^1P$ and $2\,^3P$, @eq-rot-norm against orientation averages | both frames | 15 digits |
+
+: Numerical checks of the rotation formulas. {#tbl-rot-checks}
+
+## Which route to use {#sec-rot-choice}
+
+Both routes are implemented, and for bound states they are about equally accurate and fast. Solid harmonics in the laboratory frame keep the weak form polynomial and integrated exactly, and they converge faster for singlets, where the electron–electron coalescence lies on the singular line of the body frame. They remain the default for natural parity.
+
+The body frame along $\mathbf R$ is the way to unnatural parity, and the natural choice for the large $J$ reached in strong infrared fields:
+
+- the components are orthogonal for every shape, so there is no conditioning problem;
+- the weak form is rational, with denominators that are powers of $v+w$ only;
+- its singular line, the $u$ axis, is already a refinement direction of the mesh and carries little probability, because the electrons repel;
+- the expansion can be truncated in $|K|$ (@fig-rot-weights), at a cost that must be measured (@tbl-rot-truncation).
+
+The frame along $\mathbf r$ concentrates the singlet P state slightly better in $K=0$, but it loses rationality and puts its singular line across a face of the mesh. A frame along one electron puts the singularity on a Coulomb axis.

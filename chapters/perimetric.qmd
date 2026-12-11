@@ -1,0 +1,164 @@
+# Perimetric coordinates {#sec-perimetric}
+
+This chapter turns the Schrödinger equation of @sec-hamiltonian into a variational problem on an octant. The coordinates are those of Pekeris [@pekeris1958], here used for local rather than global functions. The result is a weak form whose every coefficient is a polynomial of degree at most two in each coordinate, with no Coulomb singularity left to integrate.
+
+## The triangle as an octant {#sec-octant}
+
+The three distances $r_1,r_2,r_{12}$ are the sides of a triangle, so they obey three triangle inequalities. The **perimetric coordinates** are the three combinations that these inequalities make nonnegative:
+
+$$
+u=\tfrac12(r_1+r_2-r_{12}),\qquad
+v=\tfrac12(r_{12}+r_2-r_1),\qquad
+w=\tfrac12(r_{12}+r_1-r_2),
+$$ {#eq-perimetric}
+
+with the inverse
+
+$$
+r_{12}=v+w,\qquad r_1=u+w,\qquad r_2=u+v .
+$$ {#eq-perimetric-inverse}
+
+Every triangle corresponds to exactly one point with $u,v,w\ge0$, and every such point is a triangle. Unlike Hylleraas's $s,t,r_{12}$, the coordinates vary independently over $[0,\infty)$, so a tensor product of one-dimensional meshes covers the domain exactly. Geometrically, $u$, $v$, and $w$ are the distances from the vertices of the triangle (nucleus, electron 2, electron 1) to the points where the incircle touches the sides.
+
+![The perimetric octant. Faces are collinear configurations, edges are binary coalescences, and the corner is the triple coalescence. The small triangles show the particle arrangement at each place, with the nucleus in blue and the electrons in orange. Electron exchange is the mirror $v\leftrightarrow w$.](../figures/perimetric-octant.svg){#fig-octant .theme-illustration width=100% fig-alt="A three-dimensional octant with axes u, v, w. The u axis is labeled r12 = 0, the v axis r1 = 0, the w axis r2 = 0, the origin triple coalescence. Each face carries a sketch of three collinear particles. Insets show a generic triangle inside the octant."}
+
+@fig-octant shows where everything lies.
+
+| Place in the octant | Condition | Configuration |
+|:--|:--|:--|
+| interior | $u,v,w>0$ | a proper triangle |
+| face $u=0$ | $r_{12}=r_1+r_2$ | collinear, nucleus between the electrons |
+| face $v=0$ | $r_1=r_2+r_{12}$ | collinear, electron 2 between nucleus and electron 1 |
+| face $w=0$ | $r_2=r_1+r_{12}$ | collinear, electron 1 between nucleus and electron 2 |
+| $v$ axis, $u=w=0$ | $r_1=0$ | electron 1 at the nucleus |
+| $w$ axis, $u=v=0$ | $r_2=0$ | electron 2 at the nucleus |
+| $u$ axis, $v=w=0$ | $r_{12}=0$ | the electrons coincide |
+| corner | $u=v=w=0$ | triple coalescence |
+
+The faces are not singular. The wavefunction is smooth there, and the weak form needs no condition on them (@sec-weak-form). All three binary Coulomb singularities lie on the **axes**, and the logarithm of @sec-fock sits at the **corner**. The ionization channels also have a simple place. One electron far away with the other bound means $r_1\to\infty$ at bounded $r_2=u+v$, which is a tube around the $w$ axis. Both electrons far away is the interior far from all axes. @sec-laser-channels returns to this.
+
+**Exchange.** Swapping the electrons swaps $r_1$ and $r_2$, which swaps $v$ and $w$ and leaves $u$ alone. A singlet S state is symmetric under the mirror $v\leftrightarrow w$, a triplet antisymmetric. If the same mesh is used in $v$ and $w$, the mirror maps the mesh onto itself, and the symmetry can be built into the basis.
+
+## Volume element {#sec-volume}
+
+For an integrand that depends only on the distances, integration over the orientation of the triangle gives $8\pi^2r_1r_2r_{12}\,dr_1\,dr_2\,dr_{12}$, as in @eq-hylleraas-volume. The Jacobian of @eq-perimetric-inverse is 2, so
+
+$$
+\int f\,d^3x_1\,d^3x_2=16\pi^2\int_0^\infty\!\!\int_0^\infty\!\!\int_0^\infty f\;W\,du\,dv\,dw,
+\qquad W=r_{12}r_1r_2=(v+w)(u+w)(u+v).
+$$ {#eq-volume}
+
+The same holds for the internal coordinates $(\mathbf R,\mathbf r)$ at any nuclear mass, since $d^3R\,d^3r=d^3\rho_1\,d^3\rho_2$. The weight $W$ is a polynomial of degree two in each coordinate. It vanishes on the axes and nowhere else in the closed octant.
+
+## The weak form for S states {#sec-weak-form}
+
+### Kinetic energy in the distances
+
+For a function of the distances, the chain rule gives the gradient with respect to a Jacobi vector $\mathbf y\in\{\mathbf R,\mathbf r\}$ as $\nabla_{\mathbf y}\Psi=\sum_i\partial_{d_i}\Psi\,\nabla_{\mathbf y}d_i$, with $\mathbf d=(r_{12},r_1,r_2)$. The products $\nabla_{\mathbf y}d_i\cdot\nabla_{\mathbf y}d_j$ are cosines of angles of the triangle, which the law of cosines turns into rational functions of the distances with denominators $d_id_j$. Multiplied by $W$ they become polynomials. With a clamped nucleus the result is Hylleraas's form of the kinetic energy,
+
+$$
+\begin{aligned}
+\frac W2\bigl(|\nabla_1\Psi|^2+|\nabla_2\Psi|^2\bigr)
+={}&\frac W2\bigl(\Psi_{r_1}^2+\Psi_{r_2}^2\bigr)+W\,\Psi_{r_{12}}^2\\
+&+\tfrac12\,r_2\bigl(r_1^2+r_{12}^2-r_2^2\bigr)\Psi_{r_1}\Psi_{r_{12}}
++\tfrac12\,r_1\bigl(r_2^2+r_{12}^2-r_1^2\bigr)\Psi_{r_2}\Psi_{r_{12}},
+\end{aligned}
+$$ {#eq-hylleraas-kinetic}
+
+where subscripts denote partial derivatives. For a finite nuclear mass the two Jacobi terms of @eq-internal-hamiltonian are treated in the same way. Their sum is $\tfrac12(\nabla_{\mathbf d}\Psi)^{\mathsf T}C_d\,\nabla_{\mathbf d}\Psi$, where $C_d=W G_d$ is a symmetric $3\times3$ matrix of polynomials:
+
+$$
+C_d=\frac1{\mu_R}
+\begin{pmatrix}
+W&\tfrac14a_1&\tfrac14a_2\\
+\tfrac14a_1&\tfrac14W&-\tfrac18b\\
+\tfrac14a_2&-\tfrac18b&\tfrac14W
+\end{pmatrix}
++\frac1{\mu_r}
+\begin{pmatrix}
+0&0&0\\
+0&W&\tfrac12b\\
+0&\tfrac12b&W
+\end{pmatrix},
+$$ {#eq-metric-distances}
+
+with $a_1=r_2(r_{12}^2+r_1^2-r_2^2)$, $a_2=r_1(r_{12}^2+r_2^2-r_1^2)$, and $b=r_{12}(r_1^2+r_2^2-r_{12}^2)$. For $1/\mu_R=2$ and $1/\mu_r=\tfrac12$ this reproduces @eq-hylleraas-kinetic.
+
+### Change to perimetric coordinates
+
+The derivatives of $(u,v,w)$ with respect to $\mathbf d$ form a **constant** matrix,
+
+$$
+B=\frac{\partial(u,v,w)}{\partial(r_{12},r_1,r_2)}=\frac12
+\begin{pmatrix}-1&1&1\\1&-1&1\\1&1&-1\end{pmatrix},
+\qquad C_q=B\,C_d\,B^{\mathsf T}.
+$$ {#eq-metric}
+
+The entries of $C_q$ are cubic polynomials in the distances, but their cubic terms in any single coordinate cancel. Every entry of $C_q$ has degree at most two in each of $u$, $v$, and $w$.
+
+### The variational problem
+
+Let $F(u,v,w)$ be the shape function, with $\Psi=F/4\pi$ normalized to one. The energy is stationary when
+
+$$
+\frac12\int(\nabla g)^{\mathsf T}C_q\,\nabla F\;d^3q+\int g\,P\,F\;d^3q
+=E\int g\,W\,F\;d^3q
+\qquad\text{for all } g,
+$$ {#eq-weak-form}
+
+where $d^3q=du\,dv\,dw$ and
+
+$$
+P=W\,V=r_1r_2-Z\,r_{12}\,(r_1+r_2).
+$$ {#eq-potential-polynomial}
+
+**Every coefficient in @eq-weak-form is a polynomial of degree at most two in each coordinate.** The Coulomb singularities have disappeared into the weight, exactly as in Hylleraas's volume element. The constant $16\pi^2$ cancels between the two sides.
+
+**No boundary conditions.** The flux coefficient $C_q\mathbf n$ vanishes identically on each face of the octant. The code checks this to the last bit for both clamped and finite masses. The weak form therefore imposes nothing on the faces and needs nothing there. It also imposes nothing on the axes or at the corner, which have zero area. The only imposed condition is the outer cutoff of the mesh, where $F=0$. The matrix $C_q$ is positive definite inside the octant.
+
+## Cusps without conditions {#sec-natural-cusp}
+
+Where does the Kato cusp come from, if nothing is imposed? Integrate @eq-weak-form by parts. Inside the octant it is the Schrödinger equation multiplied by $W$:
+
+$$
+-\tfrac12\nabla\cdot(C_q\nabla F)+P\,F=E\,W\,F .
+$$ {#eq-strong-form}
+
+Now evaluate this equation on the $v$ axis, where $r_1=0$ and $r_2=r_{12}=v$. The weight $W=r_1r_2r_{12}$ vanishes there, but the potential term does not: $P=-Z\,r_2r_{12}$. In the distances, the only other terms that survive at $r_1=0$ come from the diagonal entry $W$ and the off-diagonal entry $a_1$ of @eq-metric-distances, and each contributes $-\tfrac12 r_2r_{12}\,\partial_{r_1}F$. The equation at $r_1=0$ reduces to
+
+$$
+-r_2r_{12}\,\partial_{r_1}F-Z\,r_2r_{12}\,F=0
+\quad\Longrightarrow\quad
+\partial_{r_1}F=-Z\,F,
+$$ {#eq-cusp-from-weak-form}
+
+which is @eq-kato for the clamped nucleus. In perimetric coordinates $\partial_{r_1}=\tfrac12(\partial_u-\partial_v+\partial_w)$ at fixed $r_2$ and $r_{12}$. The same argument on the $u$ axis gives $\partial_{r_{12}}F=\tfrac12F$.
+
+The cusp is therefore part of the differential equation, at the places where the weight vanishes. A finite-energy solution of @eq-weak-form satisfies it automatically, and a converging Galerkin approximation approaches it. Nothing in the basis needs to know the values $-Z$ and $\tfrac12$. @sec-eigen-cusps measures how well the computed states satisfy @eq-cusp-from-weak-form along the whole axis.
+
+## States with angular momentum {#sec-natural-parity}
+
+For $J>0$ the wavefunction depends on the orientation of the triangle as well as on its shape. In the natural-parity sector, $\pi=(-1)^J$, the component $M_J=J$ can be written with solid harmonics of the two Jacobi vectors,
+
+$$
+\Psi_{JJ}=\sum_{l=0}^{J}R_+^{\,J-l}\,r_+^{\,l}\;F_l(u,v,w),\qquad y_+=y_x+i\,y_y .
+$$ {#eq-natural-parity}
+
+Each product $R_+^{J-l}r_+^l$ is a homogeneous harmonic polynomial of degree $J$ with $M_J=J$ and parity $(-1)^J$. The other components follow by applying the lowering operator. There are $J+1$ shape functions. Under exchange $\mathbf R\mapsto-\mathbf R$, so $F_l(u,w,v)=\sigma(-1)^{J-l}F_l(u,v,w)$: in a singlet P state the function multiplying $R_+$ is odd and the one multiplying $r_+$ is even.
+
+The orientation averages of products of the harmonics follow from the addition theorem. With $\mathbf p=\mathbf R+x\mathbf r$ and $\mathbf q=\mathbf R+y\mathbf r$,
+
+$$
+\bigl\langle(p_-)^J(q_+)^J\bigr\rangle=c_J\,|\mathbf p|^J|\mathbf q|^J P_J(\cos\angle(\mathbf p,\mathbf q)),
+\qquad c_J=\frac{(2^JJ!)^2}{(2J+1)!},
+$$ {#eq-addition-theorem}
+
+and the coefficient of $x^ay^b$ gives $c_J\,A_{ab}$, with $A_{ab}$ a polynomial in $R^2$, $\mathbf R\cdot\mathbf r$, and $r^2$. In the distances,
+
+$$
+R^2=r_{12}^2,\qquad \mathbf R\cdot\mathbf r=\tfrac12(r_2^2-r_1^2),\qquad r^2=\tfrac12(r_1^2+r_2^2)-\tfrac14r_{12}^2,
+$$ {#eq-scalar-products}
+
+so every $A_{ab}$ is a polynomial. For $J=1$, $A_{00}=R^2$, $A_{01}=\mathbf R\cdot\mathbf r$, and $A_{11}=r^2$. The mass term of the weak form becomes $\int W\sum_{ab}A_{ab}\,g_aF_b\,d^3q$, up to the constant $16\pi^2c_J$. The kinetic energy acquires two kinds of extra terms: products of the gradient of a harmonic with the gradient of a shape function, and products of two gradients of harmonics. Both are orientation averages of the same kind, and after multiplication by $W$ both are polynomials. **The weak form for any $J$ is polynomial**, of degree $2J+2$ in each coordinate.
+
+Two costs grow with $J$. The number of shape functions is $J+1$, and the harmonics $R_+^{J-l}r_+^l$ become nearly linearly dependent near collinear configurations, where $\mathbf R$ and $\mathbf r$ are parallel. For the moderate $J$ of the bound-state calculations here this is harmless. @sec-rotations derives the alternative, an expansion in Wigner functions in a frame attached to the triangle, relates the two, and gives the corresponding harmonics for unnatural parity. @sec-laser-angular discusses which to use for the large $J$ reached in strong fields.

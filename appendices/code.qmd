@@ -1,0 +1,76 @@
+# The code {#sec-code}
+
+All results and figures can be reproduced from the folders `code/` and `scripts/` of the book's source. The calculations need Python with NumPy and SciPy, the tests pytest, and the figures Matplotlib and PyYAML.
+
+## The package
+
+| File in `code/helium_sem/` | Contents |
+|:--|:--|
+| `lines.py` | Radau and Lobatto rules, one-dimensional meshes, the integrals of @eq-moments |
+| `operators.py` | `System` (charge and masses), coefficient polynomials of @eq-weak-form and @eq-metric, natural-parity harmonics, Kronecker assembly, exchange symmetry |
+| `solver.py` | block Cholesky factorization and shift-invert Lanczos iteration |
+| `state.py` | values and derivatives of a state, expectation values, $\delta$ functions, cusp ratios, intracule and radial densities, Fock residual |
+| `dipole.py` | the $S\to P$ dipole coupling of @eq-dipole-reduced and oscillator strengths |
+| `hartree_fock.py` | restricted Hartree–Fock for $1s^2$ on one line of elements |
+| `hylleraas.py` | Hylleraas-type expansions with the weak form and Gauss–Laguerre quadrature |
+| `rotations.py` | Wigner functions, Euler angles, body frames, and the body components @eq-rot-map of the solid harmonics |
+| `body.py` | `BodyProblem`: the weak form in the body frame along $\mathbf R$, natural and unnatural parity, optional truncation in $\lvert K\rvert$ (@sec-rot-implementation) |
+| `storage.py` | storing and reloading states for the figures |
+
+`lines.py` and `solver.py` come unchanged from the $\mathrm H_2^+$ package of the companion book, except for the default shift. `operators.py` follows the structure of that package, with the charges of a helium-like system and inverse reduced masses, so that the clamped nucleus is the special value $M=\infty$.
+
+A calculation looks like this:
+
+```python
+from helium_sem import HELIUM, HELIUM4, Line, Problem, solve
+
+line_u = Line((0, 1, 3, 8), (12, 12, 12))               # element boundaries, degrees
+line_v = Line((0, 0.25, 1, 3, 7, 14), (10, 10, 12, 12, 10))
+result = solve(Problem(line_u, line_v), k=2, shift=-2.95)   # singlet S
+print(result.energies)                                   # -2.90372437703..., -2.1459...
+
+state = result.state(0)
+print(state.mean_values(), state.delta_eN(), state.cusp_eN([1.0]))
+
+triplet = solve(Problem(line_u, line_v, exchange=-1), shift=-2.2)
+p_state = solve(Problem(line_u, line_v, J=1), shift=-2.15)
+finite = solve(Problem(line_u, line_v, system=HELIUM4), shift=-2.95)
+
+# Body frame along R (@sec-rot-implementation); unnatural parity: 2p^2 3P^e.
+from helium_sem import BodyProblem
+pp = solve(BodyProblem(line_u, line_v, J=1, parity=-1, exchange=-1), shift=-0.75)
+```
+
+The first element of every line carries Radau nodes and the others Lobatto nodes. The value at the cutoff is set to zero. The same line serves $v$ and $w$. The shift must lie below the lowest eigenvalue of the symmetry class; otherwise the factorization fails and `solve` raises an error.
+
+## Tests
+
+```sh
+cd code
+python -m pytest tests          # about one minute
+```
+
+The tests check the vanishing flux on the faces of the octant, the exactness of the quadrature, the upper bound and accuracy of the ground state, the finite-mass shift against the literature, the detection of a shift above the ground state, the virial theorem and both cusps, the oscillator strength $1\,^1S\to2\,^1P$, the Hartree–Fock energy, Hylleraas's three-term energy and the binding of $\mathrm H^-$, the Fock coefficient against its closed form, the rotation conventions and body-frame components of @sec-rotations, and the body-frame solver: agreement with the laboratory frame at $J=0$, symmetry, converged quadrature, upper bounds for the P states and $2p^2\,{}^3P^e$, and the variational effect of truncating $K$.
+
+## Results and figures
+
+```sh
+python scripts/compute_eigenstates.py              # all stages, about one to two hours
+python scripts/compute_eigenstates.py properties   # one stage
+python scripts/make_figures.py                     # all figures from stored data
+```
+
+`compute_eigenstates.py` has six stages, each writing to `figures/data/`:
+
+| Stage | Contents | Used in |
+|:--|:--|:--|
+| `convergence` | ground-state energy against degree for three meshes | @sec-eigen-grading |
+| `corner` | Fock residual, nodal-mass energies, and stiffness for 0–3 grading levels | @sec-eigen-grading, @sec-eigen-nodal |
+| `spectrum` | excited S and P states, oscillator strengths, $\mathrm H^-$, $\mathrm{Li}^+$, $\mathrm{Ps}^-$ | @sec-eigen-excited, @sec-eigen-oscillator, @sec-eigen-others |
+| `oscillator` | singlet oscillator strengths on three meshes | @sec-eigen-oscillator |
+| `properties` | the most accurate ground state, $^4$He, expectation values, cusps, densities, Hartree–Fock | @sec-eigen-ground, @sec-wavefunctions |
+| `hylleraas` | Hylleraas expansions | @sec-hylleraas |
+
+`scripts/rotations.py` checks the formulas of @sec-rotations. Its stage `check` writes `rotation_checks.json` (@tbl-rot-checks), its stage `weights` maps the stored P states to the body frame and writes `rotation_weights.json` (@tbl-rot-weights, @fig-rot-weights), and its stage `body` solves P states in both frames and writes `body_frame.json` (@tbl-rot-body).
+
+The largest runs, the two-channel P states in `oscillator`, need about 20 GB of memory. The figures are drawn by `scripts/draw_diagrams.py` and `scripts/draw_results.py`, with the shared style in `scripts/bookstyle.py`. Setting `HELIUM_PREVIEW` to a folder writes PNG previews as well.

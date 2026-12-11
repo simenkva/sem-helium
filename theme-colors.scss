@@ -1,0 +1,117 @@
+/*-- scss:functions --*/
+
+// Equivalent to CSS invert(1) followed by hue-rotate(180deg), in sRGB.
+// The hue-rotation matrix is defined by the W3C Filter Effects specification.
+// Transform colors at build time, so images and page content are not filtered.
+@function h2plus-dark-channel($value) {
+  @return quarto-math.round(quarto-math.max(0, quarto-math.min(255, $value)));
+}
+
+@function h2plus-dark-color($value) {
+  $r: 255 - quarto-color.channel($value, "red", $space: rgb);
+  $g: 255 - quarto-color.channel($value, "green", $space: rgb);
+  $b: 255 - quarto-color.channel($value, "blue", $space: rgb);
+  @return rgb(
+    h2plus-dark-channel(-0.574 * $r + 1.430 * $g + 0.144 * $b),
+    h2plus-dark-channel(0.426 * $r + 0.430 * $g + 0.144 * $b),
+    h2plus-dark-channel(0.426 * $r + 1.430 * $g - 0.856 * $b)
+  );
+}
+
+@function h2plus-linear-channel($value) {
+  $value: quarto-math.div($value, 255);
+  @if $value <= 0.04045 {
+    @return quarto-math.div($value, 12.92);
+  }
+  @return quarto-math.pow(quarto-math.div($value + 0.055, 1.055), 2.4);
+}
+
+@function h2plus-luminance($value) {
+  @return 0.2126 * h2plus-linear-channel(quarto-color.channel($value, "red", $space: rgb))
+    + 0.7152 * h2plus-linear-channel(quarto-color.channel($value, "green", $space: rgb))
+    + 0.0722 * h2plus-linear-channel(quarto-color.channel($value, "blue", $space: rgb));
+}
+
+@function h2plus-contrast($a, $b) {
+  $a: h2plus-luminance($a);
+  $b: h2plus-luminance($b);
+  @return quarto-math.div(quarto-math.max($a, $b) + 0.05, quarto-math.min($a, $b) + 0.05);
+}
+
+// Filled callout and search headers choose the more legible derived text color.
+@function h2plus-contrast-text($background, $a, $b) {
+  @if h2plus-contrast($background, $a) >= h2plus-contrast($background, $b) {
+    @return $a;
+  }
+  @return $b;
+}
+
+@function h2plus-rgb($value) {
+  @return #{quarto-color.channel($value, "red", $space: rgb)},
+    #{quarto-color.channel($value, "green", $space: rgb)},
+    #{quarto-color.channel($value, "blue", $space: rgb)};
+}
+
+/*-- scss:rules --*/
+
+// Quarto resolves these aliases from _brand.yml; the original colors stay fixed.
+$theme-slots: (
+  1: $brand-theme-1,
+  2: $brand-theme-2,
+  3: $brand-theme-3,
+  4: $brand-theme-4,
+  5: $brand-theme-5,
+  6: $brand-theme-6,
+  7: $brand-theme-7,
+  8: $brand-theme-8,
+  9: $brand-theme-9,
+  10: $brand-theme-10,
+  11: $brand-theme-11,
+  12: $brand-theme-12,
+  13: $brand-theme-13,
+  14: $brand-theme-14,
+  15: $brand-theme-15
+);
+
+// Preserve black text and white paper in light mode; derive their dark variants.
+$theme-body-text: #000000;
+$theme-paper: #ffffff;
+
+:root {
+  @each $number, $light in $theme-slots {
+    $dark: h2plus-dark-color($light);
+    --theme-#{$number}-light: #{$light};
+    --theme-#{$number}-dark: #{$dark};
+    --theme-#{$number}-rgb-light: #{h2plus-rgb($light)};
+    --theme-#{$number}-rgb-dark: #{h2plus-rgb($dark)};
+    --theme-#{$number}-text-light: #{h2plus-contrast-text($light, $brand-theme-1, $theme-paper)};
+    --theme-#{$number}-text-dark: #{h2plus-contrast-text($dark, h2plus-dark-color($brand-theme-1), h2plus-dark-color($theme-paper))};
+    --theme-#{$number}: var(--theme-#{$number}-light);
+    --theme-#{$number}-rgb: var(--theme-#{$number}-rgb-light);
+    --theme-#{$number}-text: var(--theme-#{$number}-text-light);
+  }
+  --theme-body-text-light: #{$theme-body-text};
+  --theme-body-text-dark: #{h2plus-dark-color($theme-body-text)};
+  --theme-body-text-rgb-light: #{h2plus-rgb($theme-body-text)};
+  --theme-body-text-rgb-dark: #{h2plus-rgb(h2plus-dark-color($theme-body-text))};
+  --theme-paper-light: #{$theme-paper};
+  --theme-paper-dark: #{h2plus-dark-color($theme-paper)};
+  --theme-paper-rgb-light: #{h2plus-rgb($theme-paper)};
+  --theme-paper-rgb-dark: #{h2plus-rgb(h2plus-dark-color($theme-paper))};
+  --theme-body-text: var(--theme-body-text-light);
+  --theme-body-text-rgb: var(--theme-body-text-rgb-light);
+  --theme-paper: var(--theme-paper-light);
+  --theme-paper-rgb: var(--theme-paper-rgb-light);
+}
+
+body.quarto-dark {
+  @each $number, $light in $theme-slots {
+    --theme-#{$number}: var(--theme-#{$number}-dark);
+    --theme-#{$number}-rgb: var(--theme-#{$number}-rgb-dark);
+    --theme-#{$number}-text: var(--theme-#{$number}-text-dark);
+  }
+  --theme-body-text: var(--theme-body-text-dark);
+  --theme-body-text-rgb: var(--theme-body-text-rgb-dark);
+  --theme-paper: var(--theme-paper-dark);
+  --theme-paper-rgb: var(--theme-paper-rgb-dark);
+}

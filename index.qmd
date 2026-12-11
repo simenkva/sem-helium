@@ -1,0 +1,44 @@
+# Preface {.unnumbered}
+
+## What this book is about {.unnumbered}
+
+Helium is the simplest system in which electrons interact with each other. It has a nucleus and two electrons, and no part of its Schrödinger equation can be solved in closed form. Since Hylleraas's papers of 1928 and 1929 it has served as the test case for every new idea in the treatment of electron correlation. This book adds one more method and follows it from the bound states to the dynamics in a strong laser field.
+
+The method rests on three choices.
+
+1. **Perimetric coordinates.** For a fixed orientation the configuration of the three particles is a triangle, given by its three side lengths $r_1$, $r_2$, $r_{12}$. The perimetric coordinates $u,v,w$ are the three linear combinations for which the triangle inequalities become $u,v,w\ge0$. The domain is an octant, the three distances are sums of two coordinates, and every Coulomb singularity lies on an edge or the corner of the octant.
+2. **Tensor-product spectral elements.** On each coordinate axis the unknown function is a piecewise polynomial of high degree. Elements that touch zero use Gauss–Radau nodes, which avoid the singular end; all other elements use Gauss–Lobatto nodes. The elements are made geometrically smaller toward the corner, where all three particles meet and the wavefunction has a logarithmic singularity.
+3. **No imposed cusp.** The Kato cusps are linear in the distances and therefore in the coordinates. The variational principle finds them without being told. Every integral in the method is a polynomial integral, which Gauss quadrature computes exactly.
+
+The first goal is accurate eigenstates, with energies and wavefunctions checked against the literature. The second goal, which shapes many of the design decisions, is to propagate the atom in an intense laser pulse and to compute high-harmonic spectra, two-photon double ionization, and other processes in which the two electrons are strongly correlated. The book formulates that problem in full. The calculations reported here are for the eigenstates and for the dipole couplings that the dynamics needs.
+
+## How to read it {.unnumbered}
+
+| Part | Question it answers |
+|:--|:--|
+| The physical problem | What is the Hamiltonian with and without a clamped nucleus, which quantities are conserved, and how does the wavefunction behave where particles meet? |
+| Hylleraas | What did Hylleraas do, which results did he obtain, and what limited his approach? |
+| Spectral elements | Which coordinates and which elements, why are all integrals exact, and how does the orientation of the triangle enter for $J>0$? |
+| Eigenstates | How accurate are energies, expectation values, cusps, and oscillator strengths, and what does the correlated wavefunction look like? |
+| Helium in intense fields | How is the time-dependent problem posed in perimetric coordinates, and what does each target phenomenon demand from the grid? |
+
+@sec-hamiltonian, @sec-perimetric, @sec-elements, and @sec-eigenstates form the shortest path through the method. @sec-coalescences explains the grading of the mesh and the cusp tests. @sec-hylleraas can be read on its own, and so can @sec-rotations, which treats the dependence on the orientation of the triangle. The code is described in @sec-code.
+
+## Conventions {.unnumbered}
+
+The particles are nonrelativistic point charges. Equations use atomic units, $\hbar=|e|=m_e=4\pi\epsilon_0=1$, with energies in hartree ($E_\mathrm h$) and lengths in bohr. The electron mass $m$ is kept where it shows the origin of a mass. The laser field is classical, uniform over the atom, and treated in the dipole approximation. Spin enters only through the exchange symmetry of the spatial wavefunction.
+
+| Symbol | Meaning |
+|:--|:--|
+| $\mathbf x_1,\mathbf x_2,\mathbf X_N$ | positions of the electrons and of the nucleus |
+| $r_1,\ r_2,\ r_{12}$ | electron–nucleus distances and the electron–electron distance |
+| $\mathbf R=\mathbf x_1-\mathbf x_2,\ \mathbf r$ | Jacobi vectors: between the electrons, and from their midpoint to the nucleus |
+| $u,\ v,\ w$ | perimetric coordinates, $r_{12}=v+w$, $r_1=u+w$, $r_2=u+v$ |
+| $s,\ t$ | Hylleraas's coordinates $s=r_1+r_2$ and $t=r_1-r_2$ (he wrote $u$ for $r_{12}$) |
+| $Z,\ M$ | nuclear charge and nuclear mass; $M=\infty$ is the clamped nucleus |
+| $J,\ M_J,\ \pi$ | total orbital angular momentum, its projection on the laboratory axis, parity |
+| $\sigma$ | sign of the spatial wavefunction under electron exchange: $+1$ singlet, $-1$ triplet |
+| $W=r_{12}r_1r_2$ | weight of the volume element in perimetric coordinates |
+| $A,\ \mathsf M$ | energy matrix and mass matrix of the discretization |
+
+In the figures, blue stands for the nucleus and its coordinate lines, orange for the electrons and the laser field, and green for electron correlation.

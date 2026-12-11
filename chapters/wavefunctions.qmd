@@ -1,0 +1,58 @@
+# The correlated wavefunction {#sec-wavefunctions}
+
+Energies are integrals and hide much of the wavefunction. This chapter looks at the computed states directly: on the mesh in perimetric coordinates, along the axes where the cusps live, and in physical space, where electron correlation appears as a hole around each electron. All pictures are for the clamped nucleus and are drawn from the states of @sec-eigenstates.
+
+## On the mesh {#sec-wave-mesh}
+
+![Left: the elements of a mesh graded toward the corner, drawn with one cell per element, so that the geometric elements 0.008, 0.04, 0.2 bohr appear as large as the others. The corner element (green) touches all three axes and carries Radau nodes in every direction; the elements along the axes (orange) carry Radau nodes in the two directions normal to their axis. Lines on the coordinate planes are element boundaries. Right: the nodes in a $(v,w)$ slice of a graded line. Nodes in elements that touch a coordinate line belong to Radau rules (green) and avoid the line; all others are Lobatto nodes (orange). The scale is linear below 0.05 bohr and logarithmic above.](../figures/mesh.svg){#fig-mesh .theme-illustration width=100% fig-alt="Left: a three-dimensional grid of unit cells with the corner cell in green and rows of orange cells along the three axes. Right: a square grid of dots in v and w, with dots in the first row and column colored green and the rest orange, on a mixed linear-logarithmic scale."}
+
+@fig-mesh shows the geometry of the discretization. The grading applies to whole coordinate planes, so the small elements near the corner extend along the faces and the axes. Inside the elements nearest the axes the Radau nodes stay off the coordinate lines.
+
+![Radial amplitude $r_1r_2F$ on the face $u=0$, where $w=r_1$ and $v=r_2$ and the two electrons sit on opposite sides of the nucleus, for the ground state and three excited S states. Color shows $\mathrm{sign}(F)\sqrt{|r_1r_2F|}$, scaled to its maximum; green and orange are opposite signs. Black lines are zeros of $F$ where the amplitude exceeds $10^{-3}$ of its maximum, white lines are element boundaries of the $v$ line. Note the different scales.](../figures/wave-maps.svg){#fig-wave-maps .theme-illustration width=100% fig-alt="Four square color maps over r1 and r2. The ground state is a single lobe near the origin. The 2 singlet S state has a small inner region of one sign and two long arms of the other sign along both axes. The 2 triplet S state has two arms of opposite sign separated by the diagonal. The 3 singlet S state has two nodes along each arm and reaches 30 bohr."}
+
+@fig-wave-maps shows the states on the face $u=0$ of the octant. That face is the collinear configuration with the nucleus between the electrons, and there the perimetric coordinates are simply $w=r_1$ and $v=r_2$ (@eq-perimetric-inverse). Multiplying by $r_1r_2$ gives the amplitude whose square is the radial probability.
+
+- **The ground state** is one lobe centered near $r_1=r_2=0.6$ bohr. It decays like $e^{-Z(r_1+r_2)}$ near the origin and more slowly along the axes, where one electron is bound and the other decays with the ionization energy, $e^{-\sqrt{2I}\,r}$ with $\sqrt{2I}=1.34$.
+- **$2\,^1S$** is the $1s2s$ configuration. Both arms along the axes have one electron near the nucleus and the other in a $2s$-like orbital that reaches 15 bohr. Near the origin, where both electrons are inside the $2s$ node, a small region of the opposite sign is enclosed by a zero line.
+- **$2\,^3S$** is antisymmetric under exchange, $F(u,w,v)=-F(u,v,w)$, so it vanishes on the diagonal $r_1=r_2$ and the two arms have opposite sign. There is no inner zero line, and the arms sit somewhat closer to the nucleus than in the singlet. The triplet lies $0.0293\,E_\mathrm h$ below the singlet.
+- **$3\,^1S$** has two zero lines across each arm, from the two radial nodes of the $3s$ orbital, and its outer lobe reaches 30 bohr. This sets the size of the $v$ line in @sec-eigen-excited.
+
+The element boundaries show that the elements are large compared with the structures they represent. A polynomial of degree 8 to 14 per element carries the whole lobe of the ground state.
+
+## Cusps along the axes {#sec-eigen-cusps}
+
+@sec-natural-cusp derived the cusps from the weak form: on the $v$ axis the ratio $\partial_{r_1}F/F$ must equal $-Z=-2$ at every $r_2$, and on the $u$ axis $\partial_{r_{12}}F/F$ must equal $+\tfrac12$ at every $r_1=r_2$. Neither value is built into the basis. @fig-eigen-cusps shows how well the most accurate ground state satisfies both, as functions of the position along the axis.
+
+![Deviation of the computed cusp ratios from their exact values, along the two kinds of coalescence axes, for the ground state with an energy error of $5\times10^{-14}\,E_\mathrm h$.](../figures/eigen-cusps.svg){#fig-eigen-cusps .theme-illustration width=100% fig-alt="Two logarithmic plots against the position along the axis. Both deviations are small near the nucleus and grow slowly with distance."}
+
+Along the electron–nucleus axis the ratio agrees with $-2$ to between $10^{-9}$ and $10^{-7}$ for $0.5\le r_2\le4$ bohr. It deviates in two places. Near the corner, at $r_2=0.02$ bohr, the deviation is $10^{-3}$: there the third particle is close, the pair picture behind @eq-kato no longer applies, and the logarithm of @sec-fock enters. Beyond 4 bohr the deviation grows to $10^{-6}$, where the amplitude on the axis has fallen to $3\times10^{-3}$ of its value at the corner and contributes little to the energy.
+
+The electron–electron ratio agrees with $\tfrac12$ to between $10^{-7}$ and $10^{-5}$ for $r_1=r_2\le3$ bohr. Its relative error grows further out because the amplitude on the $u$ axis decays very fast: at $u=4$ it is $5\times10^{-7}$ and at $u=6$ it is $5\times10^{-10}$ of its value at the corner. Two electrons on top of each other far from the nucleus are almost never found, and the variational principle spends no effort there.
+
+The cusps are thus reproduced where the wavefunction matters, to an accuracy that follows the local accuracy of the approximation, and without any condition imposed.
+
+## The correlation hole {#sec-correlation-hole}
+
+The Hartree–Fock wavefunction $\phi(r_1)\phi(r_2)$ lets the electrons move independently in their mean field. Its energy, $-2.861679996\,E_\mathrm h$ computed on one line of the same elements, misses the exact one by the **correlation energy** $E-E_\mathrm{HF}=-0.042044381\,E_\mathrm h$. In space, correlation means that each electron digs a hole around itself in the distribution of the other one.
+
+### The Coulomb hole
+
+The most direct measure is the distribution of the distance between the electrons, the intracule density $I(r_{12})=\langle\delta(r_{12}-s)\rangle$. In perimetric coordinates it is a two-dimensional integral over the plane $v+w=s$,
+
+$$
+I(s)=\int_0^\infty\!du\int_0^s\!dv\;W\,F(u,v,s-v)^2 ,
+$$ {#eq-intracule}
+
+which the code computes with Gauss rules on the pieces cut out by the element boundaries. The same integral, with $F$ replaced by $g(r_1)g(r_2)$, gives the Hartree–Fock distribution.
+
+![Left: the distribution of the electron–electron distance for the correlated ground state and for Hartree–Fock. Right: their difference, the Coulomb hole of Coulson and Neilson. Correlation removes probability at short distances and moves it outward.](../figures/coulomb-hole.svg){#fig-coulomb-hole .theme-illustration width=100% fig-alt="Left: two similar single-peaked curves, the correlated one shifted slightly to larger distance. Right: a difference curve, negative below about 1.2 bohr and positive beyond."}
+
+@fig-coulomb-hole reproduces the classic picture of Coulson and Neilson [@coulson1961]. The difference is negative at small $r_{12}$ and positive beyond, and it integrates to zero. The crossing lies at $r_{12}=1.05$ bohr, and the deepest point of the hole, at 0.53 bohr, is $-0.076$ per bohr. Correlation moves 4.6 percent of the probability from inside the crossing to outside it, and the mean distance grows from about 1.362 bohr in Hartree–Fock to 1.422 bohr.
+
+### Where electron 2 goes
+
+The intracule averages over all positions. A sharper picture fixes electron 1 and shows where electron 2 is. @fig-conditional-density places electron 1 at 0.6 bohr from the nucleus, close to the maximum of the radial density, and plots $|\Psi(\mathbf x_1,\mathbf x_2)|^2$ as a function of $\mathbf x_2$ in a plane through both.
+
+![The distribution of electron 2 with electron 1 fixed at 0.6 bohr from the nucleus (open circle), in a plane through the nucleus (blue dot). Left: Hartree–Fock, which does not depend on where electron 1 is. Middle: the correlated state. Right: their difference, each normalized on the plane. Electron 2 avoids electron 1 and moves to the far side of the nucleus.](../figures/conditional-density.svg){#fig-conditional-density .theme-illustration width=100% fig-alt="Three square maps. The Hartree-Fock density is a round peak at the nucleus. The correlated one is slightly pushed away from the fixed electron. The difference map is negative around the fixed electron and positive on the opposite side of the nucleus."}
+
+The Hartree–Fock distribution is spherical around the nucleus, whatever electron 1 does. The correlated one is lowered near electron 1 and raised on the opposite side. Two effects combine: the **radial** correlation (one electron in, one out), and the **angular** correlation (the electrons on opposite sides). Both are contained in the term $r_{12}$ that Hylleraas introduced, and both appear here without any assumption about their form.

@@ -1,0 +1,330 @@
+"""Body frame along R = x1 - x2: the weak form of @sec-rotations.
+
+A state with angular momentum J is expanded in Wigner functions of the Euler
+angles of the frame z' || R, y' || R x r (@eq-rot-expansion),
+
+    Psi_JM = sum_K conj(D^J_MK(Omega)) Phi_K,    Phi_K = h^|K| chi_K(u, v, w),
+
+with h = 2A/R the distance of the nucleus from the line through the electrons
+(@eq-rot-height, @eq-rot-strip). Parity relates Phi_-K to Phi_K, so only K >= 0
+(natural parity) or K >= 1 (unnatural parity) are unknowns. Exchange acts on each
+chi_K separately as the mirror v <-> w (@tbl-rot-symmetry).
+
+Every coefficient of the weak form is a polynomial in (u, v, w) divided by a power
+of R = v + w. The u dependence is polynomial, so the Kronecker structure of
+``operators.py`` is kept: the u factors are the exact 1D moments of ``Line``, and the
+(v, w) factors are integrated in two dimensions. The only element pair that touches
+R = 0 is the corner pair, where collapsed coordinates v = s, w = s t (and the
+mirror image) make the integrand polynomial in s.
+
+Terms of the weak form, per pair of signed components (K, K'), before the factor
+1/2 of T and with the common measure W du dv dw (see the module docstring of
+``operators.py`` for the S-state parts):
+
+    mass             W h^2k chi chi'
+    potential        W V h^2k chi chi'
+    kinetic, S part  h^2k grad chi . C grad chi'            (C of @eq-metric)
+    rotation         W h^2k (J(J+1) - k(k-1)) / (mu_R R^2) chi chi'
+    Coriolis K'=K+-1 coef/(mu_R R^2) W h^(n-1) [(m+c) z chi chi' + (2A^2/R) chi D chi']
+
+with k = |K|, m = |K'|, n = k + m, z = (r2^2 - r1^2)/(2R), D = d_r1/r1 - d_r2/r2,
+coef = +lambda^+_JK, c = K+1 for K' = K+1 and coef = -lambda^-_JK, c = -(K-1)
+for K' = K-1 (@eq-rot-body-kinetic).
+"""
+
+from dataclasses import dataclass
+from functools import cached_property
+
+import numpy as np
+from numpy.polynomial.legendre import leggauss
+from numpy.polynomial.polynomial import polyval2d
+
+from .lines import Line, lagrange
+from .operators import (
+    HELIUM,
+    B,
+    KroneckerSum,
+    System,
+    _mul,
+    distance_polynomials,
+    exchange_basis,
+    trim,
+    weight_and_potential,
+    weighted_metric,
+)
+
+
+def _linear(cu, cv, cw):
+    c = np.zeros((2, 2, 2))
+    c[1, 0, 0], c[0, 1, 0], c[0, 0, 1] = cu, cv, cw
+    return c
+
+
+def area_squared():
+    """A^2 = u v w (u + v + w), the squared area of the particle triangle (@eq-rot-area)."""
+    return _mul(_linear(1, 0, 0), _linear(0, 1, 0), _linear(0, 0, 1), _linear(1, 1, 1))
+
+
+def _power(poly, n):
+    out = np.ones((1, 1, 1))
+    for _ in range(n):
+        out = _mul(out, poly)
+    return out
+
+
+def body_forms(system, J, channels, parity=1):
+    """Weak forms {(a, b): [(numerator, p, test dir, trial dir), ...]}.
+
+    Each term is numerator(u, v, w) / (v + w)^p, with directions 0, 1, 2 for
+    derivatives along u, v, w and None for none, as in ``operators.kinetic_forms``.
+    ``channels`` are the independent |K|; ``parity`` is +1 for natural parity
+    (Phi_-K = (-1)^K Phi_K) and -1 for unnatural parity (Phi_-K = -(-1)^K Phi_K).
+    The returned forms are those of 2T + 2V and of the mass, as two dicts, and
+    include the factor 2 of the pairs +-K.
+    """
+    r12, r1, r2 = distance_polynomials()
+    W, P = weight_and_potential(system.Z)
+    C = weighted_metric(system)
+    A2 = area_squared()
+    four_A2 = 4 * A2
+    z_num = (_mul(r2, r2) - _mul(r1, r1)) / 2  # z R
+    inv_mu = system.inv_mu_R
+
+    def signed(K, Kp):
+        """Terms of the pair of signed components (K, K') of (2H, M)."""
+        k, m = abs(K), abs(Kp)
+        H, M = [], []
+        if K == Kp:
+            hk = _power(four_A2, k)  # (h R)^2k
+            M.append((_mul(W, hk), 2 * k, None, None))
+            H.append((_mul(2 * P, hk), 2 * k, None, None))
+            for i in range(3):
+                for j in range(3):
+                    H.append((_mul(C[i, j], hk), 2 * k, i, j))
+            rot = J * (J + 1) - k * (k - 1)
+            if rot and inv_mu:
+                H.append((rot * inv_mu * _mul(W, hk), 2 * k + 2, None, None))
+        elif abs(K - Kp) == 1 and inv_mu:
+            if Kp == K + 1:
+                coef, c = np.sqrt(J * (J + 1) - K * (K + 1)), K + 1
+            else:
+                coef, c = -np.sqrt(J * (J + 1) - K * (K - 1)), -(K - 1)
+            n = k + m
+            hn = _power(four_A2, (n - 1) // 2)  # (h R)^(n-1)
+            if m + c:
+                H.append(((m + c) * coef * inv_mu * _mul(W, hn, z_num), n + 2, None, None))
+            # W D / R = r2 d_r1 - r1 d_r2, and d_r = sum_j B[j, r] d_q_j.
+            base = coef * inv_mu * 2 * _mul(hn, A2)
+            for d, factor in ((1, r2), (2, -r1)):
+                poly = _mul(base, factor)
+                for j in range(3):
+                    if B[j, d]:
+                        H.append((B[j, d] * poly, n + 1, None, j))
+        return H, M
+
+    def sign(K):
+        """Phi_K in terms of the independent chi_|K|."""
+        return 1.0 if K >= 0 else parity * (-1.0) ** K
+
+    H, M = {}, {}
+    for a, ka in enumerate(channels):
+        for b, kb in enumerate(channels):
+            Ha, Ma = [], []
+            for K in {ka, -ka}:
+                for Kp in {kb, -kb}:
+                    s = sign(K) * sign(Kp)
+                    h_terms, m_terms = signed(K, Kp)
+                    Ha += [(s * poly, p, i, j) for poly, p, i, j in h_terms]
+                    Ma += [(s * poly, p, i, j) for poly, p, i, j in m_terms]
+            H[a, b], M[a, b] = Ha, Ma
+    return H, M
+
+
+class _PairQuadrature:
+    """Quadrature on the (v, w) element pairs, and the local basis at its points."""
+
+    def __init__(self, line, points):
+        self.line = line
+        self.pairs = []
+        x, w = leggauss(points)
+        for cv in range(line.n_cells):
+            for cw in range(line.n_cells):
+                if cv == cw == 0:
+                    self.pairs.append(self._corner(points))
+                else:
+                    self.pairs.append(self._tensor(cv, cw, x, w))
+
+    def _basis(self, cell, x):
+        a, b = self.line.edges[cell : cell + 2]
+        val, der = lagrange(self.line.reference_nodes(cell), 2 * (x - a) / (b - a) - 1)
+        return val, der * 2 / (b - a)
+
+    def _tensor(self, cv, cw, x, w):
+        def rule(cell):
+            a, b = self.line.edges[cell : cell + 2]
+            return a + (b - a) * (x + 1) / 2, w * (b - a) / 2
+
+        (xv, wv), (xw, ww) = rule(cv), rule(cw)
+        return dict(
+            kind="tensor", v=xv, w=xw, weight=np.outer(wv, ww),
+            bv=self._basis(cv, xv), bw=self._basis(cw, xw),
+            dofs=(self.line.dofs(cv), self.line.dofs(cw)),
+        )
+
+    def _corner(self, points):
+        """Collapsed coordinates on the two triangles of the corner square."""
+        e = self.line.edges[1]
+        x, w = leggauss(points)
+        s, ws = e * (x + 1) / 2, w * e / 2
+        t, wt = (x + 1) / 2, w / 2
+        S, T = np.meshgrid(s, t, indexing="ij")
+        weight = (np.outer(ws, wt) * S).ravel()
+        lo, hi = S.ravel(), (S * T).ravel()
+        v, w_ = np.r_[lo, hi], np.r_[hi, lo]
+        weight = np.r_[weight, weight]
+        return dict(
+            kind="points", v=v, w=w_, weight=weight,
+            bv=self._basis(0, v), bw=self._basis(0, w_),
+            dofs=(self.line.dofs(0), self.line.dofs(0)),
+        )
+
+
+def _assemble_vw(terms, quad, n):
+    """(v, w) factors {(u power, u test der, u trial der): X} with X[(i, j), (i', j')]."""
+    groups = {}
+    for poly, p, i, j in terms:
+        poly = trim(poly)
+        for k in np.flatnonzero(poly.any(axis=(1, 2))):
+            key = (k, int(i == 0), int(j == 0))
+            groups.setdefault(key, []).append((poly[k], p, i, j))
+    out = {}
+    for key, items in groups.items():
+        X = np.zeros((n + 1,) * 4)  # (test v, test w, trial v, trial w)
+        for pair in quad.pairs:
+            dv, dw = pair["dofs"]
+            if pair["kind"] == "tensor":
+                V, Wg = np.meshgrid(pair["v"], pair["w"], indexing="ij")
+            else:
+                V, Wg = pair["v"], pair["w"]
+            R = V + Wg
+            # Sum the coefficient functions per derivative pattern.
+            patterns = {}
+            for c2, p, i, j in items:
+                g = polyval2d(V, Wg, c2) / R**p
+                pat = (int(i == 1), int(i == 2), int(j == 1), int(j == 2))
+                patterns[pat] = patterns.get(pat, 0) + g
+            for (tv, tw, sv, sw), g in patterns.items():
+                G = g * pair["weight"]
+                av, aw = pair["bv"][tv], pair["bw"][tw]
+                cv, cw = pair["bv"][sv], pair["bw"][sw]
+                if pair["kind"] == "tensor":
+                    AC = np.einsum("qa,qc->qac", av, cv).reshape(len(pair["v"]), -1)
+                    BD = np.einsum("qb,qd->qbd", aw, cw).reshape(len(pair["w"]), -1)
+                    loc = AC.T @ G @ BD
+                else:
+                    AC = np.einsum("qa,qc->qac", av, cv).reshape(len(G), -1)
+                    BD = np.einsum("qb,qd->qbd", aw, cw).reshape(len(G), -1)
+                    loc = AC.T @ (G[:, None] * BD)
+                Pv, Pw = len(dv), len(dw)
+                loc = loc.reshape(Pv, Pv, Pw, Pw).transpose(0, 2, 1, 3)
+                X[np.ix_(dv, dw, dv, dw)] += loc
+        out[key] = X[:n, :n, :n, :n].reshape(n * n, n * n)
+    return out
+
+
+@dataclass(frozen=True)
+class BodyProblem:
+    """Discretized problem at fixed J in the body frame along R (@sec-rotations).
+
+    ``parity`` is +1 for natural parity, pi = (-1)^J, and -1 for unnatural parity,
+    pi = -(-1)^J. ``exchange`` is +1 for singlets and -1 for triplets. ``K_max``
+    truncates the components to |K| <= K_max (default: no truncation). Channel a of
+    a state holds chi_K with K = ``channels[a]``; Phi_K = h^K chi_K.
+
+    The (v, w) integrals use ``points`` Gauss points per direction and element;
+    the default is twice the largest degree plus 8.
+    """
+
+    line_u: Line
+    line_v: Line
+    system: System = HELIUM
+    exchange: int = 1
+    J: int = 1
+    parity: int = 1
+    K_max: int | None = None
+    points: int | None = None
+
+    def __post_init__(self):
+        if self.exchange not in (1, -1) or self.parity not in (1, -1):
+            raise ValueError("exchange and parity must be +1 or -1")
+        if self.J < 0 or (self.J == 0 and self.parity < 0):
+            raise ValueError("J = 0 has natural parity only")
+        if not self.channels:
+            raise ValueError("K_max leaves no component")
+
+    @property
+    def channels(self):
+        top = self.J if self.K_max is None else min(self.J, self.K_max)
+        return tuple(range(0 if self.parity > 0 else 1, top + 1))
+
+    @property
+    def size(self):
+        return self.line_u.size * self.channel_offsets[-1]
+
+    @property
+    def default_shift(self):
+        return -1.0001 * self.system.Z**2 * self.system.m
+
+    @cached_property
+    def symmetrizers(self):
+        """chi_K(u, w, v) = sigma pi (-1)^K chi_K(u, v, w) (@tbl-rot-symmetry)."""
+        pi = self.parity * (-1) ** self.J
+        return [exchange_basis(self.line_v.size, self.exchange * pi * (-1) ** K)
+                for K in self.channels]
+
+    @cached_property
+    def channel_offsets(self):
+        return np.cumsum([0] + [S.shape[1] for S in self.symmetrizers])
+
+    @cached_property
+    def _quadrature(self):
+        points = self.points or 2 * max(self.line_v.degrees) + 8
+        return _PairQuadrature(self.line_v, points)
+
+    @cached_property
+    def _forms(self):
+        return body_forms(self.system, self.J, self.channels, self.parity)
+
+    def _assemble(self, forms):
+        n = self.line_v.size
+        S = self.symmetrizers
+        off = self.channel_offsets
+        kmax = max(trim(poly).shape[0] - 1 for terms in forms.values() for poly, *_ in terms)
+        Tu = self.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2)
+        blocks = {}
+        for (a, b), terms in forms.items():
+            for key, X in _assemble_vw(terms, self._quadrature, n).items():
+                full = blocks.setdefault(key, np.zeros((off[-1], off[-1])))
+                full[off[a] : off[a + 1], off[b] : off[b + 1]] += S[a].T @ (S[b].T @ X.T).T
+        return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+
+    @cached_property
+    def M(self):
+        return self._assemble(self._forms[1])
+
+    @cached_property
+    def A(self):
+        """T + V; the forms are those of 2H, hence the factor 1/2."""
+        H = {key: [(poly / 2, p, i, j) for poly, p, i, j in terms]
+             for key, terms in self._forms[0].items()}
+        return self._assemble(H)
+
+
+def body_components(state, u, v, w):
+    """{K: Phi_K} at perimetric points for a solved ``BodyProblem`` state, K >= 0."""
+    u, v, w = np.broadcast_arrays(*(np.asarray(x, float) for x in (u, v, w)))
+    A2 = u * v * w * (u + v + w)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        h = np.where(v + w > 0, 2 * np.sqrt(A2) / (v + w), 0.0)
+    return {K: h**K * state.perimetric(u, v, w, channel=a)
+            for a, K in enumerate(state.problem.channels)}

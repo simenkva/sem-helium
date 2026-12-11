@@ -1,0 +1,96 @@
+# The helium atom {#sec-hamiltonian}
+
+Helium has a nucleus of charge $Z=2$ and mass $M$, and two electrons of mass $m$. This chapter writes down its Hamiltonian twice: once with all three particles treated as quantum particles, and once with the nucleus clamped at the origin. It then lists the conserved quantities and the structure of the spectrum. Everything in the chapter holds for any helium-like system, such as $\mathrm H^-$ ($Z=1$), $\mathrm{Li}^+$ ($Z=3$), or the positronium ion $\mathrm{Ps}^-$ ($Z=1$, $M=m$). The code treats them all.
+
+## Three charged particles {#sec-lab-hamiltonian}
+
+In the laboratory frame the Hamiltonian is
+
+$$
+H=-\frac{1}{2m}\bigl(\nabla_1^2+\nabla_2^2\bigr)-\frac1{2M}\nabla_N^2
+-\frac{Z}{r_1}-\frac{Z}{r_2}+\frac1{r_{12}},
+$$ {#eq-lab-hamiltonian}
+
+with $r_i=|\mathbf x_i-\mathbf X_N|$ and $r_{12}=|\mathbf x_1-\mathbf x_2|$. The potential depends only on the three distances. It is singular at the three **binary coalescences**, where one pair of particles meets, and at the **triple coalescence**, where all three meet. @sec-coalescences describes what the wavefunction does there.
+
+## Separating the center of mass {#sec-cm}
+
+The total momentum is conserved, and the motion of the center of mass separates exactly. Two choices of internal coordinates are common.
+
+**Jacobi vectors.** Let $\mathbf R$ point from electron 2 to electron 1 and $\mathbf r$ from the midpoint of the electrons to the nucleus:
+
+$$
+\mathbf R=\mathbf x_1-\mathbf x_2,\qquad
+\mathbf r=\mathbf X_N-\tfrac12(\mathbf x_1+\mathbf x_2).
+$$ {#eq-jacobi}
+
+The kinetic energy is then diagonal,
+
+$$
+H_\mathrm{int}=-\frac{1}{2\mu_R}\nabla_{\mathbf R}^2-\frac1{2\mu_r}\nabla_{\mathbf r}^2+V(r_1,r_2,r_{12}),
+\qquad
+\frac1{\mu_R}=\frac2m,\qquad \frac1{\mu_r}=\frac1{2m}+\frac1M ,
+$$ {#eq-internal-hamiltonian}
+
+and the distances are $r_{12}=R$ and $r_{1,2}=|\mathbf r\mp\tfrac12\mathbf R|$. The electrons are identical, and exchanging them sends $\mathbf R\mapsto-\mathbf R$ and leaves $\mathbf r$ unchanged. This is the form used by the code. The nuclear mass appears in one number, $1/\mu_r$, and $M=\infty$ is the special value $1/\mu_r=1/(2m)$.
+
+**Nucleus-centered coordinates.** With $\boldsymbol\rho_i=\mathbf x_i-\mathbf X_N$ the same operator reads
+
+$$
+H_\mathrm{int}=-\frac1{2\mu}\bigl(\nabla_{\boldsymbol\rho_1}^2+\nabla_{\boldsymbol\rho_2}^2\bigr)
+-\frac1M\nabla_{\boldsymbol\rho_1}\!\cdot\nabla_{\boldsymbol\rho_2}
++V,\qquad \mu=\frac{mM}{m+M}.
+$$ {#eq-mass-polarization}
+
+The cross term is the **mass polarization**. It couples the electrons through the recoil of the nucleus. The two forms are related by a linear map with unit Jacobian, $\mathbf R=\boldsymbol\rho_1-\boldsymbol\rho_2$ and $\mathbf r=-\tfrac12(\boldsymbol\rho_1+\boldsymbol\rho_2)$, so a function normalized in one set of variables is normalized in the other.
+
+Neither form contains an approximation. Solving @eq-internal-hamiltonian with the true nuclear mass treats all three particles on the same footing, without potential surfaces or adiabatic separation. In the molecular literature this is called a **pre-Born–Oppenheimer** treatment. For an atom there is only one nucleus, and the analog of the Born–Oppenheimer approximation [@born1927] is the clamped nucleus.
+
+## The clamped nucleus {#sec-clamped}
+
+In the limit $M\to\infty$ the nucleus stays at the origin, $\mu\to m$, and the mass polarization disappears:
+
+$$
+H_\infty=-\frac12\nabla_1^2-\frac12\nabla_2^2-\frac Z{r_1}-\frac Z{r_2}+\frac1{r_{12}} .
+$$ {#eq-clamped-hamiltonian}
+
+This is the Hamiltonian of almost all helium calculations, and the reference energies in the literature are mostly for it. A finite mass changes the energy in two ways.
+
+1. **Normal mass shift.** Without the mass polarization, @eq-mass-polarization is $H_\infty$ with $m$ replaced by $\mu$. Rescaling lengths by $m/\mu$ shows that every energy is multiplied by $\mu/m$.
+2. **Specific mass shift.** The mass polarization adds, to first order, $-\langle\nabla_1\cdot\nabla_2\rangle/M$. Its sign depends on the angular correlation of the electrons.
+
+For $^4$He, with $M/m=7294.3$, the two together raise the ground-state energy by about $4.2\times10^{-4}\,E_\mathrm h$. That is far larger than the accuracy of modern calculations. The method of this book therefore keeps $M$ finite whenever it is known. The cost is nil, because the only change is the value of $1/\mu_r$ in @eq-internal-hamiltonian. @sec-eigen-mass compares both cases with the literature.
+
+## Symmetries and conserved quantities {#sec-symmetries}
+
+Without an external field the internal Hamiltonian commutes with:
+
+| Operation | Conserved quantity | Values |
+|:--|:--|:--|
+| Rotations of all particles | total orbital angular momentum $J$ and its projection $M_J$ | $J=0,1,2,\ldots$, $\lvert M_J\rvert\le J$ |
+| Inversion of all positions | parity $\pi$ | $\pm1$ |
+| Exchange of the electrons | sign $\sigma$ of the spatial wavefunction | $+1$ (singlet), $-1$ (triplet) |
+
+Spin does not appear in @eq-lab-hamiltonian. The total wavefunction must be antisymmetric, so a symmetric spatial function ($\sigma=+1$) goes with the spin singlet and an antisymmetric one ($\sigma=-1$) with the triplet. Singlet and triplet states are therefore computed separately, as two symmetry classes of the same spatial problem.
+
+**Natural and unnatural parity.** A state with $\pi=(-1)^J$ has **natural parity**. These are the states $^{1,3}S^e$, $^{1,3}P^o$, $^{1,3}D^e$, and so on, which include all singly excited states $1s\,n\ell$. States such as $2p^2\,{}^3P^e$ have unnatural parity, $\pi=-(-1)^J$. @sec-laser-symmetry shows that a linearly polarized field, acting on the ground state, never leaves the natural-parity sector. Apart from one test, the state $2p^2\,{}^3P^e$ in @sec-rot-implementation, the calculations of this book stay in that sector. @sec-rotations gives the angular functions for both sectors.
+
+**S states depend on three numbers.** A state with $J=0$ is invariant under rotations, so it depends only on the shape of the triangle formed by the particles: $\Psi=\Psi(r_1,r_2,r_{12})$. Hylleraas built his method on this fact (@sec-hylleraas). For $J>0$ the orientation of the triangle enters through known functions, and the unknowns are again functions of three distances (@sec-natural-parity).
+
+## The spectrum {#sec-spectrum}
+
+![The energy levels of helium with a clamped nucleus. Bound states lie below the first ionization threshold at $-2\,E_\mathrm h$. The thresholds $-Z^2/2n^2$ of $\mathrm{He}^+(n)$ accumulate at the double-ionization threshold $0$. Doubly excited states, here those below $\mathrm{He}^+(n=2)$, are embedded in the single-ionization continuum and decay by autoionization. The scale is linear in energy.](../figures/spectrum.svg){#fig-spectrum .theme-illustration width=100% fig-alt="An energy level diagram. On the left, the singlet and triplet S and P bound states below minus 2 hartree. Above, the shaded single-ionization continuum with the thresholds of the helium ion at minus 0.5 and minus 0.22 hartree, and the doubly excited states 2s squared and 2s2p below minus 0.5 hartree. At zero the double-ionization continuum begins."}
+
+@fig-spectrum shows the structure that a numerical method must reproduce.
+
+| Region | Energy ($E_\mathrm h$) | What lives there |
+|:--|:--|:--|
+| Ground state | $-2.903724$ | $1s^2\,{}^1S$, ionization energy $24.59\,\mathrm{eV}$ |
+| Singly excited states | $-2.18$ to $-2$ | Rydberg series $1s\,n\ell$, singlets and triplets |
+| Single continuum | $-2$ to $0$ | $\mathrm{He}^+(n)$ plus a free electron |
+| Doubly excited states | above $-2$, below each $\mathrm{He}^+(n)$ threshold | resonances such as $2s^2$ and $2s2p$, which autoionize |
+| Double continuum | above $0$ | two free electrons, $79.0\,\mathrm{eV}$ above the ground state |
+
+The ground state lies $0.9037\,E_\mathrm h$ below the first threshold, and the excited states crowd toward that threshold. The doubly excited states were seen first in photoabsorption by Madden and Codling [@madden1963]. Their asymmetric line shapes are the classic example of Fano interference [@fano1961].
+
+Three length scales follow from this structure. The ground state decays like $e^{-\kappa r}$ in each electron coordinate, with $\kappa=\sqrt{2\times0.9037}=1.34$ per bohr for the outer electron. The excited states $1s\,n\ell$ have an outer electron at about $2n^2$ bohr. In a laser field the electrons move over the quiver radius, tens of bohr at near-infrared wavelengths (@sec-laser-grid). The grid must resolve the scale of $1/Z$ near the nucleus and reach far enough for the largest of these.
