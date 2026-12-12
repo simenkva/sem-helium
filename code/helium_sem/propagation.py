@@ -23,7 +23,8 @@ Crank-Nicolson,
 is unitary in the M norm and stable for any time step, so the stiffness of
 @sec-laser-stiffness does not limit dt. The field-free matrix is block diagonal
 in J and is factored once per J (``solver.BlockLU``); the field term is handled
-by GMRES with that factorization as the preconditioner.
+by GMRES with that factorization as the preconditioner. ``solver.AdditiveSchwarz``
+replaces the exact factorization by patches in (v, w) when it does not fit in memory.
 
 An ``Absorber`` adds -i eta Gamma to H0 (@eq-cap), with Gamma = ``BodyProblem.absorber``
 per J. Gamma is block diagonal in J, so it goes into the factorization: the step
@@ -216,14 +217,22 @@ class Pulse:
 
 
 class CrankNicolson:
-    """Crank-Nicolson steps of a ``LaserProblem`` with a fixed time step."""
+    """Crank-Nicolson steps of a ``LaserProblem`` with a fixed time step.
 
-    def __init__(self, problem, dt, tol=1e-12):
+    ``factor(block, a, b, extra)`` factors the field-free step matrix of one J,
+    a A + b M + sum c_i K_i, and has a ``solve`` method: ``solver.BlockLU`` (exact,
+    the default) or ``solver.AdditiveSchwarz`` (approximate, with far less memory).
+    GMRES is preconditioned from the right with it, so ``tol`` bounds the relative
+    residual of the step equations whatever the preconditioner.
+    """
+
+    def __init__(self, problem, dt, tol=1e-12, factor=BlockLU):
         self.problem, self.dt, self.tol = problem, dt, tol
         a = problem.absorber
         extra = [[]] * len(problem.blocks) if a is None else \
             [[(0.5 * dt * a.eta, G)] for G in problem.absorbers]
-        self.factors = [BlockLU(p, 0.5j * dt, 1.0, e) for p, e in zip(problem.blocks, extra)]
+        self.factors = [factor(p, 0.5j * dt, 1.0, e) for p, e in zip(problem.blocks, extra)]
+        self.exact = factor is BlockLU
         self.iterations = []
 
     def _precondition(self, r):
@@ -243,23 +252,25 @@ class CrankNicolson:
             return p.H0(x) + (p.field_term(x, E, A) if (E or A) else 0)
 
         rhs = p.M(c) - h * H(c)
-        if not (E or A):
+        if self.exact and not (E or A):
             self.iterations.append(0)
             return self._precondition(rhs)
         n = p.size
-        op = LinearOperator((n, n), matvec=lambda x: p.M(x) + h * H(x), dtype=complex)
-        pre = LinearOperator((n, n), matvec=self._precondition, dtype=complex)
+        # Right preconditioning: S P^-1 y = rhs, x = P^-1 y.
+        op = LinearOperator(
+            (n, n), dtype=complex,
+            matvec=lambda y: (lambda x: p.M(x) + h * H(x))(self._precondition(y)))
         count = [0]
 
         def callback(_):
             count[0] += 1
 
-        x, info = gmres(op, rhs, x0=self._precondition(rhs), M=pre, rtol=self.tol, atol=0,
-                        restart=50, maxiter=50, callback=callback, callback_type="pr_norm")
+        y, info = gmres(op, rhs, x0=rhs, rtol=self.tol, atol=0, restart=100, maxiter=50,
+                        callback=callback, callback_type="pr_norm")
         if info:
             raise RuntimeError(f"GMRES did not converge at t = {t} (info {info})")
         self.iterations.append(count[0])
-        return x
+        return self._precondition(y)
 
     def run(self, c, pulse, t_end, observe=None, every=1):
         """Propagate from t = 0 to t_end; observe(t, c) is called every ``every`` steps."""

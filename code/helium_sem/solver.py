@@ -9,7 +9,7 @@ import numpy as np
 from scipy.linalg import LinAlgError, cholesky, solve_triangular
 from scipy.sparse.linalg import LinearOperator, eigsh
 
-from .operators import Problem
+from .operators import KroneckerSum, Problem
 
 
 class ShiftedCholesky:
@@ -88,13 +88,21 @@ class BlockLU:
     """
 
     def __init__(self, problem, a=1.0, b=0.0, extra=()):
+        terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
+        self._factor(problem.line_u, terms)
+
+    @classmethod
+    def of_terms(cls, line_u, terms):
+        """The factorization of sum_i c_i K_i, terms = [(K_i, c_i), ...]."""
+        out = cls.__new__(cls)
+        out._factor(line_u, terms)
+        return out
+
+    def _factor(self, line, terms):
         from scipy.linalg import lu_factor, lu_solve
 
         self._lu_solve = lu_solve
-        terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
-        A = problem.A
-        self.n = n = A.block_shape[1]
-        line = problem.line_u
+        self.n = n = terms[0][0].block_shape[1]
         self.blocks = [
             nodes[nodes < line.size]
             for nodes in (line.dofs(e)[(e > 0) :] for e in range(line.n_cells))
@@ -119,6 +127,12 @@ class BlockLU:
             self.X.append(lu_solve(lu, last, check_finite=False))
             self.lu.append(lu)
 
+    @property
+    def memory(self):
+        """Bytes held by the dense factors."""
+        return sum(a.nbytes for pair in self.lu for a in pair) + \
+            sum(a.nbytes for a in self.C + self.X)
+
     def solve(self, rhs):
         """x with (a A + b M) x = rhs; rhs may have several columns."""
         n = self.n
@@ -135,6 +149,86 @@ class BlockLU:
         for e in reversed(range(len(w))):
             x[e] = w[e] if e + 1 == len(w) else w[e] - self.X[e] @ (self.C[e] @ x[e + 1])
         return np.concatenate(x).reshape(shape)
+
+
+def vw_patches(problem, cells=2, overlap=1):
+    """Overlapping patches of the (v, w) functions, as [(core, extended), ...].
+
+    The cells of the v line are grouped by ``cells``; a patch is a pair of groups
+    (a, b), a <= b, and holds the symmetrized functions (i, j) of every channel with
+    i in group a and j in group b or the reverse. Nodes on the boundary between two
+    groups belong to the core of the lower one. The extended patch adds ``overlap``
+    nodes on each side of each group. The cores partition the (v, w) functions.
+    """
+    line = problem.line_v
+    n = line.size
+    groups = []
+    for g in range(0, line.n_cells, cells):
+        last = min(g + cells, line.n_cells) - 1
+        lo, hi = line.dofs(g)[0], line.dofs(last)[-1]
+        core = np.zeros(n, bool)
+        core[lo : hi if last < line.n_cells - 1 else n] = True
+        ext = np.zeros(n, bool)
+        ext[max(lo - overlap, 0) : min(hi + 1 + overlap, n)] = True
+        groups.append((core, ext))
+    pairs = []
+    for S, off in zip(problem.symmetrizers, problem.channel_offsets):
+        # Column (i, j), i <= j, of exchange_basis; triplet-like signs drop i = j.
+        diagonal = S.shape[1] == n * (n + 1) // 2
+        pairs.append((np.triu_indices(n, k=0 if diagonal else 1), off))
+    out = []
+    for a in range(len(groups)):
+        for b in range(a, len(groups)):
+            idx = []
+            for which in (0, 1):
+                A, B = groups[a][which], groups[b][which]
+                idx.append(np.concatenate([
+                    off + np.flatnonzero((A[i] & B[j]) | (B[i] & A[j]))
+                    for (i, j), off in pairs]))
+            out.append(tuple(idx))
+    return out
+
+
+class AdditiveSchwarz:
+    """Restricted additive Schwarz in (v, w) for a A + b M + sum c_i K_i.
+
+    The (v, w) functions are split into the overlapping patches of ``vw_patches``.
+    On each patch the matrix keeps its Kronecker form, sum_t U_t x X_t[patch, patch],
+    and is factored exactly along u by ``BlockLU``. The preconditioner solves on every
+    patch and keeps each solution on the core of its patch only.
+
+    No coarse space is needed for the time step: the inverse of M + i (dt/2) H
+    decays over a length of order sqrt(dt), shorter than a patch. The dense blocks
+    hold (p_u + 1) m rows, m the number of functions of a patch, so the memory per
+    unknown is proportional to (p_u + 1) m: linear in the number of unknowns.
+    """
+
+    def __init__(self, problem, a=1.0, b=0.0, extra=(), cells=2, overlap=1):
+        terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
+        self.shape = problem.A.block_shape
+        self.parts = []
+        for core, ext in vw_patches(problem, cells, overlap):
+            local = [(KroneckerSum([(U, X[np.ix_(ext, ext)]) for U, X in K.terms]), c)
+                     for K, c in terms]
+            keep = np.isin(ext, core)
+            self.parts.append((ext, keep, BlockLU.of_terms(problem.line_u, local)))
+
+    @property
+    def memory(self):
+        """Bytes held by the dense factors."""
+        return sum(F.memory for *_, F in self.parts)
+
+    def solve(self, rhs):
+        """The preconditioned residual; rhs may have several columns."""
+        rhs = np.asarray(rhs)
+        shape = rhs.shape
+        nu, n = self.shape
+        R = rhs.reshape(nu, n, -1)
+        out = np.zeros(R.shape, complex)
+        for ext, keep, F in self.parts:
+            y = F.solve(R[:, ext].reshape(nu * ext.size, -1)).reshape(nu, ext.size, -1)
+            out[:, ext[keep]] = y[:, keep]
+        return out.reshape(shape)
 
 
 @dataclass(frozen=True)

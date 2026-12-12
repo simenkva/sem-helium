@@ -4,9 +4,10 @@ Helium in a laser field is the benchmark for electron correlation in real time. 
 
 - a propagation in weak fields with a few $J$, in both gauges (@sec-laser-propagation);
 - an absorbing boundary;
-- resonance positions and widths (@sec-laser-cap).
+- resonance positions and widths (@sec-laser-cap);
+- a preconditioner for the time step whose memory grows linearly with the mesh (@sec-laser-schwarz).
 
-What limits the size of a calculation today is the memory of the factorization used in the time steps (@sec-laser-grid).
+What limits the size of a calculation today is still memory. For the time step the patches of @sec-laser-schwarz need about 60 kB per unknown instead of a dense factorization that grows as the square of the mesh. The resonances and the driven equations still use the exact factorization (@sec-laser-grid).
 
 | Process | Field | Correlation enters through | Hardest requirement |
 |:--|:--|:--|:--|
@@ -57,7 +58,7 @@ Three features set this apart from the single-electron harmonics of @sec-phenome
 - **Collinear motion.** Both electrons move along the field axis, close to the faces of the octant, where the triangle is collinear. In the body frame along $\mathbf R$ this keeps $K$ small, which is why $\lvert K\rvert\le2$ is expected to suffice.
 - **Dynamic range.** If the full ratio is near the ten orders of the one-dimensional model, the spectrum must be clean to $10^{-10}$ in intensity, $10^{-5}$ in amplitude. Reflection by the absorber, the phase error of @eq-crank-nicolson, and mesh noise must all stay below that.
 
-The intensity cannot be lowered much to save cost. In the experiment the second plateau appears only above $2\times10^{15}\,\mathrm{W/cm^2}$, in an overdriven medium. In a single atom the second electron must be freed from He$^+$, whose barrier-suppression field is 0.5 a.u., against $E_0=0.25$ here; ionization of He$^+$, and with it the second plateau, falls steeply with the field. A pulse with a flat top of about five cycles would suffice, since in the one-dimensional calculation the double-recombination emission begins only after 2.5 cycles. The absorber also removes the He$^+$ harmonics of atoms whose first electron has left. That does not affect the second cutoff; keeping those harmonics would need longer $v$ and $w$ lines along the single-ionization tubes. With the factorization of @sec-laser-propagation a single block would need more than 2 TB. The calculation therefore needs the structured preconditioner of @sec-laser-grid, a GPU implementation of the Kronecker products, and a measured noise floor first. A converged result, with variations of $J_\mathrm{max}$, mesh, and absorber, would then take some 1000 to 2000 GPU-hours.
+The intensity cannot be lowered much to save cost. In the experiment the second plateau appears only above $2\times10^{15}\,\mathrm{W/cm^2}$, in an overdriven medium. In a single atom the second electron must be freed from He$^+$, whose barrier-suppression field is 0.5 a.u., against $E_0=0.25$ here; ionization of He$^+$, and with it the second plateau, falls steeply with the field. A pulse with a flat top of about five cycles would suffice, since in the one-dimensional calculation the double-recombination emission begins only after 2.5 cycles. The absorber also removes the He$^+$ harmonics of atoms whose first electron has left. That does not affect the second cutoff; keeping those harmonics would need longer $v$ and $w$ lines along the single-ionization tubes. With the factorization of @sec-laser-propagation a single block would need more than 2 TB. The patches of @sec-laser-schwarz bring this down to about 60 kB per unknown, but that is still 30 to 60 TB for $5\times10^8$ to $10^9$ unknowns. The calculation therefore needs the cheaper patch solves outlined there, a GPU implementation of the Kronecker products, and a measured noise floor first. A converged result, with variations of $J_\mathrm{max}$, mesh, and absorber, would then take some 1000 to 2000 GPU-hours.
 
 ## Two-photon double ionization {#sec-phenomena-2pdi}
 
@@ -73,7 +74,7 @@ $$
 (E_0+\omega-H)\,\psi_1=D\,\psi_0,\qquad (E_0+2\omega-H)\,\psi_2=D\,\psi_1,
 $$ {#eq-driven}
 
-with outgoing boundary conditions. With exterior complex scaling (@sec-laser-channels) these are complex-symmetric linear systems with exactly the matrices of @sec-elements, and the shift-invert machinery of @sec-solver applies with a complex shift. This route avoids long propagations and has been used successfully with other coordinates [@mccurdy2004; @horner2007]. With the absorbing potential in place of complex scaling, these are the systems that @sec-laser-cap already factors for the resonances, $A-i\eta\Gamma-E\,\mathsf M$ by complex block LU. For double ionization the absorber must act in $u$ as well, so the $u$ line must be as long as those of $v$ and $w$, and the factorization outgrows a workstation (@sec-laser-grid).
+with outgoing boundary conditions. With exterior complex scaling (@sec-laser-channels) these are complex-symmetric linear systems with exactly the matrices of @sec-elements, and the shift-invert machinery of @sec-solver applies with a complex shift. This route avoids long propagations and has been used successfully with other coordinates [@mccurdy2004; @horner2007]. With the absorbing potential in place of complex scaling, these are the systems that @sec-laser-cap already factors for the resonances, $A-i\eta\Gamma-E\,\mathsf M$ by complex block LU. For double ionization the absorber must act in $u$ as well, so the $u$ line must be as long as those of $v$ and $w$, and the factorization outgrows a workstation (@sec-laser-grid). The patches of @sec-laser-schwarz help less here than in the time step: at a real energy the inverse is not short-ranged, and GMRES needs several times more iterations.
 
 **Observables.** Total and differential cross sections, the energy sharing between the electrons, and the angular distribution at given energies. These require the amplitude for two free electrons, from surface fluxes [@scrinzi2012] or from projection on approximate final states after a long propagation [@feist2008].
 
@@ -97,7 +98,7 @@ The processes form a natural sequence of increasing difficulty, each reusing the
 
 1. **Bound states and dipole couplings.** Done; @sec-eigenstates.
 2. **Resonances**: positions and widths of $2s^2\,{}^1S$ and $2s2p\,{}^1P$. This tests the absorbing boundary on known numbers. Done for $2s^2$ and $2p^2\,{}^1S$ with a complex absorbing potential (@sec-laser-cap); $2s2p\,{}^1P$ and complex scaling remain.
-3. **A preconditioner that keeps the Kronecker structure**, so that the time step and the driven equations no longer hold dense blocks (@sec-laser-grid). Every later step needs it, and $2s2p\,{}^1P$ needs it on a workstation.
+3. **A preconditioner that keeps the Kronecker structure**, so that the time step and the driven equations no longer hold dense blocks. Started: for the time step, patches in $(v,w)$ that are exact in $u$ converge in 8 to 21 GMRES iterations on every mesh tried, with memory linear in the unknowns (@sec-laser-schwarz). Open: cheaper solves inside the patches, and the equations at a real energy, where the same patches need 35 to 72 iterations already on a small mesh. $2s2p\,{}^1P$ needs one of the two on a workstation.
 4. **Two-photon double ionization** from @eq-driven, with the absorber in all three coordinates, compared with the published cross sections.
 5. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance. The propagation with an absorber exists and has been tested in weak fields (@sec-laser-propagation, @sec-laser-cap).
 6. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.

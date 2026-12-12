@@ -7,7 +7,7 @@ from helium_sem import Line
 from helium_sem.body import BodyProblem, _mul, dipole_form
 from helium_sem.operators import distance_polynomials, weight_and_potential
 from helium_sem.propagation import Absorber, CrankNicolson, LaserProblem, Pulse, kappa
-from helium_sem.solver import BlockLU
+from helium_sem.solver import AdditiveSchwarz, BlockLU, vw_patches
 
 
 def tiny():
@@ -104,3 +104,40 @@ def test_absorbed_norm_balance(gauge):
                                        abs=1e-12)
         c, n = c1, n1
     assert n < 1
+
+
+@pytest.mark.parametrize("J, exchange", [(0, 1), (1, 1), (2, -1)])
+def test_patch_cores_partition_the_vw_functions(J, exchange):
+    lu, lv = tiny()
+    problem = BodyProblem(lu, lv, exchange=exchange, J=J)
+    n = problem.A.block_shape[1]
+    count = np.zeros(n, int)
+    for core, ext in vw_patches(problem, cells=2, overlap=1):
+        count[core] += 1
+        assert np.isin(core, ext).all()
+    assert (count == 1).all()
+
+
+def test_one_patch_is_the_block_lu():
+    lu, lv = tiny()
+    problem = BodyProblem(lu, lv, J=1)
+    args = (problem, 0.05j, 1.0)
+    rhs = np.random.default_rng(1).normal(size=problem.size) + 0j
+    whole = AdditiveSchwarz(*args, cells=lv.n_cells, overlap=0)
+    assert len(whole.parts) == 1
+    assert np.allclose(whole.solve(rhs), BlockLU(*args).solve(rhs), rtol=0, atol=1e-10)
+
+
+def test_schwarz_propagation_agrees_with_block_lu():
+    """The preconditioner changes the GMRES iterations, not the step."""
+    lu, lv = tiny()
+    lp = LaserProblem(lu, lv, J_max=1, absorber=Absorber(7.0, 0.5))
+    c0, _ = lp.ground_state(shift=-2.95)
+    pulse = Pulse(A0=0.3 / 1.2, omega=1.2, T=3.0)
+    exact = CrankNicolson(lp, 0.1, tol=1e-12)
+    patches = CrankNicolson(lp, 0.1, tol=1e-12,
+                            factor=lambda *a: AdditiveSchwarz(*a, cells=2, overlap=1))
+    a, _ = exact.run(c0, pulse, 4.0)
+    b, _ = patches.run(c0, pulse, 4.0)
+    assert np.sqrt(lp.norm2(a - b)) < 1e-10  # the M norm, in which |c| = 1
+    assert max(patches.iterations) < 30

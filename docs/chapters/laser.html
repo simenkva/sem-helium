@@ -502,6 +502,7 @@ window.Quarto = {
   <li><a href="#sec-laser-propagation" id="toc-sec-laser-propagation" class="nav-link" data-scroll-target="#sec-laser-propagation"><span class="header-section-number">9.8</span> A first propagation</a></li>
   <li><a href="#sec-laser-cap" id="toc-sec-laser-cap" class="nav-link" data-scroll-target="#sec-laser-cap"><span class="header-section-number">9.9</span> An absorbing boundary</a></li>
   <li><a href="#sec-laser-grid" id="toc-sec-laser-grid" class="nav-link" data-scroll-target="#sec-laser-grid"><span class="header-section-number">9.10</span> Grid requirements</a></li>
+  <li><a href="#sec-laser-schwarz" id="toc-sec-laser-schwarz" class="nav-link" data-scroll-target="#sec-laser-schwarz"><span class="header-section-number">9.11</span> A preconditioner by patches</a></li>
   </ul>
 </nav>
     </div>
@@ -528,7 +529,7 @@ window.Quarto = {
 </header>
 
 
-<p>This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (<a href="eigenstates.html#sec-eigen-oscillator" class="quarto-xref"><span>Section 7.7</span></a>), and between any <span class="math inline">\(J\)</span> and <span class="math inline">\(J'\)</span>, of either parity and in both gauges, in the body frame (<a href="rotations.html#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a>, <a href="rotations.html#eq-rot-gradient" class="quarto-xref">Eq.&nbsp;<span>6.12</span></a>). A first propagation, in a weak field and checked against perturbation theory, is in <a href="#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>, and an absorbing boundary, checked on two autoionizing resonances, in <a href="#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a>. <a href="phenomena.html" class="quarto-xref"><span>Chapter 10</span></a> turns to the processes that the propagation is meant to describe.</p>
+<p>This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (<a href="eigenstates.html#sec-eigen-oscillator" class="quarto-xref"><span>Section 7.7</span></a>), and between any <span class="math inline">\(J\)</span> and <span class="math inline">\(J'\)</span>, of either parity and in both gauges, in the body frame (<a href="rotations.html#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a>, <a href="rotations.html#eq-rot-gradient" class="quarto-xref">Eq.&nbsp;<span>6.12</span></a>). A first propagation, in a weak field and checked against perturbation theory, is in <a href="#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>, an absorbing boundary, checked on two autoionizing resonances, in <a href="#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a>, and a preconditioner whose memory grows only linearly with the mesh in <a href="#sec-laser-schwarz" class="quarto-xref"><span>Section 9.11</span></a>. <a href="phenomena.html" class="quarto-xref"><span>Chapter 10</span></a> turns to the processes that the propagation is meant to describe.</p>
 <section id="sec-laser-tdse" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="sec-laser-tdse"><span class="header-section-number">9.1</span> The time-dependent Schrödinger equation</h2>
 <p>The wavelengths considered here, from the near infrared down to the extreme ultraviolet, are much longer than the atom. The field is then uniform over the atom, and its magnetic part can be neglected. In this <strong>dipole approximation</strong> a classical field <span class="math inline">\(\mathbf E(t)=-\partial_t\mathbf A(t)\)</span> acts on the charges <span class="math inline">\(q_i\)</span> through</p>
@@ -767,7 +768,7 @@ H_\mathrm L(t)=A-\kappa E(t)\,Z,\qquad H_\mathrm V(t)=A-i\,\frac{\kappa}{\mu_r}\
 <p><span id="eq-crank-nicolson"><span class="math display">\[
 \Bigl(\mathsf M+\tfrac{i\Delta t}2H(t+\tfrac{\Delta t}2)\Bigr)\mathbf c(t+\Delta t)=\Bigl(\mathsf M-\tfrac{i\Delta t}2H(t+\tfrac{\Delta t}2)\Bigr)\mathbf c(t).
 \tag{9.11}\]</span></span></p>
-<p>The map is unitary in the norm <span class="math inline">\(\mathbf c^\dagger\mathsf M\mathbf c\)</span> and stable for any <span class="math inline">\(\Delta t\)</span>, so the eigenvalues of <a href="#tbl-laser-stiffness" class="quarto-xref">Table&nbsp;<span>9.2</span></a> do not restrict the step. Its error is <span class="math inline">\(O(\Delta t^2)\)</span> and acts mainly on phases: an eigenstate advances by <span class="math inline">\(\arctan(E\Delta t/2)\cdot2/\Delta t\)</span> instead of <span class="math inline">\(E\)</span> per unit time, which shifts transition frequencies by <span class="math inline">\(O(\Delta t^2)\)</span>. The field-free matrix <span class="math inline">\(\mathsf M+\tfrac{i\Delta t}2A\)</span> is block diagonal in <span class="math inline">\(J\)</span>. Each block is complex symmetric and is factored once, by block LU along <span class="math inline">\(u\)</span> with the block structure of the eigenvalue solver (<code>solver.BlockLU</code>). The field term changes every step, so the step is solved by GMRES, with the field-free factorization as preconditioner. In weak fields GMRES reaches a relative residual of <span class="math inline">\(10^{-12}\)</span> in about two iterations. The products with <span class="math inline">\(A\)</span>, <span class="math inline">\(\mathsf M\)</span> and the couplings use the Kronecker structure; their <span class="math inline">\((v,w)\)</span> factors are a few per cent nonzero and are stored sparse for this purpose.</p>
+<p>The map is unitary in the norm <span class="math inline">\(\mathbf c^\dagger\mathsf M\mathbf c\)</span> and stable for any <span class="math inline">\(\Delta t\)</span>, so the eigenvalues of <a href="#tbl-laser-stiffness" class="quarto-xref">Table&nbsp;<span>9.2</span></a> do not restrict the step. Its error is <span class="math inline">\(O(\Delta t^2)\)</span> and acts mainly on phases: an eigenstate advances by <span class="math inline">\(\arctan(E\Delta t/2)\cdot2/\Delta t\)</span> instead of <span class="math inline">\(E\)</span> per unit time, which shifts transition frequencies by <span class="math inline">\(O(\Delta t^2)\)</span>. The field-free matrix <span class="math inline">\(\mathsf M+\tfrac{i\Delta t}2A\)</span> is block diagonal in <span class="math inline">\(J\)</span>. Each block is complex symmetric and is factored once, by block LU along <span class="math inline">\(u\)</span> with the block structure of the eigenvalue solver (<code>solver.BlockLU</code>). The field term changes every step, so the step is solved by GMRES, with the field-free factorization as preconditioner. In weak fields GMRES reaches a relative residual of <span class="math inline">\(10^{-12}\)</span> in about two iterations. The products with <span class="math inline">\(A\)</span>, <span class="math inline">\(\mathsf M\)</span> and the couplings use the Kronecker structure; their <span class="math inline">\((v,w)\)</span> factors are a few per cent nonzero and are stored sparse for this purpose. Where the factorization does not fit in memory, the patches of <a href="#sec-laser-schwarz" class="quarto-xref"><span>Section 9.11</span></a> replace it.</p>
 <p><strong>A weak-field test.</strong> The pulse is <span class="math inline">\(A_z(t)=A_0\sin^2(\pi t/T)\sin\omega t\)</span> on <span class="math inline">\([0,T]\)</span>, with <span class="math inline">\(E=-\dot A_z\)</span>, so both vanish at the ends. With <span class="math inline">\(T=40\)</span> (five cycles), <span class="math inline">\(\omega\)</span> equal to the computed <span class="math inline">\(1\,^1S\to2\,^1P\)</span> excitation energy, <span class="math inline">\(0.7722\,E_\mathrm h\)</span>, and a peak field of about <span class="math inline">\(10^{-3}\)</span> atomic units, the populations of the P states after the pulse should follow first-order perturbation theory,</p>
 <p><span id="eq-first-order"><span class="math display">\[
 P_n=\frac{\kappa^2|X_n|^2}{3}\,\bigl|\tilde E(\omega_n)\bigr|^2,\qquad \tilde E(\omega)=\int E(t)\,e^{i\omega t}\,dt ,
@@ -1094,16 +1095,161 @@ Table&nbsp;9.6: Scales of representative fields. <span class="math inline">\(k_\
 <li>One degree more in every direction no longer fit in the 16 GB of a workstation.</li>
 <li>At the size estimated above, a single block would have <span class="math inline">\(6\times10^4\)</span> rows and hold 60 GB, and the factorization of all <span class="math inline">\(J\)</span> several terabytes.</li>
 </ul>
-<p>A large calculation therefore needs a preconditioner that keeps the Kronecker structure. Two candidates are fast diagonalization of a separable approximation of <span class="math inline">\(\mathsf M+\tfrac{i\Delta t}2A\)</span> in the one-dimensional bases, and an exponential integrator after the stiff part of the spectrum has been removed (<a href="#sec-laser-stiffness" class="quarto-xref"><span>Section 9.7</span></a>).</p>
+<p>A large calculation therefore needs a preconditioner that keeps the Kronecker structure. <a href="#sec-laser-schwarz" class="quarto-xref"><span>Section 9.11</span></a> replaces the block LU by overlapping patches in <span class="math inline">\((v,w)\)</span>, each factored exactly along <span class="math inline">\(u\)</span>. Their memory is linear in the number of unknowns, about 15 GB per <span class="math inline">\(J\)</span> at the size above.</p>
 <p>In strong fields the preconditioner also leaves out a term that is no longer small. <span class="math inline">\(\kappa E_0 z\)</span> reaches several hartree at the edge of the box, and the number of GMRES iterations this costs has not been measured.</p>
+</section>
+<section id="sec-laser-schwarz" class="level2" data-number="9.11">
+<h2 data-number="9.11" class="anchored" data-anchor-id="sec-laser-schwarz"><span class="header-section-number">9.11</span> A preconditioner by patches</h2>
+<p>The block LU is exact, but it stores dense blocks whose memory grows as the square of the number of <span class="math inline">\((v,w)\)</span> functions (<a href="#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a>). In the time step it serves only as a preconditioner for GMRES, so an approximate inverse that keeps the memory linear will do, if the number of iterations stays small and does not grow with the mesh.</p>
+<p><strong>What does not work: modes in <span class="math inline">\(u\)</span>.</strong> The first candidate of <a href="#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a> was fast diagonalization. The <span class="math inline">\(u\)</span> factors of all Kronecker products are transformed to the eigenvectors of the one-dimensional pencil <span class="math inline">\((\int\phi_i'\phi_j'\,du,\int\phi_i\phi_j\,du)\)</span> and only their diagonals are kept. The <span class="math inline">\(u\)</span> modes then decouple, and each needs one sparse <span class="math inline">\((v,w)\)</span> factorization. This fails already for the mass matrix. Its coefficient <span class="math inline">\(W/(v+w)=(u+v)(u+w)\)</span> is nearly constant in <span class="math inline">\(u\)</span> far from the axes but grows like <span class="math inline">\(u^2\)</span> near the <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> axes, exactly where the bound electron lives, and no single set of modes represents both. On a small mesh the eigenvalues of the preconditioned mass matrix spread from <span class="math inline">\(2\times10^{-3}\)</span> to 3, and GMRES does not converge in 200 iterations. Any approximation that is separable in <span class="math inline">\(u\)</span> over the whole octant meets the same obstacle.</p>
+<p><strong>Locality of the step.</strong> The inverse of the step matrix <span class="math inline">\(\mathsf M+\tfrac{i\Delta t}2H\)</span> is short-ranged. For the free kinetic energy the kernel of <span class="math inline">\((1-\tfrac{i\Delta t}4\nabla^2)^{-1}\)</span> falls off as <span class="math inline">\(e^{-|x|/\ell}\)</span> with <span class="math inline">\(\ell=\sqrt{\Delta t/2}\)</span>, 0.16 bohr at <span class="math inline">\(\Delta t=0.05\)</span>, shorter than any element of the meshes used here. The coefficients, however wildly they vary over the octant, are then needed only locally, and the step matrix can be inverted patch by patch. This is the setting in which one-level overlapping Schwarz methods converge without a coarse space <span class="citation" data-cites="cai1991">(<a href="../references.html#ref-cai1991" role="doc-biblioref">Cai 1991</a>)</span>.</p>
+<p><strong>Patches in <span class="math inline">\((v,w)\)</span>, exact in <span class="math inline">\(u\)</span>.</strong> The cells of the <span class="math inline">\(v\)</span> line are grouped by one or two. A patch is a pair of groups <span class="math inline">\((a,b)\)</span>, <span class="math inline">\(a\le b\)</span>, and holds every symmetrized function <span class="math inline">\((i,j)\)</span> with <span class="math inline">\(i\)</span> in group <span class="math inline">\(a\)</span> and <span class="math inline">\(j\)</span> in group <span class="math inline">\(b\)</span> or the reverse, in every channel <span class="math inline">\(K\)</span>, extended by one node on each side. The exchange symmetry thus survives, and the cores of the patches partition the <span class="math inline">\((v,w)\)</span> functions. Restricted to a patch the matrix keeps its Kronecker form, <span class="math inline">\(\sum_t U_t\otimes X_t[\text{patch},\text{patch}]\)</span>, and is factored exactly along <span class="math inline">\(u\)</span> by the block LU of <a href="#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>. The <span class="math inline">\(u\)</span> direction, where the coefficients vary most, is therefore never approximated. The preconditioner solves on every patch and keeps each solution on the core of its patch, the restricted additive Schwarz method <span class="citation" data-cites="caisarkis1999">(<a href="../references.html#ref-caisarkis1999" role="doc-biblioref">Cai and Sarkis 1999</a>)</span> (<code>solver.AdditiveSchwarz</code>). The restriction makes the preconditioner nonsymmetric, which GMRES does not mind. GMRES is preconditioned from the right, so its tolerance bounds the true residual of the step.</p>
+<div id="tbl-laser-schwarz" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-laser-schwarz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.7: One Crank–Nicolson step matrix <span class="math inline">\(\mathsf M+\tfrac{\Delta t}2\eta\Gamma+\tfrac{i\Delta t}2A\)</span>, <span class="math inline">\(\Delta t=0.05\)</span>, with the absorber of <a href="#tbl-laser-resonances" class="quarto-xref">Table&nbsp;<span>9.4</span></a> (<span class="math inline">\(q_0=16\)</span>, <span class="math inline">\(\eta=1\)</span>), on the mesh of <a href="#tbl-laser-resonances" class="quarto-xref">Table&nbsp;<span>9.4</span></a> at the degrees in <span class="math inline">\(u\)</span> and in <span class="math inline">\(v\)</span>, <span class="math inline">\(w\)</span> given. Memory of the dense factors in GB, and for the block LU its factorization time in seconds; in parentheses the memory it would need. Iterations: GMRES to a relative residual of <span class="math inline">\(10^{-12}\)</span> for a random right-hand side, with patches of one or two cells. <code>scripts/propagate.py schwarz</code>.
+</figcaption>
+<div aria-describedby="tbl-laser-schwarz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Degrees</th>
+<th style="text-align: right;"><span class="math inline">\(J\)</span></th>
+<th style="text-align: right;">Unknowns</th>
+<th style="text-align: right;">Block LU (GB)</th>
+<th style="text-align: right;">Block LU (s)</th>
+<th style="text-align: right;">One cell (GB)</th>
+<th style="text-align: right;">Iterations</th>
+<th style="text-align: right;">Two cells (GB)</th>
+<th style="text-align: right;">Iterations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3, 5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9 840</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3, 5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">19 200</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0.37</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4, 6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">18 816</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4, 6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">36 864</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">174</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5, 7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">31 920</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5, 7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">62 720</td>
+<td style="text-align: right;">(23)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6, 8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">49 920</td>
+<td style="text-align: right;">(14)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6, 8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">98 304</td>
+<td style="text-align: right;">(53)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">9.2</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The number of iterations hardly depends on the mesh or on <span class="math inline">\(J\)</span>. With patches of two cells it is 8 to 10 over a tenfold increase of the size. With patches of one cell it grows slowly with the degree, from 14 at degree 5 to 21 at degree 8. Where the block LU fits, the memory falls by a factor of 6 to 10 with patches of one cell and 4 to 5 with two. The cases where the block LU would need 14 to 53 GB run in 1.2 to 4.5 GB with patches of one cell. The patches are also faster: their factorization takes an eighth of the time or less (59 s against 2 to 4 s at degrees 5 and 7), and a whole GMRES solve with patches of two cells costs about as much as one exact solve with the block LU (1.0 s against 1.2 s), because the solves within small patches are cheap.</p>
+<p><strong>A propagation.</strong> The absorption test of <a href="#tbl-laser-absorb" class="quarto-xref">Table&nbsp;<span>9.5</span></a>, repeated with patches of two cells for both <span class="math inline">\(J\)</span> (<span class="math inline">\(\eta=1\)</span>, 29 040 unknowns), gives the same state: the norm differs from the run with the block LU by at most <span class="math inline">\(4\times10^{-13}\)</span> at every recorded time, so the absorbed probability is unchanged in all printed digits. GMRES needs 8 iterations in every step, during the pulse and after it. The factorization takes 4 s instead of 35 s and holds 0.7 GB instead of 3.0 GB. A step takes 0.85 s throughout. With the block LU it takes 0.6 s on average, because after the pulse it needs no iteration at all.</p>
+<p><strong>At a real energy.</strong> The argument rests on the mass term of the step matrix. The resonances of <a href="#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a> and the driven equations of two-photon double ionization (<a href="phenomena.html" class="quarto-xref"><span>Chapter 10</span></a>) solve instead with <span class="math inline">\(A-E\mathsf M-i\eta\Gamma\)</span> at a real energy, whose inverse carries the outgoing wave across the whole mesh. The patches still converge there, but slowly. At <span class="math inline">\(E=-0.78\)</span>, in the <span class="math inline">\(2s^2\)</span> resonance and on the mesh of the first two rows of <a href="#tbl-laser-schwarz" class="quarto-xref">Table&nbsp;<span>9.7</span></a>, GMRES needs 35 iterations with patches of two cells and 72 with one. The count is expected to grow with the extent of the mesh. These problems keep the block LU for now; with patches they would need a coarse space.</p>
+<p><strong>Scaling.</strong> The memory of the patches is linear in the number of unknowns, and per unknown proportional to <span class="math inline">\((p_u+1)\,m\)</span>, with <span class="math inline">\(m\)</span> the number of functions of an extended patch; the overlaps and the coupling between the <span class="math inline">\(u\)</span> cells add a factor of about two. For the estimate of <a href="#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a>, at degree 7 in <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> and three components <span class="math inline">\(K\)</span>, <span class="math inline">\(m\)</span> is 300 for patches of one cell. That gives 3800 complex numbers, 60 kB, per unknown, and 15 GB per value of <span class="math inline">\(J\)</span> against 350 GB for the block LU, or 600 GB for 40 values of <span class="math inline">\(J\)</span>. That fits a cluster node, not a workstation. Smaller patches, of a few nodes, halve the memory again but double the iterations. A further reduction must come from inside the patches: away from the axes the coefficients vary little over a patch, and there a fast diagonalization of the patch with frozen coefficients, as in spectral-element codes <span class="citation" data-cites="fischer1997">(<a href="../references.html#ref-fischer1997" role="doc-biblioref">Fischer 1997</a>)</span>, would need almost no memory. The patches near the axes would keep their exact factors.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
 <div id="ref-burgers1995" class="csl-entry" role="listitem">
 Bürgers, A., D. Wintgen, and J.-M. Rost. 1995. <span>“Highly Doubly Excited <span>S</span> States of the Helium Atom.”</span> <em>Journal of Physics B</em> 28: 3163–83. <a href="https://doi.org/10.1088/0953-4075/28/15/010">https://doi.org/10.1088/0953-4075/28/15/010</a>.
 </div>
+<div id="ref-cai1991" class="csl-entry" role="listitem">
+Cai, X.-C. 1991. <span>“Additive <span>S</span>chwarz Algorithms for Parabolic Convection-Diffusion Equations.”</span> <em>Numerische Mathematik</em> 60: 41–61. <a href="https://doi.org/10.1007/BF01385713">https://doi.org/10.1007/BF01385713</a>.
+</div>
+<div id="ref-caisarkis1999" class="csl-entry" role="listitem">
+Cai, X.-C., and M. Sarkis. 1999. <span>“A Restricted Additive <span>S</span>chwarz Preconditioner for General Sparse Linear Systems.”</span> <em>SIAM Journal on Scientific Computing</em> 21: 792–97.
+</div>
 <div id="ref-corkum1993" class="csl-entry" role="listitem">
 Corkum, P. B. 1993. <span>“Plasma Perspective on Strong Field Multiphoton Ionization.”</span> <em>Physical Review Letters</em> 71 (13): 1994–97. <a href="https://doi.org/10.1103/PhysRevLett.71.1994">https://doi.org/10.1103/PhysRevLett.71.1994</a>.
+</div>
+<div id="ref-fischer1997" class="csl-entry" role="listitem">
+Fischer, P. F. 1997. <span>“An Overlapping <span>S</span>chwarz Method for Spectral Element Solution of the Incompressible <span>N</span>avier–<span>S</span>tokes Equations.”</span> <em>Journal of Computational Physics</em> 133: 84–101. <a href="https://doi.org/10.1006/jcph.1997.5651">https://doi.org/10.1006/jcph.1997.5651</a>.
 </div>
 <div id="ref-krause1992" class="csl-entry" role="listitem">
 Krause, Jeffrey L., Kenneth J. Schafer, and Kenneth C. Kulander. 1992. <span>“High-Order Harmonic Generation from Atoms and Ions in the High Intensity Regime.”</span> <em>Physical Review Letters</em> 68: 3535–38. <a href="https://doi.org/10.1103/PhysRevLett.68.3535">https://doi.org/10.1103/PhysRevLett.68.3535</a>.

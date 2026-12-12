@@ -11,6 +11,10 @@ Stages:
     absorb     an XUV pulse above the ionization threshold, with and without absorber:
                the probability absorbed against the probability excited;
                writes figures/data/cap_absorb.json
+    schwarz    the patch preconditioner (solver.AdditiveSchwarz) against the block LU:
+               memory, time and GMRES iterations for one step matrix on four meshes,
+               and the absorb run with eta = 1 repeated with it;
+               writes figures/data/schwarz.json
 
 Usage: python scripts/propagate.py [stage ...]
 """
@@ -30,13 +34,14 @@ from helium_sem import BodyProblem, Line, Problem  # noqa: E402
 from helium_sem.body import dipole_form  # noqa: E402
 from helium_sem.propagation import (  # noqa: E402
     Absorber, CrankNicolson, LaserProblem, Pulse, kappa)
-from helium_sem.solver import BlockLU  # noqa: E402
+from helium_sem.solver import AdditiveSchwarz, BlockLU  # noqa: E402
+from scipy.sparse.linalg import gmres  # noqa: E402
 
 DATA = ROOT / "figures" / "data"
 
 
 def save(name, obj):
-    (DATA / f"{name}.json").write_text(json.dumps(obj, indent=1))
+    (DATA / f"{name}.json").write_text(json.dumps(obj, indent=1, default=lambda o: o.item()))
     print("wrote", name, flush=True)
 
 
@@ -163,7 +168,89 @@ def absorb():
         save("cap_absorb", rows)
 
 
-STAGES = dict(stiffness=stiffness, weak=weak, resonance=resonance, absorb=absorb)
+def _iterations(p, S, F, b, tol=1e-12):
+    """GMRES iterations, right-preconditioned with F, and the true relative residual."""
+    n = p.size
+    count = [0]
+    op = LinearOperator((n, n), matvec=lambda y: S(F.solve(y)), dtype=complex)
+    y, info = gmres(op, b, rtol=tol, atol=0, restart=200, maxiter=1,
+                    callback=lambda _: count.__setitem__(0, count[0] + 1), callback_type="pr_norm")
+    x = F.solve(y)
+    return count[0], float(np.linalg.norm(S(x) - b) / np.linalg.norm(b))
+
+
+def schwarz():
+    """Restricted additive Schwarz in (v, w) against the block LU along u."""
+    import gc
+
+    dt, eta = 0.05, 1.0
+    rows = []
+    for pu, pv in ((3, 5), (4, 6), (5, 7), (6, 8)):
+        for J in (0, 1):
+            p = BodyProblem(*cap_mesh(pu, pv), J=J)
+            G = p.absorber(16.0, power=2)
+            nu, nvw = p.A.block_shape
+            b = np.random.default_rng(1).standard_normal(p.size) * (1 + 1j)
+            S = lambda x: p.M @ x + 0.5j * dt * (p.A @ x) + 0.5 * dt * eta * (G @ x)  # noqa: E731
+            extra = [(0.5 * dt * eta, G)]
+            row = dict(pu=pu, pv=pv, J=J, size=p.size, n_vw=nvw, dt=dt, eta=eta, cases=[])
+            # The block LU holds n_cells dense blocks of (p_u + 1) n_vw rows.
+            block_bytes = 4 * 16 * ((pu + 1) * nvw) ** 2
+            configs = ([("block", None)] if block_bytes < 12e9 else []) + \
+                [("schwarz", (1, 1)), ("schwarz", (2, 1))]
+            for kind, cfg in configs:
+                t = time.time()
+                if kind == "block":
+                    F = BlockLU(p, 0.5j * dt, 1.0, extra)
+                else:
+                    F = AdditiveSchwarz(p, 0.5j * dt, 1.0, extra, cells=cfg[0], overlap=cfg[1])
+                factor = time.time() - t
+                t = time.time()
+                its, res = _iterations(p, S, F, b)
+                case = dict(kind=kind, cells=cfg and cfg[0], overlap=cfg and cfg[1],
+                            factor_seconds=factor, solve_seconds=time.time() - t,
+                            memory=F.memory, iterations=its, residual=res,
+                            patches=None if kind == "block" else len(F.parts))
+                row["cases"].append(case)
+                print(pu, pv, J, p.size, case, flush=True)
+                del F
+                gc.collect()
+            if not any(c["kind"] == "block" for c in row["cases"]):
+                row["block_estimate"] = block_bytes
+            rows.append(row)
+            del p, G
+            gc.collect()
+            save("schwarz", dict(solve=rows))
+
+    # The absorb run with eta = 1, now with patches of two cells.
+    lu, lv = cap_mesh(3, 5)
+    pulse = Pulse(A0=0.01 / 1.3, omega=1.3, T=30.0)
+    lp = LaserProblem(lu, lv, J_max=1, absorber=Absorber(16.0, 1.0))
+    c0, E0 = lp.ground_state(shift=-2.95)
+    t = time.time()
+    cn = CrankNicolson(lp, 0.1, factor=lambda *a: AdditiveSchwarz(*a, cells=2, overlap=1))
+    factor = time.time() - t
+
+    def observe(time_, c):
+        return dict(t=time_, norm=lp.norm2(c),
+                    J1=float(np.vdot(lp.part(c, 1), lp.blocks[1].M @ lp.part(c, 1)).real))
+
+    t = time.time()
+    c, history = cn.run(c0, pulse, 90.0, observe, 10)
+    steps = len(cn.iterations)
+    its = np.array(cn.iterations)
+    during = its[: int(round(pulse.T / 0.1))]
+    after = its[int(round(pulse.T / 0.1)):]
+    prop = dict(size=lp.size, factor_seconds=factor, step_seconds=(time.time() - t) / steps,
+                memory=sum(F.memory for F in cn.factors),
+                iterations_pulse=float(during.mean()), iterations_after=float(after.mean()),
+                iterations_max=int(its.max()), history=history)
+    print({k: v for k, v in prop.items() if k != "history"}, history[-1], flush=True)
+    save("schwarz", dict(solve=rows, propagation=prop))
+
+
+STAGES = dict(stiffness=stiffness, weak=weak, resonance=resonance, absorb=absorb,
+              schwarz=schwarz)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(STAGES):
