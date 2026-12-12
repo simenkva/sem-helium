@@ -271,6 +271,11 @@ class BodyProblem:
 
     The (v, w) integrals use ``points`` Gauss points per direction and element;
     the default is twice the largest degree plus 8.
+
+    ``nodal_mass`` integrates M, and only M, with the interpolation nodes as
+    quadrature points, as in ``Problem`` (@eq-nodal-mass). M is then diagonal, with
+    the entries m_K w_i w_j w_l W h^2K at the nodes; no node lies on an axis, so
+    they are positive and R = v + w > 0. Energies are no longer upper bounds.
     """
 
     line_u: Line
@@ -281,6 +286,7 @@ class BodyProblem:
     parity: int = 1
     K_max: int | None = None
     points: int | None = None
+    nodal_mass: bool = False
 
     def __post_init__(self):
         if self.exchange not in (1, -1) or self.parity not in (1, -1):
@@ -338,7 +344,35 @@ class BodyProblem:
 
     @cached_property
     def M(self):
+        if self.nodal_mass:
+            return self._nodal_M()
         return self._assemble(self._forms[1])
+
+    def _nodal_M(self):
+        """Diagonal M: the mass forms evaluated at the interpolation nodes."""
+        xu, wu = self.line_u.nodes(), self.line_u.nodal_weights()
+        xv, wv = self.line_v.nodes(), self.line_v.nodal_weights()
+        V, Wn = np.meshgrid(xv, xv, indexing="ij")
+        weight = np.outer(wv, wv).ravel()
+        R = (V + Wn).ravel()
+        off = self.channel_offsets
+        blocks = {}
+        for (a, b), terms in scalar_forms(self.channels, weight_and_potential(self.system.Z)[0]).items():
+            S = self.symmetrizers[a]
+            for poly, p, _, _ in terms:
+                poly = trim(poly)
+                for k in np.flatnonzero(poly.any(axis=(1, 2))):
+                    g = polyval2d(V.ravel(), Wn.ravel(), poly[k]) / R**p * weight
+                    X = blocks.setdefault(k, np.zeros((off[-1], off[-1])))
+                    # The exchange basis has disjoint columns, so this stays diagonal.
+                    X[off[a] : off[a + 1], off[a] : off[a + 1]] += (S.T @ S.multiply(g[:, None])).toarray()
+        return KroneckerSum([(np.diag(wu * xu**k), X) for k, X in blocks.items()])
+
+    def mass_diagonal(self):
+        """The diagonal of M, as a vector (for ``nodal_mass``)."""
+        if not self.nodal_mass:
+            raise ValueError("M is diagonal only with nodal_mass")
+        return sum(np.kron(np.diag(U), np.diag(X)) for U, X in self.M.terms)
 
     @cached_property
     def V(self):

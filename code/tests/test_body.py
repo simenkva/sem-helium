@@ -164,3 +164,20 @@ def test_velocity_gauge():
     # The velocity line strength, too, is symmetric in the two states.
     assert line_strength(lo, up, gauge="velocity") == pytest.approx(
         line_strength(up, lo, gauge="velocity"), rel=1e-12)
+
+
+def test_nodal_mass():
+    """Diagonal M: equal to the laboratory nodal mass at J = 0, positive for every K."""
+    lu, lv = small()
+    body = BodyProblem(lu, lv, J=0, nodal_mass=True)
+    lab = Problem(lu, lv, J=0, nodal_mass=True)
+    lab_diagonal = sum(np.kron(np.diag(U), np.diag(X)) for U, X in lab.M.terms)
+    assert np.abs(body.mass_diagonal() - lab_diagonal).max() < 1e-14 * lab_diagonal.max()
+    for J, parity in ((2, 1), (1, -1)):
+        p = BodyProblem(lu, lv, J=J, parity=parity, exchange=-1, nodal_mass=True)
+        for U, X in p.M.terms:
+            assert not np.any(X - np.diag(np.diag(X)))
+        assert p.mass_diagonal().min() > 0
+    # Underintegrating the mass moves the energy by much less than the mesh error.
+    e = solve(BodyProblem(lu, lv, exchange=-1, J=1, nodal_mass=True), shift=-2.2).energies[0]
+    assert abs(e - E_2P3) < 1e-3
