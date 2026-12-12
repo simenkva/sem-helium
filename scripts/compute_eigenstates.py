@@ -11,6 +11,7 @@ Stages and their outputs in figures/data/:
     properties   the most accurate ground state (clamped and 4He), expectation values,
                  cusps, densities, Hartree-Fock reference; stores states for figures
     hylleraas    Hylleraas-type expansions recomputed with the weak form
+    oscillator   oscillator strengths on refined meshes, length and velocity gauges
 
 The largest runs need about 16 GB of memory and a few minutes each.
 """
@@ -270,7 +271,7 @@ def hylleraas():
 
 
 def oscillator():
-    """Mesh dependence of the singlet oscillator strengths (@tbl-eigen-oscillator)."""
+    """Mesh dependence of the oscillator strengths in both gauges (@tbl-eigen-oscillator)."""
     base_u = ((0, 1, 3, 7, 12), (7, 7, 6, 4))
     base_v = ((0, 0.5, 2, 5, 10, 18, 30, 48), (6, 8, 8, 8, 8, 8, 8))
     meshes = {
@@ -283,16 +284,28 @@ def oscillator():
         lu, lv = line(*u), line(*v)
         s1 = solve(Problem(lu, lv, exchange=1, J=0), k=2, shift=-2.95)
         p1 = solve(Problem(lu, lv, exchange=1, J=1), k=2, shift=-2.15)
-        K = dipole_form(p1.problem, s1.problem)
-        f = {"1S-2P": oscillator_strength(p1.state(0), s1.state(0), K),
-             "1S-3P": oscillator_strength(p1.state(1), s1.state(0), K),
-             "2S-2P": oscillator_strength(p1.state(0), s1.state(1), K),
-             "2S-3P": oscillator_strength(p1.state(1), s1.state(1), K)}
-        rows.append(dict(mesh=name, size_P=p1.problem.size, S=s1.energies.tolist(),
-                         P=p1.energies.tolist(), f=f))
+        pairs = {"1S-2P": (0, 0), "1S-3P": (1, 0), "2S-2P": (0, 1), "2S-3P": (1, 1)}
+        f = {}
+        for gauge in ("length", "velocity"):
+            K = dipole_form(p1.problem, s1.problem, gauge)
+            f[gauge] = {key: oscillator_strength(p1.state(i), s1.state(j), K, gauge)
+                        for key, (i, j) in pairs.items()}
+            del K
+        row = dict(mesh=name, size_P=p1.problem.size, S=s1.energies.tolist(),
+                   P=p1.energies.tolist(), f=f["length"], f_velocity=f["velocity"])
+        del s1, p1
+        if name == "base":
+            # The triplet in both gauges, as in @tbl-eigen-oscillator.
+            s3 = solve(Problem(lu, lv, exchange=-1, J=0), k=1, shift=-2.2)
+            p3 = solve(Problem(lu, lv, exchange=-1, J=1), k=1, shift=-2.15)
+            for gauge, key in (("length", "f"), ("velocity", "f_velocity")):
+                K = dipole_form(p3.problem, s3.problem, gauge)
+                row[key]["2T-2P"] = oscillator_strength(p3.state(0), s3.state(0), K, gauge)
+                del K
+            del s3, p3
+        rows.append(row)
         log(rows[-1])
         save("oscillator", rows)
-        del s1, p1, K
 
 
 STAGES = dict(hylleraas=hylleraas, properties=properties, convergence=convergence, corner=corner,

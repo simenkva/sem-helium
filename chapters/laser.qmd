@@ -1,6 +1,6 @@
 # Helium in a laser field {#sec-laser}
 
-This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A propagation has not yet been carried out. @sec-phenomena turns to the processes that the propagation is meant to describe.
+This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A propagation has not yet been carried out. @sec-phenomena turns to the processes that the propagation is meant to describe.
 
 ## The time-dependent Schrödinger equation {#sec-laser-tdse}
 
@@ -69,7 +69,13 @@ $$
 
 for the components multiplying $R_+$ and $r_+$. The code implements this case and reproduces the known oscillator strengths (@sec-eigen-oscillator).
 
-In the velocity gauge the operator $\nabla_{\mathbf r}$ acts on the harmonic and on the shape function. The chain rule produces $\nabla_{\mathbf r}d_i$, with denominators $d_i$ that the weight $W$ cancels. The integrand is again polynomial.
+In the velocity gauge the operator $\nabla_{\mathbf r}$ acts on the harmonic and on the shape function. The chain rule produces $\nabla_{\mathbf r}d_i$, with denominators $d_i$ that the weight $W$ cancels. The integrand is again polynomial. For an S state $F$, with $\mathbf x_1-\mathbf X_N=\tfrac12\mathbf R-\mathbf r$ and $\mathbf x_2-\mathbf X_N=-\tfrac12\mathbf R-\mathbf r$,
+
+$$
+\nabla_{\mathbf r}F=\mathbf r\Bigl(\frac{F_{r_1}}{r_1}+\frac{F_{r_2}}{r_2}\Bigr)+\frac{\mathbf R}2\Bigl(\frac{F_{r_2}}{r_2}-\frac{F_{r_1}}{r_1}\Bigr),
+$$ {#eq-dipole-velocity}
+
+again a combination of $\mathbf R$ and $\mathbf r$, so the orientation averages of @eq-dipole-reduced apply unchanged. For eigenstates, $[H,\mathbf r]=-\nabla_{\mathbf r}/\mu_r$ gives $\langle P|\mathbf r|S\rangle=-\langle P|\nabla_{\mathbf r}|S\rangle/\bigl(\mu_r(E_P-E_S)\bigr)$. The code implements both gauges for S–P transitions (@tbl-eigen-oscillator).
 
 The consequence is the same as for the field-free problem: **every matrix element of the time-dependent problem is an exact Gauss integral**, and every matrix is a short sum of Kronecker products of one-dimensional matrices.
 

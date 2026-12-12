@@ -6,7 +6,7 @@ from numpy.polynomial.polynomial import polyval3d
 
 from helium_sem import HELIUM, HELIUM4, HYDRIDE, Line, Problem, System, solve
 from helium_sem import hylleraas as hy
-from helium_sem.dipole import oscillator_strength
+from helium_sem.dipole import dipole_form, oscillator_strength
 from helium_sem.hartree_fock import HartreeFock
 from helium_sem.operators import weight_and_potential, weighted_metric
 from helium_sem.state import fock_log_coefficient
@@ -76,6 +76,22 @@ def test_oscillator_strength():
     s = solve(Problem(lu, lv), shift=-2.95).state(0)
     p = solve(Problem(lu, lv, J=1), shift=-2.15).state(0)
     assert abs(oscillator_strength(p, s) - 0.27616) < 5e-3
+    # The velocity gauge: <P|r|S> = -<P|grad_r|S> / (mu_r dE) for eigenstates.
+    assert abs(oscillator_strength(p, s, gauge="velocity") - 0.27616) < 5e-3
+
+
+def test_velocity_form_is_integrated_exactly():
+    """The velocity integrand is polynomial: more quadrature points change nothing."""
+    lu, lv = Line((0, 1, 3, 8), (4,) * 3), Line((0, 0.25, 1, 3, 7, 14), (4,) * 5)
+    rng = np.random.default_rng(5)
+    forms = []
+    for extra in (0, 2):
+        P = Problem(lu, lv, J=1, extra_quadrature=extra)
+        S = Problem(lu, lv, J=0, extra_quadrature=extra)
+        forms.append(dipole_form(P, S, "velocity"))
+    x, y = rng.normal(size=P.size), rng.normal(size=S.size)
+    a, b = (x @ (K @ y) for K in forms)
+    assert a == pytest.approx(b, rel=1e-12)
 
 
 def test_hartree_fock():
