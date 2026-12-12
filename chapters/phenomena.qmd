@@ -1,6 +1,12 @@
 # Target phenomena {#sec-phenomena}
 
-Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes four of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet.
+Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes four of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:
+
+- a propagation in weak fields with a few $J$, in both gauges (@sec-laser-propagation);
+- an absorbing boundary;
+- resonance positions and widths (@sec-laser-cap).
+
+What limits the size of a calculation today is the memory of the factorization used in the time steps (@sec-laser-grid).
 
 | Process | Field | Correlation enters through | Hardest requirement |
 |:--|:--|:--|:--|
@@ -17,7 +23,7 @@ An intense infrared field tunnels an electron out of the atom, accelerates it, a
 
 Most theory treats only one active electron. In helium the second electron is tightly bound, and the single-active-electron picture works well for the plateau. Correlation shows up in the details: the polarization of the bound electron by the field and by the returning electron, excitation of the ion during recombination, and the contribution of doubly excited states. A full two-electron calculation tests where the simple picture fails.
 
-**What the method must provide.** A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with $v$ and $w$ reaching a few quiver amplitudes and $J$ up to some tens (@tbl-laser-scales, @tbl-laser-angular). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. The electron–electron cusp is exact, so the energy exchange with the bound electron at return is computed without a model potential.
+**What the method must provide.** A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with $v$ and $w$ reaching a few quiver amplitudes and $J$ up to some tens (@tbl-laser-scales, @tbl-laser-angular). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. Since $r_{12}$ is a coordinate, the electron–electron cusp is resolved (@sec-eigen-cusps), and the energy exchange with the bound electron at return is computed without a model potential. The cost is set by the extent and the number of $J$; @sec-laser-grid estimates $10^7$ unknowns at $10^{14}\,\mathrm{W/cm^2}$, beyond the present factorization.
 
 **Observable.** The harmonic spectrum is the squared Fourier transform of the dipole acceleration, computed with @eq-discrete-ehrenfest. Comparing length, velocity, and acceleration forms tests convergence.
 
@@ -35,7 +41,7 @@ $$
 (E_0+\omega-H)\,\psi_1=D\,\psi_0,\qquad (E_0+2\omega-H)\,\psi_2=D\,\psi_1,
 $$ {#eq-driven}
 
-with outgoing boundary conditions. With exterior complex scaling (@sec-laser-channels) these are complex-symmetric linear systems with exactly the matrices of @sec-elements, and the shift-invert machinery of @sec-solver applies with a complex shift. This route avoids long propagations and has been used successfully with other coordinates [@mccurdy2004; @horner2007].
+with outgoing boundary conditions. With exterior complex scaling (@sec-laser-channels) these are complex-symmetric linear systems with exactly the matrices of @sec-elements, and the shift-invert machinery of @sec-solver applies with a complex shift. This route avoids long propagations and has been used successfully with other coordinates [@mccurdy2004; @horner2007]. With the absorbing potential in place of complex scaling, these are the systems that @sec-laser-cap already factors for the resonances, $A-i\eta\Gamma-E\,\mathsf M$ by complex block LU. For double ionization the absorber must act in $u$ as well, so the $u$ line must be as long as those of $v$ and $w$, and the factorization outgrows a workstation (@sec-laser-grid).
 
 **Observables.** Total and differential cross sections, the energy sharing between the electrons, and the angular distribution at given energies. These require the amplitude for two free electrons, from surface fluxes [@scrinzi2012] or from projection on approximate final states after a long propagation [@feist2008].
 
@@ -43,13 +49,15 @@ with outgoing boundary conditions. With exterior complex scaling (@sec-laser-cha
 
 In a strong infrared field, the yield of doubly charged helium exceeds the sequential prediction by orders of magnitude at intensities below saturation. The ion yield against intensity shows the famous "knee" [@walker1994]. The mechanism is recollision: the first electron is driven back and knocks out the second, either directly or by excitation followed by field ionization [@becker2012]. The full two-electron calculation of this process at 390 nm was one of the largest computations in atomic physics [@parker2006].
 
-**What the method must provide.** Everything at once: the strong field and many $J$ of high-harmonic generation, the double continuum of two-photon double ionization, and large $K$ in the body frame for two electrons emitted in different directions. The recollision itself is a close encounter of the two electrons near the nucleus, where perimetric coordinates resolve the electron–electron cusp exactly. This is the long-term target.
+**What the method must provide.** Everything at once: the strong field and many $J$ of high-harmonic generation, the double continuum of two-photon double ionization, and large $K$ in the body frame for two electrons emitted in different directions. The recollision itself is a close encounter of the two electrons near the nucleus, where perimetric coordinates resolve the electron–electron cusp, since $r_{12}$ is a coordinate. This is the long-term target.
 
 ## Doubly excited states and attosecond spectroscopy {#sec-phenomena-attosecond}
 
 Below each threshold $\mathrm{He}^+(n\ge2)$ lie doubly excited states, such as $2s^2\,{}^1S$ and $2s2p\,{}^1P$, which decay by autoionization. In photoabsorption from the ground state the $2s2p\,{}^1P$ resonance at $60.15\,\mathrm{eV}$ has an asymmetric Fano profile [@madden1963; @fano1961]. Attosecond pulses can follow the decay in time, and an infrared field can reshape the line [@ott2013]. Photoionization with simultaneous excitation of the ion (shake-up) reveals the time scale of electron correlation in the emission process [@ossiander2017].
 
-**What the method must provide.** $J\le3$ and the solid-harmonic representation. Resonance positions and widths can be computed as complex eigenvalues of the complex-scaled problem, with the shift-invert solver of @sec-solver applied at a complex shift. This is the natural next test after the bound states: the widths are small, $10^{-4}$ to $10^{-2}\,E_\mathrm h$, and sensitive to the correlated wavefunction near the nucleus. With a complex absorbing potential in place of complex scaling, @sec-laser-cap does this for the two lowest $^1S^e$ resonances.
+**What the method must provide.** $J\le3$, where the solid harmonics and the body frame with all $K$ are both exact (@tbl-laser-angular). Resonance positions and widths are complex eigenvalues of the Hamiltonian with complex scaling or a complex absorbing potential, found with the shift-invert solver of @sec-solver at a complex shift. This is the natural next test after the bound states: the widths are small, $10^{-4}$ to $10^{-2}\,E_\mathrm h$, and sensitive to the correlated wavefunction near the nucleus. @sec-laser-cap does this with an absorbing potential for the two lowest $^1S^e$ resonances, at 32 000 unknowns and 6 GB.
+
+The $2s2p\,{}^1P$ resonance, the one seen in photoabsorption, has $J=1$ and two components, $K=0$ and 1. That doubles the unknowns per node in $u$ and quadruples the memory of the factorization, beyond 16 GB on the same mesh. The propagation that attosecond spectroscopy needs is in place, with a few $J$, both gauges, and an absorber (@sec-laser-propagation, @sec-laser-cap). It has been run only in weak fields so far.
 
 ## A path through the targets
 
@@ -57,7 +65,8 @@ The processes form a natural sequence of increasing difficulty, each reusing the
 
 1. **Bound states and dipole couplings.** Done; @sec-eigenstates.
 2. **Resonances**: positions and widths of $2s^2\,{}^1S$ and $2s2p\,{}^1P$. This tests the absorbing boundary on known numbers. Done for $2s^2$ and $2p^2\,{}^1S$ with a complex absorbing potential (@sec-laser-cap); $2s2p\,{}^1P$ and complex scaling remain.
-3. **Two-photon double ionization** from @eq-driven, compared with the published cross sections.
-4. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance.
-5. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.
-6. **Nonsequential double ionization.**
+3. **A preconditioner that keeps the Kronecker structure**, so that the time step and the driven equations no longer hold dense blocks (@sec-laser-grid). Every later step needs it, and $2s2p\,{}^1P$ needs it on a workstation.
+4. **Two-photon double ionization** from @eq-driven, with the absorber in all three coordinates, compared with the published cross sections.
+5. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance. The propagation with an absorber exists and has been tested in weak fields (@sec-laser-propagation, @sec-laser-cap).
+6. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.
+7. **Nonsequential double ionization.**

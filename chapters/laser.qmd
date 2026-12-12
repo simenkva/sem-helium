@@ -123,6 +123,8 @@ The body frame costs the polynomial property. The rotational and Coriolis terms 
 
 : Angular momentum and representation for the target processes. {#tbl-laser-angular}
 
+The propagation implemented so far (@sec-laser-propagation) uses the body frame with all $K$. Without truncation the body frame is also exact for the $J$ of the first three rows. It costs rational integrands and a spectrum 2 to 4 times stiffer than the laboratory frame's for $J\ge1$ (@tbl-laser-stiffness), which the implicit time step does not feel. In the laboratory frame the dipole coupling is implemented only between S and P states (@sec-eigen-oscillator).
+
 ## Channels and boundaries {#sec-laser-channels}
 
 The octant separates the fragmentation channels geometrically (@fig-channels).
@@ -273,8 +275,18 @@ The field sets the length and momentum scales. For a peak field $E_0$ and angula
 
 From these scales follow the requirements on the mesh:
 
-- **Extent.** For high-harmonic generation, $v$ and $w$ must reach a few quiver amplitudes plus the size of the ion, 50 to 100 bohr at 800 nm. The $u$ direction, which stays small in the single-ionization tubes, needs only the extent of the bound electron, about 10 bohr. For double ionization all three directions must be long, or absorbing boundaries with surface-flux analysis must be used.
-- **Resolution.** A wave $e^{ikx}$ needs about two nodes per wavelength at high polynomial degree, so the node density in $v$ and $w$ must be at least $k_\mathrm{max}/\pi$ per bohr, about one node per bohr for the cases above. The bound region near the nucleus needs the denser nodes of @sec-eigenstates.
+- **Extent.** For high-harmonic generation, $v$ and $w$ must reach a few quiver amplitudes plus the size of the ion, 50 to 100 bohr at 800 nm. The $u$ direction, which stays small in the single-ionization tubes, needs only the extent of the bound electron, about 10 bohr. For double ionization all three directions must be long, or absorbing boundaries with surface-flux analysis must be used. The absorber of @sec-laser-cap comes on top: two elements of 4 bohr sufficed for electrons of $1.2\,E_\mathrm h$, but it partly reflects slow electrons, and these need a longer absorber.
+- **Resolution.** A wave $e^{ikx}$ needs at least two nodes per wavelength in the limit of high degree, $k_\mathrm{max}/\pi$ per bohr. At the degrees used in this book that bound is far from enough. The width of the $2s^2$ resonance in @tbl-laser-resonances, whose outgoing electron has $k=1.56$, came within 0.2 % with 7 nodes per wavelength at degree 7. The coarser mesh had 6 nodes per wavelength and a lower degree in $u$ as well, and was 3 % off. Seven nodes per wavelength means about $k_\mathrm{max}$ nodes per bohr, 1.2 to 2 for the cases above. The bound region near the nucleus needs the denser nodes of @sec-eigenstates.
 - **Angular momentum.** For high-harmonic generation, $J_\mathrm{max}$ of a few tens with $|K|\le2$ or 3 (@tbl-laser-angular).
 
-As an estimate for 800 nm at $10^{14}\,\mathrm{W/cm^2}$: 20 nodes in $u$, 90 in $v$ and $w$ (about 4000 symmetric $(v,w)$ functions), and 40 values of $J$ with three values of $K$. That is about $10^7$ complex unknowns. A product $A\mathbf c$ applied factor by factor, without forming the dense $(v,w)$ matrices, costs a few times $10^9$ operations. A propagation over ten optical cycles needs some $10^5$ to $10^6$ such products, which is a large calculation on a cluster, or a moderate one on a few graphics processors. The Kronecker structure maps well onto both.
+As an estimate for 800 nm at $10^{14}\,\mathrm{W/cm^2}$: 20 nodes in $u$, 90 in $v$ and $w$ over about 70 bohr including the absorber (about 4000 symmetric $(v,w)$ functions), and 40 values of $J$ with three values of $K$. That is about $10^7$ complex unknowns. A product $A\mathbf c$ applied factor by factor, without forming the dense $(v,w)$ matrices, costs a few times $10^9$ operations. Ten optical cycles, 1100 atomic units of time, take $2\times10^4$ to $5\times10^4$ Crank–Nicolson steps at $\Delta t=0.02$ to $0.05$. Each step needs a few GMRES iterations, so the propagation needs some $10^5$ products. That is a large calculation on a cluster, or a moderate one on a few graphics processors, and the Kronecker structure maps well onto both.
+
+**The bottleneck is the preconditioner.** The block LU of @sec-laser-propagation holds, for each element in $u$, a dense block with $(p_u+1)\,n_{vw}\,n_K$ rows, where $n_{vw}$ is the number of symmetric $(v,w)$ functions and $n_K$ the number of components. Its memory grows as the square of that number.
+
+- On the meshes of this chapter, with about $3\times10^4$ unknowns, a factorization takes a minute, a time step about a second, and the peak memory is 6 GB.
+- One degree more in every direction no longer fit in the 16 GB of a workstation.
+- At the size estimated above, a single block would have $6\times10^4$ rows and hold 60 GB, and the factorization of all $J$ several terabytes.
+
+A large calculation therefore needs a preconditioner that keeps the Kronecker structure. Two candidates are fast diagonalization of a separable approximation of $\mathsf M+\tfrac{i\Delta t}2A$ in the one-dimensional bases, and an exponential integrator after the stiff part of the spectrum has been removed (@sec-laser-stiffness).
+
+In strong fields the preconditioner also leaves out a term that is no longer small. $\kappa E_0 z$ reaches several hartree at the edge of the box, and the number of GMRES iterations this costs has not been measured.
