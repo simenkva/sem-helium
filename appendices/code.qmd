@@ -8,16 +8,17 @@ All results and figures can be reproduced from the folders `code/` and `scripts/
 |:--|:--|
 | `lines.py` | Radau and Lobatto rules, one-dimensional meshes, the integrals of @eq-moments |
 | `operators.py` | `System` (charge and masses), coefficient polynomials of @eq-weak-form and @eq-metric, natural-parity harmonics, Kronecker assembly, exchange symmetry |
-| `solver.py` | block Cholesky factorization and shift-invert Lanczos iteration |
+| `solver.py` | block Cholesky factorization and shift-invert Lanczos iteration; block LU of $aA+b\mathsf M$ for complex $a$, $b$ |
 | `state.py` | values and derivatives of a state, expectation values, $\delta$ functions, cusp ratios, intracule and radial densities, Fock residual |
 | `dipole.py` | the $S\to P$ dipole coupling of @eq-dipole-reduced, in the length and velocity (@eq-dipole-velocity) gauges, and oscillator strengths |
 | `hartree_fock.py` | restricted Hartree–Fock for $1s^2$ on one line of elements |
 | `hylleraas.py` | Hylleraas-type expansions with the weak form and Gauss–Laguerre quadrature |
 | `rotations.py` | Wigner functions, Euler angles, body frames, and the body components @eq-rot-map of the solid harmonics |
+| `propagation.py` | `LaserProblem` and `CrankNicolson`: the coupled $J$ blocks in a field along $z$, length and velocity gauges, @eq-crank-nicolson with a block-LU preconditioner (@sec-laser-propagation) |
 | `body.py` | `BodyProblem`: the weak form in the body frame along $\mathbf R$, natural and unnatural parity, optional truncation in $\lvert K\rvert$, matrices of functions of the distances for `State.expect`, dipole couplings and line strengths between any $J$ and $J'$, in the length and velocity gauges (@sec-rot-implementation) |
 | `storage.py` | storing and reloading states for the figures |
 
-`lines.py` and `solver.py` come unchanged from the $\mathrm H_2^+$ package of the companion book, except for the default shift. `operators.py` follows the structure of that package, with the charges of a helium-like system and inverse reduced masses, so that the clamped nucleus is the special value $M=\infty$.
+`lines.py` and `solver.py` come from the $\mathrm H_2^+$ package of the companion book, with a different default shift and, in `solver.py`, the complex block LU added for time propagation. `operators.py` follows the structure of that package, with the charges of a helium-like system and inverse reduced masses, so that the clamped nucleus is the special value $M=\infty$.
 
 A calculation looks like this:
 
@@ -54,7 +55,7 @@ cd code
 python -m pytest tests          # about one minute
 ```
 
-The tests check the vanishing flux on the faces of the octant, the exactness of the quadrature, the upper bound and accuracy of the ground state, the finite-mass shift against the literature, the detection of a shift above the ground state, the virial theorem and both cusps, the oscillator strength $1\,^1S\to2\,^1P$ in both gauges and the exact quadrature of the velocity form, the Hartree–Fock energy, Hylleraas's three-term energy and the binding of $\mathrm H^-$, the Fock coefficient against its closed form, the rotation conventions and body-frame components of @sec-rotations, and the body-frame solver: agreement with the laboratory frame at $J=0$, symmetry, converged quadrature, upper bounds for the P states and $2p^2\,{}^3P^e$, the variational effect of truncating $K$, expectation values equal to those of the laboratory frame at $J=0$, the mean values of $2p^2\,{}^3P^e$ against the literature, the symmetry and selection rules of the body-frame dipole, the anti-Hermiticity of its velocity form, $1\,^1S\to2\,^1P$ in the body frame, and the line strength of $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$ in both gauges.
+The tests check the vanishing flux on the faces of the octant, the exactness of the quadrature, the upper bound and accuracy of the ground state, the finite-mass shift against the literature, the detection of a shift above the ground state, the virial theorem and both cusps, the oscillator strength $1\,^1S\to2\,^1P$ in both gauges and the exact quadrature of the velocity form, the Hartree–Fock energy, Hylleraas's three-term energy and the binding of $\mathrm H^-$, the Fock coefficient against its closed form, the rotation conventions and body-frame components of @sec-rotations, and the body-frame solver: agreement with the laboratory frame at $J=0$, symmetry, converged quadrature, upper bounds for the P states and $2p^2\,{}^3P^e$, the variational effect of truncating $K$, expectation values equal to those of the laboratory frame at $J=0$, the mean values of $2p^2\,{}^3P^e$ against the literature, the symmetry and selection rules of the body-frame dipole, the anti-Hermiticity of its velocity form, $1\,^1S\to2\,^1P$ in the body frame, the line strength of $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$ in both gauges, and the nodal mass of the body frame. The propagation tests check the complex block LU, the field-free Crank–Nicolson step against its exact phase, and a weak pulse against first-order perturbation theory in both gauges.
 
 ## Results and figures
 
@@ -74,6 +75,8 @@ python scripts/make_figures.py                     # all figures from stored dat
 | `oscillator` | oscillator strengths in both gauges on three meshes | @sec-eigen-oscillator |
 | `properties` | the most accurate ground state, $^4$He, expectation values, cusps, densities, Hartree–Fock | @sec-eigen-ground, @sec-wavefunctions |
 | `hylleraas` | Hylleraas expansions | @sec-hylleraas |
+
+`scripts/propagate.py` measures the stiffness of @tbl-laser-stiffness (stage `stiffness`) and runs the weak-field test of @tbl-laser-weak (stage `weak`).
 
 `scripts/rotations.py` checks the formulas of @sec-rotations. Its stage `check` writes `rotation_checks.json` (@tbl-rot-checks), its stage `weights` maps the stored P states to the body frame and writes `rotation_weights.json` (@tbl-rot-weights, @fig-rot-weights), its stage `body` solves P states in both frames and writes `body_frame.json` (@tbl-rot-body), its stage `truncation` writes `body_truncation.json` (@tbl-rot-truncation), its stage `expectation` computes mean values in both frames and writes `body_expectation.json` (@tbl-rot-expectation), and its stage `dipole` computes oscillator strengths in both frames and both gauges and the line $2p^2\,{}^3P^e\to1s2p\,{}^3P^o$ and writes `body_dipole.json` (@tbl-rot-dipole).
 

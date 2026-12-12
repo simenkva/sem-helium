@@ -1,6 +1,6 @@
 # Helium in a laser field {#sec-laser}
 
-This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A propagation has not yet been carried out. @sec-phenomena turns to the processes that the propagation is meant to describe.
+This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A first propagation, in a weak field and checked against perturbation theory, is in @sec-laser-propagation. @sec-phenomena turns to the processes that the propagation is meant to describe.
 
 ## The time-dependent Schrödinger equation {#sec-laser-tdse}
 
@@ -143,11 +143,69 @@ The octant separates the fragmentation channels geometrically (@fig-channels).
 
 ## Time stepping and stiffness {#sec-laser-stiffness}
 
-@eq-galerkin-tdse is stiff. The largest eigenvalue of $\mathsf M^{-1}A$ grows like $p^4/h^2$ in the smallest element. The geometric grading of @sec-grading, which helps the wavefunction at the triple point, therefore raises the largest eigenvalue: @sec-eigen-grading gives the numbers. Three remedies are available.
+@eq-galerkin-tdse is stiff. The largest eigenvalue of $\mathsf M^{-1}A$ grows like $p^4/h^2$ in the smallest element. The geometric grading of @sec-grading, which helps the wavefunction at the triple point, therefore raises the largest eigenvalue: @sec-eigen-grading gives the numbers. Four remedies are available.
 
 1. **Krylov propagators** (short-iterative Lanczos or Arnoldi) with a diagonal mass matrix, @eq-nodal-mass. The number of Krylov vectors per step grows with the product of the time step and the largest eigenvalue, but much more slowly than for explicit Runge–Kutta methods.
 2. **Low degree in the smallest elements**, as in the $hp$ grading already used. The largest eigenvalue is dominated by the smallest elements, and there the degree can be kept low at little cost in accuracy.
 3. **Spectral truncation.** Eigenvectors of $\mathsf M^{-1}A$ with eigenvalues far above any energy reachable in the pulse can be projected out. This changes the dynamics negligibly.
+4. **An implicit method.** Crank–Nicolson is unitary and stable for any time step, and the stiffness then limits only the cost of the linear solves.
+
+The angular part makes the stiffness worse. @tbl-laser-stiffness gives the largest eigenvalue on a small graded mesh for $J=0,1,2$.
+
+| $p$ | $J$ | laboratory frame | body frame |
+|--:|--:|--:|--:|
+| 3 | 0 | $6.6\times10^{4}$ | $6.6\times10^{4}$ |
+| 3 | 1 | $3.7\times10^{5}$ | $8.3\times10^{5}$ |
+| 3 | 2 | $1.2\times10^{7}$ | $3.8\times10^{7}$ |
+| 4 | 0 | $1.4\times10^{5}$ | $1.4\times10^{5}$ |
+| 4 | 1 | $1.9\times10^{6}$ | $4.6\times10^{6}$ |
+| 4 | 2 | $1.5\times10^{8}$ | $5.4\times10^{8}$ |
+
+: Largest eigenvalue of $\mathsf M^{-1}A$ with the nodal mass (@eq-nodal-mass), in hartree, on a mesh with $u$ boundaries $0,0.2,1,3,8$ and $v$, $w$ boundaries $0,0.04,0.2,1,3,7,14,25$, at degree $p$ (`scripts/propagate.py stiffness`). {#tbl-laser-stiffness}
+
+At $J=0$ the two frames coincide. Each unit of $J$ multiplies the largest eigenvalue by 5 to 30 at $p=3$ and by 14 to 120 at $p=4$. The growth with $J$ comes from the nodes closest to the faces and axes of the octant, where the angular weights vanish: $h^{2|K|}$ in the body frame, the solid harmonics in the laboratory frame. At $J=2$ a Krylov step of $0.05$ atomic units would need of the order of $\Delta t\,\lambda_\text{max}$ vectors, which rules out the first remedy for the graded meshes of this book. The implementation therefore uses Crank–Nicolson (@sec-laser-propagation).
+
+## A first propagation {#sec-laser-propagation}
+
+The class `LaserProblem` of `helium_sem.propagation` sets up @eq-galerkin-tdse for a field along $z$, starting from $M=0$ and natural parity (@sec-laser-symmetry), in the body frame along $\mathbf R$. The blocks of $A$ and $\mathsf M$ are those of `BodyProblem` for $J=0,\ldots,J_\mathrm{max}$, optionally truncated in $|K|$. The block of $r_z$ between $J$ and $J+1$ follows from @eq-rot-dipole and the Wigner–Eckart theorem as $\sqrt{(2J+1)/(2J+3)}\,\langle J0\,10|J{+}1,0\rangle$ times the reduced form. Assembled in both directions, these blocks are exactly symmetric in the length gauge and exactly antisymmetric for $\nabla_{\mathbf r}$, so the discrete Hamiltonian is Hermitian in both gauges:
+
+$$
+H_\mathrm L(t)=A-\kappa E(t)\,Z,\qquad H_\mathrm V(t)=A-i\,\frac{\kappa}{\mu_r}\,A_z(t)\,G,
+$$
+
+with $Z$ the matrix of $r_z$, $G$ that of $\partial/\partial r_z$ (@eq-rot-gradient), and $E=-\dot A_z$.
+
+**Crank–Nicolson.** Each step solves
+
+$$
+\Bigl(\mathsf M+\tfrac{i\Delta t}2H(t+\tfrac{\Delta t}2)\Bigr)\mathbf c(t+\Delta t)=\Bigl(\mathsf M-\tfrac{i\Delta t}2H(t+\tfrac{\Delta t}2)\Bigr)\mathbf c(t).
+$$ {#eq-crank-nicolson}
+
+The map is unitary in the norm $\mathbf c^\dagger\mathsf M\mathbf c$ and stable for any $\Delta t$, so the eigenvalues of @tbl-laser-stiffness do not restrict the step. Its error is $O(\Delta t^2)$ and acts mainly on phases: an eigenstate advances by $\arctan(E\Delta t/2)\cdot2/\Delta t$ instead of $E$ per unit time, which shifts transition frequencies by $O(\Delta t^2)$. The field-free matrix $\mathsf M+\tfrac{i\Delta t}2A$ is block diagonal in $J$. Each block is complex symmetric and is factored once, by block LU along $u$ with the block structure of the eigenvalue solver (`solver.BlockLU`). The field term changes every step, so the step is solved by GMRES, with the field-free factorization as preconditioner. In weak fields GMRES reaches a relative residual of $10^{-12}$ in about two iterations. The products with $A$, $\mathsf M$ and the couplings use the Kronecker structure; their $(v,w)$ factors are a few per cent nonzero and are stored sparse for this purpose.
+
+**A weak-field test.** The pulse is $A_z(t)=A_0\sin^2(\pi t/T)\sin\omega t$ on $[0,T]$, with $E=-\dot A_z$, so both vanish at the ends. With $T=40$ (five cycles), $\omega$ equal to the computed $1\,^1S\to2\,^1P$ excitation energy, $0.7722\,E_\mathrm h$, and a peak field of about $10^{-3}$ atomic units, the populations of the P states after the pulse should follow first-order perturbation theory,
+
+$$
+P_n=\frac{\kappa^2|X_n|^2}{3}\,\bigl|\tilde E(\omega_n)\bigr|^2,\qquad \tilde E(\omega)=\int E(t)\,e^{i\omega t}\,dt ,
+$$ {#eq-first-order}
+
+where $X_n$ is @eq-rot-dipole for the same discrete states, in the gauge of the propagation, and the factor $\tfrac13$ is the ratio $(2J+1)/(2J'+1)$ of @eq-rot-dipole for $J=0$, $J'=1$, with $\langle00\,10|10\rangle=1$. Higher orders change $P_n$ by a relative amount of the order of $P_n$ itself, here $10^{-5}$. The test uses $J_\mathrm{max}=1$ on the $p=3$ mesh of @tbl-laser-stiffness, 8064 unknowns (`scripts/propagate.py weak`).
+
+| Gauge | $\Delta t$ | $2\,^1P$ | $3\,^1P$ | norm error | time (s) |
+|:--|--:|--:|--:|--:|--:|
+| length | 0.04 | $-1.04\times10^{-2}$ | $+4.9\times10^{-3}$ | $2\times10^{-11}$ | 88 |
+| length | 0.02 | $-2.57\times10^{-3}$ | $+1.25\times10^{-3}$ | $4\times10^{-11}$ | 170 |
+| length | 0.01 | $-6.5\times10^{-4}$ | $+3.1\times10^{-4}$ | $1\times10^{-10}$ | 360 |
+| velocity | 0.04 | $-5.4\times10^{-3}$ | $+9.8\times10^{-3}$ | $1\times10^{-11}$ | 94 |
+| velocity | 0.02 | $-1.31\times10^{-3}$ | $+2.48\times10^{-3}$ | $3\times10^{-11}$ | 220 |
+| velocity | 0.01 | $-3.4\times10^{-4}$ | $+6.1\times10^{-4}$ | $6\times10^{-11}$ | 430 |
+
+: Relative deviation of the final $2\,^1P$ and $3\,^1P$ populations from @eq-first-order, and the change of the norm over the propagation. {#tbl-laser-weak}
+
+Every deviation falls by a factor of four when $\Delta t$ is halved, the second-order convergence of @eq-crank-nicolson toward first-order theory. At $\Delta t=0.01$ the populations agree with @eq-first-order to $7\times10^{-4}$ and better. The norm changes by $10^{-10}$ over 4000 steps, the accumulated tolerance of the linear solves.
+
+The two gauges agree with their own matrix elements, not with each other: on this coarse mesh the velocity-gauge populations are 2.5 % below the length-gauge ones. For the exact solution the populations after the pulse are gauge invariant, so this difference is the discretization error of the states, the same that separates the two forms of the oscillator strength in @tbl-rot-dipole-sp, and it shrinks with the degree. The next steps are an absorbing boundary (@sec-laser-channels) and a strong field, where ionization and many $J$ are reached.
+
 
 ## Grid requirements {#sec-laser-grid}
 

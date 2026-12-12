@@ -10,7 +10,7 @@ The method rests on three choices.
 2. **Tensor-product spectral elements.** On each coordinate axis the unknown function is a piecewise polynomial of high degree. Elements that touch zero use Gauss–Radau nodes, which avoid the singular end; all other elements use Gauss–Lobatto nodes. The elements are made geometrically smaller toward the corner, where all three particles meet and the wavefunction has a logarithmic singularity.
 3. **No imposed cusp.** The Kato cusps are linear in the distances and therefore in the coordinates. The variational principle finds them without being told. Every integral in the method is a polynomial integral, which Gauss quadrature computes exactly.
 
-The first goal is accurate eigenstates, with energies and wavefunctions checked against the literature. The second goal, which shapes many of the design decisions, is to propagate the atom in an intense laser pulse and to compute high-harmonic spectra, two-photon double ionization, and other processes in which the two electrons are strongly correlated. The book formulates that problem in full. The calculations reported here are for the eigenstates and for the dipole couplings that the dynamics needs.
+The first goal is accurate eigenstates, with energies and wavefunctions checked against the literature. The second goal, which shapes many of the design decisions, is to propagate the atom in an intense laser pulse and to compute high-harmonic spectra, two-photon double ionization, and other processes in which the two electrons are strongly correlated. The book formulates that problem in full. The calculations reported here are for the eigenstates, for the dipole couplings that the dynamics needs, and for a first propagation in a weak field (@sec-laser-propagation).
 
 ## How to read it {.unnumbered}
 
@@ -20,7 +20,7 @@ The first goal is accurate eigenstates, with energies and wavefunctions checked 
 | Hylleraas | What did Hylleraas do, which results did he obtain, and what limited his approach? |
 | Spectral elements | Which coordinates and which elements, why are all integrals exact, and how does the orientation of the triangle enter for $J>0$? |
 | Eigenstates | How accurate are energies, expectation values, cusps, and oscillator strengths, and what does the correlated wavefunction look like? |
-| Helium in intense fields | How is the time-dependent problem posed in perimetric coordinates, and what does each target phenomenon demand from the grid? |
+| Helium in intense fields | How is the time-dependent problem posed in perimetric coordinates, how is it propagated, and what does each target phenomenon demand from the grid? |
 
 @sec-hamiltonian, @sec-perimetric, @sec-elements, and @sec-eigenstates form the shortest path through the method. @sec-coalescences explains the grading of the mesh and the cusp tests. @sec-hylleraas can be read on its own, and so can @sec-rotations, which treats the dependence on the orientation of the triangle. The code is described in @sec-code.
 

@@ -102,7 +102,7 @@ Order the unknowns by their node in $u$. Neighboring $u$ elements share only one
 
 ## A diagonal mass matrix {#sec-nodal-mass}
 
-For a propagation in time, every step needs $\mathsf M^{-1}$. If the mass integral is computed with the nodes themselves as quadrature points, $\mathsf M$ becomes diagonal:
+For an explicit or Krylov propagation in time, every step needs $\mathsf M^{-1}$. (The implicit Crank–Nicolson method of @sec-laser-propagation does not, and keeps the exact mass.) If the mass integral is computed with the nodes themselves as quadrature points, $\mathsf M$ becomes diagonal:
 
 $$
 \mathsf M_{ijk,i'j'k'}=\delta_{ii'}\delta_{jj'}\delta_{kk'}\;w_iw_jw_k\,W(u_i,v_j,w_k).
