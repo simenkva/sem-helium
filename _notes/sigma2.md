@@ -19,7 +19,8 @@ Nothing here has been run on the clusters yet. The folder starts with `_` so Qua
 - Allocation periods: 1 April – 30 September and 1 October – 31 March. Unused quota is not carried over.
   - The current period ends 31 March 2027.
   - The October 2026 call had its deadline on 26 August 2026; check the call for the April 2027 period.
-- Python on Olivia: no native pip/conda installs on the shared file system. Use the NRIS/CPU module stack (SciPy-bundle) plus `cvenv` or `hpc-container-wrapper`, or an Apptainer container. Launch MPI programs with `srun`.
+- Python on Olivia: no native pip/conda installs on the shared file system. `cvenv` (on a Python module of the NRIS/CPU stack) is required for pip packages; alternatives are `hpc-container-wrapper` or an Apptainer container. Launch MPI programs with `srun`.
+- Directories: `$HOME` (20 GiB), `/cluster/work/projects/nnXXXXk` (job data, not backed up), `/cluster/projects/nnXXXXk` (software), `/localscratch/$SLURM_JOB_ID` per job.
 - The documentation disagrees with itself in places:
   - CPU nodes: 252 on the overview page, but 88 + 172 = 260 in the partition table.
   - GPU nodes: 76 on the overview page, 112 elsewhere since the February 2026 expansion.
@@ -115,36 +116,30 @@ Result: one node is enough for HHG at 10¹⁴ W/cm². Phase 0 is done (2026-12-1
 
 ### Phase 1: port and benchmark (Olivia `small`, `devel` QoS)
 
-- Clone the public repository and build the environment the NRIS way.
-  - Check which BLAS NumPy/SciPy use on Zen5.
-  - Run the thread-safety check of `getrf` from several threads. If the BLAS there is thread-safe, threads become an option again, but processes work either way.
-- Run `pytest`.
-- Scaling: `HELIUM_WORKERS=1,16,32,64,128,256 HELIUM_JMAX=8 python scripts/propagate.py workers`.
-  - Find where the preconditioner and the products stop scaling.
-  - Check the memory bandwidth actually reached.
-  - Compare the setup time with the step time.
-- First science run: the 2s2p ¹P position and width with exact `BlockLU`.
+Job scripts in `scripts/olivia/` (written 2026-12-12, not yet run there; usage in its README):
 
-Job script template (fill in the project account):
+| Script | What | Resources | Billing units |
+|:--|:--|:--|--:|
+| `setup.sh` | Python module + cvenv environment, pip packages from `requirements.txt` | login node | 0 |
+| `01-check.sbatch` | the BLAS NumPy/SciPy use, `blas_threads.py` (LU on 16 and 32 threads against serial), `pytest` | devel, 32 cores, 1 h limit | ≤ 64 |
+| `02-workers.sbatch` | stage `workers`: J_max = 8, workers 1, 16, 32, 64, 128, 255 | devel, full node, 2 h limit | ≤ 512 |
+| `03-hhg-small.sbatch` | `hhg.py run --config small` (706 440 unknowns, 4 cycles, about 8 800 steps) | full node, 12 h limit, requeues itself | est. 250–750 |
+| `04-post.sbatch` | `spectrum` and `density --plot` of the run; times one snapshot | 16 cores, 64 GB, 4 h limit | ≤ 90 |
+| `05-hhg-production.sbatch` | the production run, Phase 2 | full node, 7 days | ≤ 43 000 |
 
-```bash
-#!/bin/bash
-#SBATCH --account=nnXXXXk
-#SBATCH --partition=small
-#SBATCH --nodes=1 --ntasks=1 --cpus-per-task=256
-#SBATCH --mem=700G
-#SBATCH --time=7-00:00:00
-#SBATCH --signal=B:USR1@600
-#SBATCH --requeue
-module load NRIS/CPU   # plus the SciPy-bundle / cvenv chosen in Phase 1
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-exec python scripts/hhg.py run --config production --gauge velocity --workers 255 \
-    --out /cluster/work/users/$USER/hhg-production --requeue
-```
+- `blas_threads.py` reports UNSAFE on the laptop (Anaconda OpenBLAS 0.3.33: relative error 4e77). If it reports SAFE on Olivia, threads are an option again, but processes work either way.
+- From 02: where the preconditioner and the products stop scaling, and the setup time against the step time. Compare the time per GMRES iteration with the bandwidth bound (factor bytes / 1.1 TB/s).
+- From 03: the memory log (cgroup peak and PSS every 30 s) gives the memory beyond the patch factors; scale it to production before trusting the 741 GiB margin.
+- From 04: the time per density snapshot.
+- First science run afterwards: the 2s2p ¹P position and width with exact `BlockLU`.
 
-With `exec`, Python receives the signal directly. The run saves a checkpoint and asks `scontrol requeue` for a new start. The new start runs the same command, which continues from `OUT/checkpoint.npz`.
+Facts the scripts rely on (NRIS docs, 2026-12-12):
+- Olivia has no `/cluster/work/users`; output goes to `/cluster/work/projects/nnXXXXk/$USER/helium`.
+- Small jobs give memory as `--mem-per-cpu`: 2900M × 256 = 725 GiB. Billing max(256, 0.34 × 725) = 256 units per hour, so the whole node's memory costs nothing extra.
+- cvenv is "currently required on Olivia" for pip packages. It keeps the environment as an archive and unpacks it to node-local scratch in a job, so 255 spawned workers do not load Python from Lustre.
+- The project goes in `SBATCH_ACCOUNT` (or `--account`), so the scripts carry no project number.
 
-Afterwards: `python scripts/hhg.py spectrum /cluster/work/users/$USER/hhg-production`.
+Restarts: `--signal=B:USR1@600` and `exec python`, so Python receives the signal, saves the checkpoint and runs `scontrol requeue`. The new start runs the same command, which continues from `OUT/checkpoint.npz`.
 
 ### Phase 2: production (Olivia `small`)
 
@@ -181,5 +176,8 @@ If the group already has an NRIS project, an extra allocation in the current per
 - https://documentation.sigma2.no/jobs/job_types/saga_job_types.html
 - https://documentation.sigma2.no/jobs/job_types/betzy_job_types.html
 - https://documentation.sigma2.no/hpc_machines/hardware_overview.html
+- https://documentation.sigma2.no/software/userinstallsw/cvenv.html
+- https://documentation.sigma2.no/jobs/job_scripts/olivia_job_scripts.html
+- https://documentation.sigma2.no/files_storage/clusters.html
 - https://www.sigma2.no/node/435 (call for resources)
 - https://www.sigma2.no/sites/default/files/2026-01/Guidelines-RFK-2026.1-Final_0.pdf
