@@ -56,13 +56,13 @@ already brought the energy within about $0.04$ percent of the exact value. Recom
 
 | Trial function | Terms | $k$ | Energy ($E_\mathrm h$) | Error ($E_\mathrm h$) |
 |:--|--:|--:|--:|--:|
-| $e^{-ks/2}$ | 1 | 3.375 | $-2.847656$ | $5.6\times10^{-2}$ |
-| $e^{-ks/2}(1+c_1r_{12}+c_2t^2)$ | 3 | 3.632 | $-2.902432$ | $1.3\times10^{-3}$ |
-| $\ldots+c_3s+c_4s^2+c_5r_{12}^2$ | 6 | 3.511 | $-2.903329$ | $3.9\times10^{-4}$ |
-| all $n+2l+m\le9$ | 125 | 5.003 | $-2.903724344$ | $3.3\times10^{-8}$ |
+| $e^{-ks/2}$ | 1 | 3.375 | $-2.\class{digits-differ}{\mathbf{847656}}$ | $5.6\times10^{-2}$ |
+| $e^{-ks/2}(1+c_1r_{12}+c_2t^2)$ | 3 | 3.632 | $-2.90\class{digits-differ}{\mathbf{2432}}$ | $1.3\times10^{-3}$ |
+| $\ldots+c_3s+c_4s^2+c_5r_{12}^2$ | 6 | 3.511 | $-2.903\class{digits-differ}{\mathbf{329}}$ | $3.9\times10^{-4}$ |
+| all $n+2l+m\le9$ | 125 | 5.003 | $-2.9037243\class{digits-differ}{\mathbf{44}}$ | $3.3\times10^{-8}$ |
 | exact [@schwartz2006] | | | $-2.903724377034$ | |
 
-: Hylleraas-type trial functions, recomputed with the code of this book. The one-term function is the screened-charge product, with $k/2=27/16$. {#tbl-hylleraas-recomputed}
+: Hylleraas-type trial functions, recomputed with the code of this book. Colored: the digits from the first that differs from the exact energy. The one-term function is the screened-charge product, with $k/2=27/16$. {#tbl-hylleraas-recomputed}
 
 The three-term energy agrees with Hylleraas's 1929 value of $-2.90243\,E_\mathrm h$, as tabulated by @nakashima2007. The optimal exponent $k/2=1.816$ is smaller than the nuclear charge, because each electron partly screens the other.
 

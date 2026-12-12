@@ -230,16 +230,16 @@ in the norm $\mathbf c^\dagger\mathsf M\mathbf c$: the norm leaves the mesh only
 
 | $\eta$ | $2s^2$: $E$ | $\Gamma_\mathrm r$ | $2p^2$: $E$ | $\Gamma_\mathrm r$ |
 |:--|--:|--:|--:|--:|
-| 0.3 | $-0.775850$ | $0.004691$ | $-0.622018$ | $0.000314$ |
-| 1 | $-0.777666$ | $0.004645$ | $-0.621927$ | $0.000238$ |
-| 2 | $-0.777855$ | $0.004542$ | $-0.621920$ | $0.000223$ |
-| 3 | $-0.777868$ | $0.004552$ | $-0.621920$ | $0.000223$ |
-| 5 | $-0.777872$ | $0.004550$ | $-0.621919$ | $0.000225$ |
-| 10 | $-0.777845$ | $0.004574$ | $-0.621921$ | $0.000226$ |
-| 3, coarser mesh | $-0.777815$ | $0.004692$ | $-0.621835$ | $0.000221$ |
+| 0.3 | $-0.77\class{digits-differ}{\mathbf{5850}}$ | $0.004\class{digits-differ}{\mathbf{691}}$ | $-0.62\class{digits-differ}{\mathbf{2018}}$ | $0.000\class{digits-differ}{\mathbf{314}}$ |
+| 1 | $-0.777\class{digits-differ}{\mathbf{666}}$ | $0.004\class{digits-differ}{\mathbf{645}}$ | $-0.621927$ | $0.0002\class{digits-differ}{\mathbf{38}}$ |
+| 2 | $-0.7778\class{digits-differ}{\mathbf{55}}$ | $0.00454\class{digits-differ}{\mathbf{2}}$ | $-0.62192\class{digits-differ}{\mathbf{0}}$ | $0.0002\class{digits-differ}{\mathbf{23}}$ |
+| 3 | $-0.77786\class{digits-differ}{\mathbf{8}}$ | $0.0045\class{digits-differ}{\mathbf{52}}$ | $-0.62192\class{digits-differ}{\mathbf{0}}$ | $0.0002\class{digits-differ}{\mathbf{23}}$ |
+| 5 | $-0.7778\class{digits-differ}{\mathbf{72}}$ | $0.0045\class{digits-differ}{\mathbf{50}}$ | $-0.6219\class{digits-differ}{\mathbf{19}}$ | $0.0002\class{digits-differ}{\mathbf{25}}$ |
+| 10 | $-0.7778\class{digits-differ}{\mathbf{45}}$ | $0.0045\class{digits-differ}{\mathbf{74}}$ | $-0.62192\class{digits-differ}{\mathbf{1}}$ | $0.0002\class{digits-differ}{\mathbf{26}}$ |
+| 3, coarser mesh | $-0.7778\class{digits-differ}{\mathbf{15}}$ | $0.004\class{digits-differ}{\mathbf{692}}$ | $-0.621\class{digits-differ}{\mathbf{835}}$ | $0.0002\class{digits-differ}{\mathbf{21}}$ |
 | Reference | $-0.777867$ | $0.004541$ | $-0.6219273$ | $0.0002156$ |
 
-: Complex eigenvalues $E-i\Gamma_\mathrm r/2$ of $A-i\eta\Gamma$ at $J=0$, singlet, in hartree, with $q_0=16$ in $v$ and $w$, $n=2$, and no $u$ term. The mesh has $u$ boundaries $0,0.5,2,5,10$ at degree 5 and $v$, $w$ boundaries $0,0.3,1.5,4,8,12,16,20,24$ at degree 7, 31 920 unknowns; the coarser mesh has degrees 4 and 6 and 18 816 unknowns. Reference: complex rotation [@burgers1995]. `scripts/propagate.py resonance`. {#tbl-laser-resonances}
+: Complex eigenvalues $E-i\Gamma_\mathrm r/2$ of $A-i\eta\Gamma$ at $J=0$, singlet, in hartree, with $q_0=16$ in $v$ and $w$, $n=2$, and no $u$ term. The mesh has $u$ boundaries $0,0.5,2,5,10$ at degree 5 and $v$, $w$ boundaries $0,0.3,1.5,4,8,12,16,20,24$ at degree 7, 31 920 unknowns; the coarser mesh has degrees 4 and 6 and 18 816 unknowns. Reference: complex rotation [@burgers1995]. Colored: the digits from the first that differs from the reference. `scripts/propagate.py resonance`. {#tbl-laser-resonances}
 
 For $\eta$ from 2 to 5 the $2s^2$ resonance is stable to $2\times10^{-5}$ in energy and $10^{-5}$ in width, and at $\eta=3$ it agrees with complex rotation to $10^{-6}$ in energy and $0.2$ % in width. The narrow $2p^2$ resonance, twenty times longer-lived, has its energy within $8\times10^{-6}$ of the reference, but a width 3 to 5 % too large at every $\eta$ in the plateau. From the coarser mesh its energy moved by $8.5\times10^{-5}$ toward the reference while its width hardly changed, so the cause of the remaining error in the width is still open. Both meshes have only 8 elements in $v$ and $w$, the last two inside the absorber: four bohr of absorber per element suffice for an electron of $1.2\,E_\mathrm h$.
 
@@ -248,10 +248,10 @@ For $\eta$ from 2 to 5 the $2s^2$ resonance is stable to $2\times10^{-5}$ in ene
 | | excited by the pulse | absorbed at $t=90$ | left in $J=1$ at $t=90$ | absorbed + left |
 |:--|--:|--:|--:|--:|
 | no absorber | $6.36279\times10^{-4}$ | | | |
-| $\eta=1$ | | $6.35975\times10^{-4}$ | $3.6\times10^{-7}$ | $6.36336\times10^{-4}$ |
-| $\eta=3$ | | $6.35583\times10^{-4}$ | $7.5\times10^{-7}$ | $6.36332\times10^{-4}$ |
+| $\eta=1$ | | $6.35975\times10^{-4}$ | $3.6\times10^{-7}$ | $6.36\class{digits-differ}{\mathbf{336}}\times10^{-4}$ |
+| $\eta=3$ | | $6.35583\times10^{-4}$ | $7.5\times10^{-7}$ | $6.36\class{digits-differ}{\mathbf{332}}\times10^{-4}$ |
 
-: Probability excited into $J=1$ by the pulse without absorber, and its fate with the absorber of @tbl-laser-resonances ($q_0=16$, $n=2$). {#tbl-laser-absorb}
+: Probability excited into $J=1$ by the pulse without absorber, and its fate with the absorber of @tbl-laser-resonances ($q_0=16$, $n=2$). Colored: the digits of absorbed + left from the first that differs from the excited probability. {#tbl-laser-absorb}
 
 With either $\eta$, absorbed and remaining probability add up to the excited probability within $9\times10^{-5}$ of it. The absorber thus neither reflects nor changes the emission noticeably. Most of the electron is absorbed between $t=30$ and $t=50$, as expected for a speed of about $0.9$ bohr per atomic unit of time over the 16 bohr to the absorber. What is left at $t=90$, $6\times10^{-4}$ and $1.2\times10^{-3}$ of the excited probability, is bound P states and slow electrons still on their way. The steeper absorber ($\eta=3$) holds back twice as much, the reflection of slow electrons noted in @sec-laser-channels. The absorber costs nothing extra per step: it sits in the factorization, and GMRES still needs about three iterations per step during the pulse.
 

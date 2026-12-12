@@ -41,4 +41,4 @@ The particles are nonrelativistic point charges. Equations use atomic units, $\h
 | $W=r_{12}r_1r_2$ | weight of the volume element in perimetric coordinates |
 | $A,\ \mathsf M$ | energy matrix and mass matrix of the discretization |
 
-In the figures, blue stands for the nucleus and its coordinate lines, orange for the electrons and the laser field, and green for electron correlation.
+In the figures, blue stands for the nucleus and its coordinate lines, orange for the electrons and the laser field, and green for electron correlation. In tables that compare a computed value with a reference, the digits of the computed value are [colored]{.digits-differ} from the first one that differs from the reference. When the two are given to different precision, both are first rounded to the shorter one.

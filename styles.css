@@ -252,11 +252,10 @@ body.quarto-dark :is(#quarto-search-results, .aa-DetachedOverlay) :is(mark.searc
   color: var(--theme-6-text) !important;
 }
 
-/* Digits of a computed value that differ from the reference, as in search matches. */
+/* Digits of a computed value that differ from the reference. */
 .digits-differ {
-  background-color: var(--theme-6);
-  color: var(--theme-6-text);
-  border-radius: 2px;
+  color: var(--theme-8);
+  font-weight: 700;
 }
 
 /* Callout roles reference numbered slots and their derived contrast colors. */

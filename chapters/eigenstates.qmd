@@ -27,13 +27,13 @@ The most accurate run uses the $u$ line $(0,1,3,8)$ with degree 14 in each eleme
 
 | | Value |
 |:--|--:|
-| $E$, this work | $-2.903\,724\,377\,034\,07$ |
+| $E$, this work | $-2.903\,724\,377\,034\,\class{digits-differ}{\mathbf{07}}$ |
 | $E$, @schwartz2006 | $-2.903\,724\,377\,034\,12$ |
 | $E-E_\text{ref}$ | $5.4\times10^{-14}$ |
 | Residual | $4.0\times10^{-14}$ |
 | Virial ratio $-\langle V\rangle/\langle T\rangle$ | $2-3.4\times10^{-13}$ |
 
-: The ground state of helium with a clamped nucleus, on the best mesh. {#tbl-eigen-ground}
+: The ground state of helium with a clamped nucleus, on the best mesh. Colored: the digits from the first that differs from the reference. {#tbl-eigen-ground}
 
 The error is positive, as it must be for an upper bound. It is within a factor of a few of the roundoff floor for a total energy near 3 in double precision. The virial ratio is satisfied to 13 digits. That is a separate check: the variational principle does not enforce it on a fixed mesh, because the mesh is not scale invariant.
 
@@ -47,10 +47,10 @@ The error is positive, as it must be for an upper bound. It is within a factor o
 | $r_{12}^2$ | $2.516\,439\,312\,79$ | $2.516\,439\,313$ |
 | $1/r_1$ | $1.688\,316\,800\,72$ | $1.688\,316\,801$ |
 | $1/r_{12}$ | $0.945\,818\,448\,80$ | $0.945\,818\,448\,8$ |
-| $\delta(\mathbf r_1)$ | $1.810\,429\,349$ | $1.810\,429\,318$ |
-| $\delta(\mathbf r_{12})$ | $0.106\,345\,369\,6$ | $0.106\,345\,370\,6$ |
+| $\delta(\mathbf r_1)$ | $1.810\,429\,3\class{digits-differ}{\mathbf{49}}$ | $1.810\,429\,318$ |
+| $\delta(\mathbf r_{12})$ | $0.106\,345\,3\class{digits-differ}{\mathbf{69\,6}}$ | $0.106\,345\,370\,6$ |
 
-: Ground-state expectation values in atomic units, with literature values rounded to ten digits. $1/r_1$, $1/r_{12}$ and the delta functions are from @fang2023. $r_1^2$ and $r_{12}^2$ follow from $\langle r_1^2+r_2^2\rangle$ and $\langle\mathbf r_1\cdot\mathbf r_2\rangle$ of @puchalski2023. No reference value with more than four digits was found for $r_1$ and $r_{12}$. {#tbl-eigen-expectation}
+: Ground-state expectation values in atomic units, with literature values rounded to ten digits. Colored: the digits from the first that differs from the reference. $1/r_1$, $1/r_{12}$ and the delta functions are from @fang2023. $r_1^2$ and $r_{12}^2$ follow from $\langle r_1^2+r_2^2\rangle$ and $\langle\mathbf r_1\cdot\mathbf r_2\rangle$ of @puchalski2023. No reference value with more than four digits was found for $r_1$ and $r_{12}$. {#tbl-eigen-expectation}
 
 The smooth operators agree to all ten digits shown. Their error is second order in the error of $F$, like the energy. The delta functions are different. They are values of $F^2$ at a point, and their error is first order. $\delta(\mathbf r_1)$ is off by $3\times10^{-8}$ and $\delta(\mathbf r_{12})$ by $1\times10^{-9}$, relative errors of 2 and 1 parts in $10^8$. The standard remedy is to replace the point value by a global operator with the same expectation value for the exact eigenstate, as done for example by @fang2023, which restores second-order accuracy. The Fock and cusp analysis of @sec-wavefunctions shows where the remaining error sits: in the first element along each axis, where the Radau polynomial must reproduce the cusp from the weak form alone.
 
@@ -114,19 +114,19 @@ Excited states need room. The outer electron of a $1s\,ns$ state has $\langle r\
 
 | State | $E$, this work | $E_\text{ref}$ | $E-E_\text{ref}$ |
 |:--|--:|--:|--:|
-| $1\,^1S$ | $-2.903\,724\,376\,42$ | $-2.903\,724\,377\,03$ | $6.1\times10^{-10}$ |
-| $2\,^1S$ | $-2.145\,974\,045\,80$ | $-2.145\,974\,046\,05$ | $2.5\times10^{-10}$ |
-| $3\,^1S$ | $-2.061\,271\,989\,55$ | $-2.061\,271\,989\,74$ | $1.9\times10^{-10}$ |
-| $4\,^1S$ | $-2.033\,586\,594$ | $-2.033\,586\,717$ | $1.2\times10^{-7}$ |
-| $2\,^3S$ | $-2.175\,229\,377\,99$ | $-2.175\,229\,378\,24$ | $2.5\times10^{-10}$ |
-| $3\,^3S$ | $-2.068\,689\,067\,28$ | $-2.068\,689\,067\,47$ | $1.9\times10^{-10}$ |
-| $4\,^3S$ | $-2.036\,512\,057$ | $-2.036\,512\,083$ | $2.7\times10^{-8}$ |
-| $2\,^1P$ | $-2.123\,842\,989$ | $-2.123\,843\,086$ | $9.8\times10^{-8}$ |
-| $3\,^1P$ | $-2.055\,146\,298$ | $-2.055\,146\,362$ | $6.4\times10^{-8}$ |
-| $2\,^3P$ | $-2.133\,164\,115$ | $-2.133\,164\,191$ | $7.6\times10^{-8}$ |
-| $3\,^3P$ | $-2.058\,081\,035$ | $-2.058\,081\,084$ | $5.0\times10^{-8}$ |
+| $1\,^1S$ | $-2.903\,724\,37\class{digits-differ}{\mathbf{6\,42}}$ | $-2.903\,724\,377\,03$ | $6.1\times10^{-10}$ |
+| $2\,^1S$ | $-2.145\,974\,04\class{digits-differ}{\mathbf{5\,80}}$ | $-2.145\,974\,046\,05$ | $2.5\times10^{-10}$ |
+| $3\,^1S$ | $-2.061\,271\,989\,\class{digits-differ}{\mathbf{55}}$ | $-2.061\,271\,989\,74$ | $1.9\times10^{-10}$ |
+| $4\,^1S$ | $-2.033\,586\,\class{digits-differ}{\mathbf{594}}$ | $-2.033\,586\,717$ | $1.2\times10^{-7}$ |
+| $2\,^3S$ | $-2.175\,229\,37\class{digits-differ}{\mathbf{7\,99}}$ | $-2.175\,229\,378\,24$ | $2.5\times10^{-10}$ |
+| $3\,^3S$ | $-2.068\,689\,067\,\class{digits-differ}{\mathbf{28}}$ | $-2.068\,689\,067\,47$ | $1.9\times10^{-10}$ |
+| $4\,^3S$ | $-2.036\,512\,0\class{digits-differ}{\mathbf{57}}$ | $-2.036\,512\,083$ | $2.7\times10^{-8}$ |
+| $2\,^1P$ | $-2.123\,84\class{digits-differ}{\mathbf{2\,989}}$ | $-2.123\,843\,086$ | $9.8\times10^{-8}$ |
+| $3\,^1P$ | $-2.055\,146\,\class{digits-differ}{\mathbf{298}}$ | $-2.055\,146\,362$ | $6.4\times10^{-8}$ |
+| $2\,^3P$ | $-2.133\,164\,1\class{digits-differ}{\mathbf{15}}$ | $-2.133\,164\,191$ | $7.6\times10^{-8}$ |
+| $3\,^3P$ | $-2.058\,081\,0\class{digits-differ}{\mathbf{35}}$ | $-2.058\,081\,084$ | $5.0\times10^{-8}$ |
 
-: Bound states of helium with a clamped nucleus, $J\le1$. Reference values from @aznabaev2018. {#tbl-eigen-excited}
+: Bound states of helium with a clamped nucleus, $J\le1$. Reference values from @aznabaev2018. Colored: the digits from the first that differs from the reference. {#tbl-eigen-excited}
 
 Every error in @tbl-eigen-excited is positive. That is the Hylleraas–Undheim theorem at work: the $k$-th eigenvalue of each symmetry is an upper bound to the $k$-th exact one. For $n=2,3$ the S states are accurate to $2\times10^{-10}$ with a single mesh. The $n=4$ states are worse by two to three orders of magnitude. Their outer lobe lies in elements 12 to 19 bohr wide at degree 8, where it is under-resolved. The P states use a coarser mesh, chosen to keep the two-channel factorization within memory, and are accurate to about $10^{-7}$. @sec-eigen-oscillator tests how far that limits the transition properties.
 
@@ -150,7 +150,7 @@ The matrix element is again an exact quadrature of polynomials in the perimetric
 | $2\,^1S\to3\,^1P$ | 0.151 34[2 10]{.digits-differ} | 0.151 341 [47]{.digits-differ} | 0.151 34[2 26]{.digits-differ} | 0.151 341 67 |
 | $2\,^3S\to2\,^3P$ | 0.539 086 [71]{.digits-differ} | | | 0.539 086 4 |
 
-: Length-gauge oscillator strengths. Highlighted: the digits of a computed value from the first one that differs from the reference. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 ($v$) and 81 648 ($u$). References: @sims2026 for the singlets, the extrapolated value of @zhang2015 for the triplet. {#tbl-eigen-oscillator}
+: Length-gauge oscillator strengths. Colored: the digits from the first that differs from the reference. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 ($v$) and 81 648 ($u$). References: @sims2026 for the singlets, the extrapolated value of @zhang2015 for the triplet. {#tbl-eigen-oscillator}
 
 On the base mesh every value agrees with the reference to within $7\times10^{-7}$, consistent with the P-state energies. The two refinements act where expected, and each moves the values it affects toward the reference. The $v$ refinement changes only the transitions to $3\,^1P$, whose outer lobe reaches the end of the line. It brings $1\,^1S\to3\,^1P$ to within $4\times10^{-8}$ of the reference. The $u$ refinement improves the inner electron and brings $1\,^1S\to2\,^1P$ to within $2\times10^{-8}$ and $2\,^1S\to2\,^1P$ to within $8\times10^{-8}$. The triplet transition agrees with the extrapolated reference to $3\times10^{-7}$. Achieving more digits would require the two-channel P states at the accuracy of the S states, that is, a factorization that does not hold a dense block for each $u$ element. That is a matter of solver engineering, not of the discretization.
 
@@ -158,13 +158,13 @@ The velocity gauge replaces $\mathbf r$ by $-\nabla_{\mathbf r}/\bigl(\mu_r(E_P-
 
 | Transition | Base mesh | $v$ refined | $u$ refined | Reference |
 |:--|--:|--:|--:|--:|
-| $1\,^1S\to2\,^1P$ | 0.276 164 20 | 0.276 164 20 | 0.276 164 67 | 0.276 164 70 |
-| $1\,^1S\to3\,^1P$ | 0.073 435 07 | 0.073 434 76 | 0.073 435 20 | 0.073 434 90 |
-| $2\,^1S\to2\,^1P$ | 0.376 439 35 | 0.376 439 35 | 0.376 440 17 | 0.376 440 29 |
-| $2\,^1S\to3\,^1P$ | 0.151 342 05 | 0.151 341 42 | 0.151 342 27 | 0.151 341 67 |
-| $2\,^3S\to2\,^3P$ | 0.539 085 06 | | | 0.539 086 4 |
+| $1\,^1S\to2\,^1P$ | 0.276 164 [20]{.digits-differ} | 0.276 164 [20]{.digits-differ} | 0.276 164 [67]{.digits-differ} | 0.276 164 70 |
+| $1\,^1S\to3\,^1P$ | 0.073 43[5 07]{.digits-differ} | 0.073 434 [76]{.digits-differ} | 0.073 43[5 20]{.digits-differ} | 0.073 434 90 |
+| $2\,^1S\to2\,^1P$ | 0.376 4[39 35]{.digits-differ} | 0.376 4[39 35]{.digits-differ} | 0.376 440 [17]{.digits-differ} | 0.376 440 29 |
+| $2\,^1S\to3\,^1P$ | 0.151 34[2 05]{.digits-differ} | 0.151 341 [42]{.digits-differ} | 0.151 34[2 27]{.digits-differ} | 0.151 341 67 |
+| $2\,^3S\to2\,^3P$ | 0.539 08[5 06]{.digits-differ} | | | 0.539 086 4 |
 
-: Velocity-gauge oscillator strengths, from the states of @tbl-eigen-oscillator. {#tbl-eigen-oscillator-velocity}
+: Velocity-gauge oscillator strengths, from the states of @tbl-eigen-oscillator. Colored: the digits from the first that differs from the reference. {#tbl-eigen-oscillator-velocity}
 
 On the base mesh the two gauges agree to $4\times10^{-6}$ relative, and the velocity values lie within $1.3\times10^{-6}$ of the references. The velocity gauge is slightly less accurate here, as expected for derivatives of the same states. The $u$ refinement improves both gauges and brings them together to $5\times10^{-7}$; it brings $1\,^1S\to2\,^1P$ in the velocity gauge to within $3\times10^{-8}$ of the reference. The $v$ refinement acts on the transitions to $3\,^1P$ in the same way in both gauges.
 
@@ -174,11 +174,11 @@ Nothing in the method is specific to $Z=2$ or to a heavy nucleus. @tbl-eigen-oth
 
 | System | $Z$ | $M$ | Unknowns | $E$, this work | $E_\text{ref}$ | $E-E_\text{ref}$ | Virial ratio $-2$ |
 |:--|--:|--:|--:|--:|--:|--:|--:|
-| H$^-$ | 1 | $\infty$ | 66 402 | $-0.527\,751\,015\,8$ | $-0.527\,751\,016\,5$ | $7.7\times10^{-10}$ | $3.7\times10^{-9}$ |
+| H$^-$ | 1 | $\infty$ | 66 402 | $-0.527\,751\,01\class{digits-differ}{\mathbf{5\,8}}$ | $-0.527\,751\,016\,5$ | $7.7\times10^{-10}$ | $3.7\times10^{-9}$ |
 | Li$^+$ | 3 | $\infty$ | 53 460 | $-7.279\,913\,412\,669$ | $-7.279\,913\,412\,669$ | $4.7\times10^{-13}$ | $2.6\times10^{-13}$ |
-| Ps$^-$ | 1 | $m_e$ | 44 550 | $-0.262\,005\,070\,0$ | $-0.262\,005\,070\,2$ | $2.5\times10^{-10}$ | $-1.6\times10^{-8}$ |
+| Ps$^-$ | 1 | $m_e$ | 44 550 | $-0.262\,005\,070\,\class{digits-differ}{\mathbf{0}}$ | $-0.262\,005\,070\,2$ | $2.5\times10^{-10}$ | $-1.6\times10^{-8}$ |
 
-: Other two-electron systems. References: @nakashima2007 for H$^-$ and Li$^+$, @frolov2007 for Ps$^-$. {#tbl-eigen-others}
+: Other two-electron systems. Colored: the digits from the first that differs from the reference. References: @nakashima2007 for H$^-$ and Li$^+$, @frolov2007 for Ps$^-$. {#tbl-eigen-others}
 
 - **Li$^+$** is more compact than helium. The best helium mesh scaled by $2/3$, with degree 12 instead of 14 on the $u$ line, gives an error of $6\times10^{-14}$ relative to the energy, close to the helium result.
 - **H$^-$** has a single bound state, and its outer electron is held by polarization alone. It decays slowly, with $\sqrt{2\times0.0277}=0.24$ per bohr, so the $v$ line runs to 64 bohr. The energy is good to $8\times10^{-10}$. The virial ratio is less accurate than the energy because the Dirichlet condition at the end of the line breaks scale invariance.
