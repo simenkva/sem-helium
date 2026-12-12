@@ -202,8 +202,11 @@ class _PairQuadrature:
         )
 
 
-def _assemble_vw(terms, quad, n):
-    """(v, w) factors {(u power, u test der, u trial der): X} with X[(i, j), (i', j')]."""
+def _assemble_vw(terms, quad, n, factor=None):
+    """(v, w) factors {(u power, u test der, u trial der): X} with X[(i, j), (i', j')].
+
+    ``factor(v, w)``, if given, multiplies every coefficient function.
+    """
     groups = {}
     for poly, p, i, j in terms:
         poly = trim(poly)
@@ -220,10 +223,11 @@ def _assemble_vw(terms, quad, n):
             else:
                 V, Wg = pair["v"], pair["w"]
             R = V + Wg
+            extra = 1 if factor is None else factor(V, Wg)
             # Sum the coefficient functions per derivative pattern.
             patterns = {}
             for c2, p, i, j in items:
-                g = polyval2d(V, Wg, c2) / R**p
+                g = polyval2d(V, Wg, c2) / R**p * extra
                 pat = (int(i == 1), int(i == 2), int(j == 1), int(j == 2))
                 patterns[pat] = patterns.get(pat, 0) + g
             for (tv, tw, sv, sw), g in patterns.items():
@@ -245,19 +249,40 @@ def _assemble_vw(terms, quad, n):
     return out
 
 
-def _assemble(forms, test, trial):
-    """KroneckerSum of forms {(a, b): terms}, channel a of ``test``, b of ``trial``."""
+def _assemble(forms, test, trial, factor=None, quad=None, u_weight=None, u_extra=0):
+    """KroneckerSum of forms {(a, b): terms}, channel a of ``test``, b of ``trial``.
+
+    ``factor(v, w)`` multiplies the (v, w) integrands, evaluated with ``quad``
+    (default: that of ``test``); ``u_weight(u)`` multiplies the u integrands, with
+    ``u_extra`` more points per cell.
+    """
     n = test.line_v.size
     St, Ss = test.symmetrizers, trial.symmetrizers
     ot, os_ = test.channel_offsets, trial.channel_offsets
     kmax = max(trim(poly).shape[0] - 1 for terms in forms.values() for poly, *_ in terms)
-    Tu = test.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2)
+    Tu = test.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2 + u_extra,
+                             weight=u_weight)
+    quad = quad or test._quadrature
     blocks = {}
     for (a, b), terms in forms.items():
-        for key, X in _assemble_vw(terms, test._quadrature, n).items():
+        for key, X in _assemble_vw(terms, quad, n, factor).items():
             full = blocks.setdefault(key, np.zeros((ot[-1], os_[-1])))
             full[ot[a] : ot[a + 1], os_[b] : os_[b + 1]] += St[a].T @ (Ss[b].T @ X.T).T
     return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+
+
+def _profile(start, length, power):
+    """((x - start)/length)^power beyond ``start``, zero before it, for points of one cell.
+
+    ``start`` is an element boundary, so a cell lies wholly on one side, and the
+    side is read from the mean of its points; that also settles a point at ``start``.
+    """
+    def g(x):
+        x = np.asarray(x, float)
+        if x.mean() <= start:
+            return np.zeros_like(x)
+        return ((x - start) / length) ** power
+    return g
 
 
 @dataclass(frozen=True)
@@ -377,6 +402,30 @@ class BodyProblem:
     @cached_property
     def V(self):
         return self.scalar_form(weight_and_potential(self.system.Z)[1])
+
+    def absorber(self, start, power=2, start_u=None):
+        """Matrix of the absorbing profile Gamma (@eq-cap), times W like a potential.
+
+        Gamma = g(v) + g(w) [+ g(u)], g(q) = ((q - q0)/L)^n beyond q0 and zero before,
+        with L the distance from q0 to the cutoff, so g = 1 at the end of the line.
+        ``start`` (q0 for v and w) and ``start_u`` (for u; None: no u term) must be
+        element boundaries; g is then a polynomial on every element, and the u
+        integrals are exact. The (v, w) integrals get ``power`` more points.
+        """
+        def check(line, q0):
+            if not any(np.isclose(q0, e) for e in line.edges[:-1]):
+                raise ValueError(f"the absorber must start on an element boundary {line.edges[:-1]}")
+            return _profile(q0, line.cutoff - q0, power)
+
+        forms = scalar_forms(self.channels, weight_and_potential(self.system.Z)[0])
+        g = check(self.line_v, start)
+        points = (self.points or 2 * max(self.line_v.degrees) + 8) + power
+        terms = _assemble(forms, self, self, factor=lambda v, w: g(v) + g(w),
+                          quad=_PairQuadrature(self.line_v, points)).terms
+        if start_u is not None:
+            terms = terms + _assemble(forms, self, self, u_weight=check(self.line_u, start_u),
+                                      u_extra=(power + 1) // 2).terms
+        return KroneckerSum(terms)
 
     @cached_property
     def A(self):

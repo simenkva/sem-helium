@@ -49,14 +49,14 @@ In a strong infrared field, the yield of doubly charged helium exceeds the seque
 
 Below each threshold $\mathrm{He}^+(n\ge2)$ lie doubly excited states, such as $2s^2\,{}^1S$ and $2s2p\,{}^1P$, which decay by autoionization. In photoabsorption from the ground state the $2s2p\,{}^1P$ resonance at $60.15\,\mathrm{eV}$ has an asymmetric Fano profile [@madden1963; @fano1961]. Attosecond pulses can follow the decay in time, and an infrared field can reshape the line [@ott2013]. Photoionization with simultaneous excitation of the ion (shake-up) reveals the time scale of electron correlation in the emission process [@ossiander2017].
 
-**What the method must provide.** $J\le3$ and the solid-harmonic representation. Resonance positions and widths can be computed as complex eigenvalues of the complex-scaled problem, with the shift-invert solver of @sec-solver applied at a complex shift. This is the natural next test after the bound states: the widths are small, $10^{-3}$ to $10^{-2}\,E_\mathrm h$, and sensitive to the correlated wavefunction near the nucleus.
+**What the method must provide.** $J\le3$ and the solid-harmonic representation. Resonance positions and widths can be computed as complex eigenvalues of the complex-scaled problem, with the shift-invert solver of @sec-solver applied at a complex shift. This is the natural next test after the bound states: the widths are small, $10^{-4}$ to $10^{-2}\,E_\mathrm h$, and sensitive to the correlated wavefunction near the nucleus. With a complex absorbing potential in place of complex scaling, @sec-laser-cap does this for the two lowest $^1S^e$ resonances.
 
 ## A path through the targets
 
 The processes form a natural sequence of increasing difficulty, each reusing the pieces of the previous ones:
 
 1. **Bound states and dipole couplings.** Done; @sec-eigenstates.
-2. **Complex scaling in perimetric coordinates**: positions and widths of $2s^2\,{}^1S$ and $2s2p\,{}^1P$. This tests the absorbing boundary on known numbers.
+2. **Resonances**: positions and widths of $2s^2\,{}^1S$ and $2s2p\,{}^1P$. This tests the absorbing boundary on known numbers. Done for $2s^2$ and $2p^2\,{}^1S$ with a complex absorbing potential (@sec-laser-cap); $2s2p\,{}^1P$ and complex scaling remain.
 3. **Two-photon double ionization** from @eq-driven, compared with the published cross sections.
 4. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance.
 5. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.

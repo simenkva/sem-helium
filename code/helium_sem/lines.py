@@ -121,11 +121,12 @@ class Line:
             w[self.dofs(c)] += rule(p + 1)[1] * (self.edges[c + 1] - self.edges[c]) / 2
         return w[:-1]
 
-    def moments(self, kmax=2, extra=0):
-        """T[k, a, b]_ij = int x^k (d^a phi_i) (d^b phi_j) dx, a, b in {0, 1}.
+    def moments(self, kmax=2, extra=0, weight=None):
+        """T[k, a, b]_ij = int x^k g(x) (d^a phi_i) (d^b phi_j) dx, a, b in {0, 1}.
 
         The point counts p+2 (Radau) and p+3 (Lobatto) of eq-sem-quadrature-order
-        are exact for k <= 2. ``extra`` adds points, as an assembly check.
+        are exact for k <= 2 and g = 1. ``extra`` adds points, as an assembly check,
+        or to integrate a weight g that is a polynomial on every cell.
         """
         n = self.size + 1
         T = np.zeros((kmax + 1, 2, 2, n, n))
@@ -137,7 +138,7 @@ class Line:
             basis = (val, der / half)
             idx = np.ix_(self.dofs(c), self.dofs(c))
             for k in range(kmax + 1):
-                wk = (w * half * x**k)[:, None]
+                wk = (w * half * x**k * (1 if weight is None else weight(x)))[:, None]
                 for a in range(2):
                     for b in range(2):
                         T[k, a, b][idx] += basis[a].T @ (wk * basis[b])

@@ -24,6 +24,15 @@ is unitary in the M norm and stable for any time step, so the stiffness of
 @sec-laser-stiffness does not limit dt. The field-free matrix is block diagonal
 in J and is factored once per J (``solver.BlockLU``); the field term is handled
 by GMRES with that factorization as the preconditioner.
+
+An ``Absorber`` adds -i eta Gamma to H0 (@eq-cap), with Gamma = ``BodyProblem.absorber``
+per J. Gamma is block diagonal in J, so it goes into the factorization: the step
+matrix is M + (dt/2) eta Gamma + i (dt/2) H. With it the scheme is a contraction,
+and exactly
+
+    |c(t + dt)|^2 - |c(t)|^2 = -2 dt eta cbar^H Gamma cbar,   cbar = (c(t) + c(t + dt))/2,
+
+in the M norm, whatever the field (@eq-cap-norm).
 """
 
 from dataclasses import dataclass
@@ -52,6 +61,16 @@ def _real_matvec(K, x):
 
 
 @dataclass(frozen=True)
+class Absorber:
+    """-i eta Gamma, Gamma = g(v) + g(w) [+ g(u)], g = ((q - q0)/L)^power beyond q0."""
+
+    start: float
+    eta: float
+    power: int = 2
+    start_u: float | None = None
+
+
+@dataclass(frozen=True)
 class LaserProblem:
     """Natural parity, M = 0, J = 0..J_max, one exchange symmetry, body frame along R."""
 
@@ -62,6 +81,7 @@ class LaserProblem:
     exchange: int = 1
     K_max: int | None = None
     gauge: str = "length"
+    absorber: Absorber | None = None
 
     def __post_init__(self):
         if self.gauge not in ("length", "velocity"):
@@ -84,6 +104,14 @@ class LaserProblem:
         return c[self.offsets[J] : self.offsets[J + 1]]
 
     @cached_property
+    def absorbers(self):
+        """Gamma per J, or None."""
+        a = self.absorber
+        if a is None:
+            return None
+        return [p.absorber(a.start, a.power, a.start_u) for p in self.blocks]
+
+    @cached_property
     def couplings(self):
         """{J: K_(J+1, J)}: the z component of r (length) or of grad_r (velocity)."""
         out = {}
@@ -95,12 +123,12 @@ class LaserProblem:
         return out
 
     def _apply(self, c, key):
-        """M c, H0 c, or the field operator (without the field) on c."""
+        """M c, A c, Gamma c, or the field operator (without the field) on c."""
         out = np.zeros(self.size, complex)
-        if key in ("M", "A"):
-            for J, p in enumerate(self.blocks):
-                out[self.offsets[J] : self.offsets[J + 1]] = _real_matvec(getattr(p, key),
-                                                                          self.part(c, J))
+        if key in ("M", "A", "Gamma"):
+            mats = self.absorbers if key == "Gamma" else [getattr(p, key) for p in self.blocks]
+            for J, K in enumerate(mats):
+                out[self.offsets[J] : self.offsets[J + 1]] = _real_matvec(K, self.part(c, J))
             return out
         # Symmetric (length) or antisymmetric (velocity) coupling between J and J + 1.
         sign = 1.0 if self.gauge == "length" else -1.0
@@ -114,7 +142,18 @@ class LaserProblem:
         return self._apply(c, "M")
 
     def H0(self, c):
-        return self._apply(c, "A")
+        """The field-free Hamiltonian, A - i eta Gamma with an absorber."""
+        out = self._apply(c, "A")
+        if self.absorber is not None:
+            out -= 1j * self.absorber.eta * self.Gamma(c)
+        return out
+
+    def Gamma(self, c):
+        return self._apply(c, "Gamma")
+
+    def norm2(self, c):
+        """c^H M c, the probability left on the mesh."""
+        return float(np.real(np.vdot(c, self.M(c))))
 
     def interaction(self, c):
         """z_r c (length) or G c (velocity), the operator the field multiplies."""
@@ -181,7 +220,10 @@ class CrankNicolson:
 
     def __init__(self, problem, dt, tol=1e-12):
         self.problem, self.dt, self.tol = problem, dt, tol
-        self.factors = [BlockLU(p, 0.5j * dt, 1.0) for p in problem.blocks]
+        a = problem.absorber
+        extra = [[]] * len(problem.blocks) if a is None else \
+            [[(0.5 * dt * a.eta, G)] for G in problem.absorbers]
+        self.factors = [BlockLU(p, 0.5j * dt, 1.0, e) for p, e in zip(problem.blocks, extra)]
         self.iterations = []
 
     def _precondition(self, r):

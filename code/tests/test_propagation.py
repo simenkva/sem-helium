@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 
 from helium_sem import Line
-from helium_sem.body import BodyProblem, dipole_form
-from helium_sem.propagation import CrankNicolson, LaserProblem, Pulse, kappa
+from helium_sem.body import BodyProblem, _mul, dipole_form
+from helium_sem.operators import distance_polynomials, weight_and_potential
+from helium_sem.propagation import Absorber, CrankNicolson, LaserProblem, Pulse, kappa
 from helium_sem.solver import BlockLU
 
 
@@ -55,3 +56,51 @@ def test_weak_pulse_against_first_order(gauge):
         X *= -lp.system.inv_mu_r / omega  # <f|r|i> = -<f|grad_r|i> / (mu_r dE)
     first_order = kappa(lp.system) ** 2 * X**2 / 3 * abs(pulse.spectrum(omega)) ** 2
     assert population == pytest.approx(first_order, rel=2e-2)
+
+
+@pytest.mark.parametrize("J", [0, 2])
+def test_absorber_is_integrated_exactly(J):
+    """With q0 = 0 the profile is a polynomial everywhere: g(v) + g(w) = r12 / L for
+    n = 1, and g = 1 for n = 0, so Gamma reduces to known scalar forms."""
+    lu, lv = tiny()
+    p = BodyProblem(lu, lv, J=J)
+    W = weight_and_potential(2)[0]
+    r12 = distance_polynomials()[0]
+    G = p.absorber(0.0, power=1).toarray()
+    ref = p.scalar_form(_mul(W, r12) / lv.cutoff).toarray()
+    assert abs(G - ref).max() < 1e-13 * abs(ref).max()
+    G = p.absorber(0.0, power=0, start_u=0.0).toarray()
+    M = p.M.toarray()
+    assert abs(G - 3 * M).max() < 1e-13 * abs(M).max()
+
+
+def test_absorber_is_positive_and_starts_on_a_boundary():
+    lu, lv = tiny()
+    p = BodyProblem(lu, lv, J=1)
+    G = p.absorber(7.0, power=2, start_u=3.0).toarray()
+    assert abs(G - G.T).max() < 1e-14 * abs(G).max()
+    assert np.linalg.eigvalsh(G).min() > -1e-12 * abs(G).max()
+    with pytest.raises(ValueError):
+        p.absorber(8.0)
+
+
+@pytest.mark.parametrize("gauge", ["length", "velocity"])
+def test_absorbed_norm_balance(gauge):
+    """|c(t+dt)|^2 - |c(t)|^2 = -2 dt eta cbar^H Gamma cbar for every step, with
+    and without field (@eq-cap-norm); the ground state hardly feels Gamma."""
+    lu, lv = tiny()
+    lp = LaserProblem(lu, lv, J_max=1, gauge=gauge, absorber=Absorber(7.0, 0.5))
+    c, _ = lp.ground_state(shift=-2.95)
+    assert np.vdot(c, lp.Gamma(c)).real < 1e-7
+    dt = 0.1
+    cn = CrankNicolson(lp, dt, tol=1e-13)
+    pulse = Pulse(A0=0.3 / 1.2, omega=1.2, T=3.0)
+    n = lp.norm2(c)
+    for i in range(40):
+        c1 = cn.step(c, i * dt, pulse)
+        cbar = (c + c1) / 2
+        n1 = lp.norm2(c1)
+        assert n1 - n == pytest.approx(-2 * dt * 0.5 * np.vdot(cbar, lp.Gamma(cbar)).real,
+                                       abs=1e-12)
+        c, n = c1, n1
+    assert n < 1

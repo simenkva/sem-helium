@@ -1,6 +1,6 @@
 # Helium in a laser field {#sec-laser}
 
-This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A first propagation, in a weak field and checked against perturbation theory, is in @sec-laser-propagation. @sec-phenomena turns to the processes that the propagation is meant to describe.
+This chapter formulates the time-dependent problem in perimetric coordinates. It derives the interaction with the field, the symmetry that a linearly polarized field preserves, the structure of the coupled equations, and the choices that must be made for absorbing boundaries, angular momentum, and time stepping. The dipole coupling between S and P states has been implemented and tested in the laboratory frame, in the length and velocity gauges (@sec-eigen-oscillator), and between any $J$ and $J'$, of either parity and in both gauges, in the body frame (@eq-rot-dipole, @eq-rot-gradient). A first propagation, in a weak field and checked against perturbation theory, is in @sec-laser-propagation, and an absorbing boundary, checked on two autoionizing resonances, in @sec-laser-cap. @sec-phenomena turns to the processes that the propagation is meant to describe.
 
 ## The time-dependent Schrödinger equation {#sec-laser-tdse}
 
@@ -137,7 +137,7 @@ The octant separates the fragmentation channels geometrically (@fig-channels).
 **Absorbing boundaries.** The mesh must end somewhere, and outgoing flux must not reflect. Two options fit the method.
 
 1. **Exterior complex scaling** in each perimetric coordinate, $q\mapsto q_0+e^{i\theta}(q-q_0)$ for $q>q_0$ [@mccurdy2004; @scrinzi2010]. Because the weak form is polynomial, its analytic continuation is immediate: the one-dimensional matrices of @eq-moments become complex in the scaled elements, and the Kronecker structure is kept. Scaling $w$ beyond $w_0$ scales both $r_1=u+w$ and $r_{12}=v+w$ and leaves $r_2$ alone, which is exactly the scaling of the distances to the outgoing electron 1 in the single-ionization tube. In the double continuum all three coordinates are scaled. The analyticity conditions under which complex scaling is exact are established for Cartesian and spherical coordinates. For perimetric coordinates they still need to be verified.
-2. **A complex absorbing potential** $-i\eta\sum_q\theta(q-q_0)(q-q_0)^n$, multiplied by $W$ like the Coulomb potential. It is simpler, keeps a diagonal mass matrix, and reflects slow electrons.
+2. **A complex absorbing potential** $-i\eta\sum_q\theta(q-q_0)(q-q_0)^n$, multiplied by $W$ like the Coulomb potential. It is simpler, keeps a diagonal mass matrix, and reflects slow electrons. It is implemented in @sec-laser-cap.
 
 **Spectra.** Photoelectron spectra can be computed from the flux through surfaces, the time-dependent surface flux method [@tao2012], which needs the wavefunction only on a surface and allows small boxes. In perimetric coordinates the single-ionization surface is $w=w_s$ inside the tube, and the double-ionization surface is the boundary of the interior region. The double-emission version of the method [@scrinzi2012] is the most promising route to fully differential double-ionization spectra.
 
@@ -204,7 +204,58 @@ where $X_n$ is @eq-rot-dipole for the same discrete states, in the gauge of the 
 
 Every deviation falls by a factor of four when $\Delta t$ is halved, the second-order convergence of @eq-crank-nicolson toward first-order theory. At $\Delta t=0.01$ the populations agree with @eq-first-order to $7\times10^{-4}$ and better. The norm changes by $10^{-10}$ over 4000 steps, the accumulated tolerance of the linear solves.
 
-The two gauges agree with their own matrix elements, not with each other: on this coarse mesh the velocity-gauge populations are 2.5 % below the length-gauge ones. For the exact solution the populations after the pulse are gauge invariant, so this difference is the discretization error of the states, the same that separates the two forms of the oscillator strength in @tbl-rot-dipole-sp, and it shrinks with the degree. The next steps are an absorbing boundary (@sec-laser-channels) and a strong field, where ionization and many $J$ are reached.
+The two gauges agree with their own matrix elements, not with each other: on this coarse mesh the velocity-gauge populations are 2.5 % below the length-gauge ones. For the exact solution the populations after the pulse are gauge invariant, so this difference is the discretization error of the states, the same that separates the two forms of the oscillator strength in @tbl-rot-dipole-sp, and it shrinks with the degree.
+
+## An absorbing boundary {#sec-laser-cap}
+
+The mesh ends at the cutoffs of @sec-elements, where the wavefunction vanishes, and an electron that reaches the end is reflected. The complex absorbing potential of @sec-laser-channels removes it before it gets there:
+
+$$
+H\;\to\;H-i\eta\,\Gamma,\qquad \Gamma=g(v)+g(w)\,\bigl[+\,g(u)\bigr],\qquad g(q)=\theta(q-q_0)\Bigl(\frac{q-q_0}{L}\Bigr)^{n},
+$$ {#eq-cap}
+
+with $L$ the distance from $q_0$ to the cutoff, so that $g=1$ at the end of the line and $\eta$ is the largest absorption rate. The terms in $v$ and $w$ act in the single-ionization tubes of @fig-channels. The term in $u$ is optional; it acts where both electrons are far out, in the double continuum. In the weak form $\Gamma$ enters like the Coulomb potential: multiplied by $W$, and in the body frame by the weight $m_K W h^{2|K|}$ of each component, as in the mass matrix. `BodyProblem.absorber` returns the matrix, again as a sum of Kronecker products.
+
+**Exact integration.** $q_0$ must be an element boundary. Then $g$ is a polynomial on every element and introduces no new kind of integrand. The $u$ integrals use $\lceil n/2\rceil$ more points per element and are exact. The $(v,w)$ integrals use the pairwise quadrature of @sec-rot-implementation with $n$ more points per direction. For $q_0=0$ the profile is a polynomial everywhere, and $\Gamma$ must reduce to known matrices: with $n=1$, $g(v)+g(w)=r_{12}/L$, and with $n=0$ and the $u$ term, $\Gamma=3\mathsf M$. Both hold to $10^{-15}$ for $J=0,1,2$, and $\Gamma$ is symmetric and positive semidefinite.
+
+**Crank–Nicolson with absorption.** $\Gamma$ is block diagonal in $J$ and does not change with time, so it joins the factored part of @eq-crank-nicolson: the step matrix becomes $\mathsf M+\tfrac{\Delta t}2\eta\Gamma+\tfrac{i\Delta t}2H$, and `BlockLU` takes the extra term. $\mathsf M$ is untouched, and the step is no longer unitary but contracting. Subtracting the two sides of @eq-crank-nicolson and multiplying by $\bar{\mathbf c}^\dagger$, with $\bar{\mathbf c}=(\mathbf c(t)+\mathbf c(t+\Delta t))/2$, gives for every step and any field
+
+$$
+\|\mathbf c(t+\Delta t)\|^2-\|\mathbf c(t)\|^2=-2\Delta t\,\eta\,\bar{\mathbf c}^\dagger\Gamma\,\bar{\mathbf c}
+$$ {#eq-cap-norm}
+
+in the norm $\mathbf c^\dagger\mathsf M\mathbf c$: the norm leaves the mesh only through the absorber. The tests check @eq-cap-norm step by step to $10^{-14}$ in both gauges, during and after a pulse.
+
+**Resonances.** A first test of the absorber needs no propagation. The doubly excited states below the $\mathrm{He}^+(n=2)$ threshold decay into $\mathrm{He}^+(1s)$ and an electron of $1.2$ to $1.4\,E_\mathrm h$. With the absorber the field-free Hamiltonian is complex symmetric, and the resonances become isolated eigenvalues $E-i\Gamma_\mathrm r/2$ of $A-i\eta\Gamma$. They are found by shift-invert with the complex block LU, shifted to the reference energy. The value must not depend on $\eta$ over a range: for small $\eta$ the outgoing electron is reflected at the cutoff, and for large $\eta$ at the onset of $g$. @tbl-laser-resonances follows the two lowest $^1S^e$ resonances at $J=0$ along $\eta$.
+
+| $\eta$ | $2s^2$: $E$ | $\Gamma_\mathrm r$ | $2p^2$: $E$ | $\Gamma_\mathrm r$ |
+|:--|--:|--:|--:|--:|
+| 0.3 | $-0.775850$ | $0.004691$ | $-0.622018$ | $0.000314$ |
+| 1 | $-0.777666$ | $0.004645$ | $-0.621927$ | $0.000238$ |
+| 2 | $-0.777855$ | $0.004542$ | $-0.621920$ | $0.000223$ |
+| 3 | $-0.777868$ | $0.004552$ | $-0.621920$ | $0.000223$ |
+| 5 | $-0.777872$ | $0.004550$ | $-0.621919$ | $0.000225$ |
+| 10 | $-0.777845$ | $0.004574$ | $-0.621921$ | $0.000226$ |
+| 3, coarser mesh | $-0.777815$ | $0.004692$ | $-0.621835$ | $0.000221$ |
+| Reference | $-0.777867$ | $0.004541$ | $-0.6219273$ | $0.0002156$ |
+
+: Complex eigenvalues $E-i\Gamma_\mathrm r/2$ of $A-i\eta\Gamma$ at $J=0$, singlet, in hartree, with $q_0=16$ in $v$ and $w$, $n=2$, and no $u$ term. The mesh has $u$ boundaries $0,0.5,2,5,10$ at degree 5 and $v$, $w$ boundaries $0,0.3,1.5,4,8,12,16,20,24$ at degree 7, 31 920 unknowns; the coarser mesh has degrees 4 and 6 and 18 816 unknowns. Reference: complex rotation [@burgers1995]. `scripts/propagate.py resonance`. {#tbl-laser-resonances}
+
+For $\eta$ from 2 to 5 the $2s^2$ resonance is stable to $2\times10^{-5}$ in energy and $10^{-5}$ in width, and at $\eta=3$ it agrees with complex rotation to $10^{-6}$ in energy and $0.2$ % in width. The narrow $2p^2$ resonance, twenty times longer-lived, has its energy within $8\times10^{-6}$ of the reference, but a width 3 to 5 % too large at every $\eta$ in the plateau. From the coarser mesh its energy moved by $8.5\times10^{-5}$ toward the reference while its width hardly changed, so the cause of the remaining error in the width is still open. Both meshes have only 8 elements in $v$ and $w$, the last two inside the absorber: four bohr of absorber per element suffice for an electron of $1.2\,E_\mathrm h$.
+
+**Absorption in time.** In a propagation the absorber must take up every ionized electron and leave the excitation itself alone. Without absorber the probability excited out of the ground state is conserved after the pulse, reflections or not. With the absorber it must leave the mesh, apart from what is bound. The test is one-photon ionization by an XUV pulse, @eq-crank-nicolson in the length gauge with $J_\mathrm{max}=1$: $\omega=1.3\,E_\mathrm h$, $0.4\,E_\mathrm h$ above the threshold, $T=30$, a peak field of $0.01$, and $\Delta t=0.1$. The mesh is that of @tbl-laser-resonances at degrees 3 in $u$ and 5 in $v$ and $w$, 29 040 unknowns (`scripts/propagate.py absorb`). It is too coarse for accurate cross sections (its ground-state energy is $-2.8821$), but both runs below use the same mesh.
+
+| | excited by the pulse | absorbed at $t=90$ | left in $J=1$ at $t=90$ | absorbed + left |
+|:--|--:|--:|--:|--:|
+| no absorber | $6.36279\times10^{-4}$ | | | |
+| $\eta=1$ | | $6.35975\times10^{-4}$ | $3.6\times10^{-7}$ | $6.36336\times10^{-4}$ |
+| $\eta=3$ | | $6.35583\times10^{-4}$ | $7.5\times10^{-7}$ | $6.36332\times10^{-4}$ |
+
+: Probability excited into $J=1$ by the pulse without absorber, and its fate with the absorber of @tbl-laser-resonances ($q_0=16$, $n=2$). {#tbl-laser-absorb}
+
+With either $\eta$, absorbed and remaining probability add up to the excited probability within $9\times10^{-5}$ of it. The absorber thus neither reflects nor changes the emission noticeably. Most of the electron is absorbed between $t=30$ and $t=50$, as expected for a speed of about $0.9$ bohr per atomic unit of time over the 16 bohr to the absorber. What is left at $t=90$, $6\times10^{-4}$ and $1.2\times10^{-3}$ of the excited probability, is bound P states and slow electrons still on their way. The steeper absorber ($\eta=3$) holds back twice as much, the reflection of slow electrons noted in @sec-laser-channels. The absorber costs nothing extra per step: it sits in the factorization, and GMRES still needs about three iterations per step during the pulse.
+
+The next step is a strong field, where ionization and many $J$ are reached.
 
 
 ## Grid requirements {#sec-laser-grid}

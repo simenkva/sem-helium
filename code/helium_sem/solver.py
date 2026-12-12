@@ -75,7 +75,10 @@ class ShiftedCholesky:
 
 
 class BlockLU:
-    """LU factorization of a A + b M for complex a, b, block tridiagonal in the u cells.
+    """LU factorization of a A + b M + sum c_i K_i for complex a, b, c_i.
+
+    ``extra`` lists (c_i, K_i), K_i a ``KroneckerSum`` local in the u cells like A
+    and M (an absorber, for instance). The matrix is block tridiagonal in the u cells.
 
     The blocks are those of ``ShiftedCholesky``. The matrix is complex symmetric
     but not Hermitian, so the diagonal blocks use pivoted LU. Only the interface
@@ -84,11 +87,12 @@ class BlockLU:
     X_e = S_e^-1[:, last] stored, a solve costs one LU solve per block.
     """
 
-    def __init__(self, problem, a=1.0, b=0.0):
+    def __init__(self, problem, a=1.0, b=0.0, extra=()):
         from scipy.linalg import lu_factor, lu_solve
 
         self._lu_solve = lu_solve
-        A, M = problem.A, problem.M
+        terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
+        A = problem.A
         self.n = n = A.block_shape[1]
         line = problem.line_u
         self.blocks = [
@@ -100,13 +104,13 @@ class BlockLU:
         for e, nodes in enumerate(self.blocks):
             m = nodes.size * n
             D = np.zeros((m, m), complex, order="F")
-            A.add_dense_block(D, nodes, nodes, a)
-            M.add_dense_block(D, nodes, nodes, b)
+            for K, c in terms:
+                K.add_dense_block(D, nodes, nodes, c)
             if e:
                 interface = self.blocks[e - 1][-1:]
                 C = np.zeros((n, m), complex, order="F")
-                A.add_dense_block(C, interface, nodes, a)
-                M.add_dense_block(C, interface, nodes, b)
+                for K, c in terms:
+                    K.add_dense_block(C, interface, nodes, c)
                 D -= C.T @ (self.X[-1][-n:] @ C)
                 self.C.append(C)
             lu = lu_factor(D, overwrite_a=True, check_finite=False)

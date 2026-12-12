@@ -6,6 +6,11 @@ Stages:
     weak       a weak 5-cycle pulse resonant with 1 1S -> 2 1P, Crank-Nicolson in both
                gauges and three time steps, against first-order perturbation theory;
                writes figures/data/propagation_weak.json
+    resonance  complex eigenvalues of A - i eta Gamma at J = 0 near the 2s^2 and 2p^2 1S
+               resonances, along eta, on two meshes; writes figures/data/cap_resonance.json
+    absorb     an XUV pulse above the ionization threshold, with and without absorber:
+               the probability absorbed against the probability excited;
+               writes figures/data/cap_absorb.json
 
 Usage: python scripts/propagate.py [stage ...]
 """
@@ -16,14 +21,16 @@ import time
 from pathlib import Path
 
 import numpy as np
-from scipy.sparse.linalg import LinearOperator, eigsh
+from scipy.sparse.linalg import LinearOperator, eigs, eigsh
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 
 from helium_sem import BodyProblem, Line, Problem  # noqa: E402
 from helium_sem.body import dipole_form  # noqa: E402
-from helium_sem.propagation import CrankNicolson, LaserProblem, Pulse, kappa  # noqa: E402
+from helium_sem.propagation import (  # noqa: E402
+    Absorber, CrankNicolson, LaserProblem, Pulse, kappa)
+from helium_sem.solver import BlockLU  # noqa: E402
 
 DATA = ROOT / "figures" / "data"
 
@@ -92,7 +99,71 @@ def weak():
             save("propagation_weak", rows)
 
 
-STAGES = dict(stiffness=stiffness, weak=weak)
+# Bürgers, Wintgen and Rost, J. Phys. B 28, 3163 (1995): (E, Gamma), Gamma the full width.
+RESONANCES = {"2s2": (-0.777867, 0.004541), "2p2": (-0.6219273, 0.0002156)}
+CAP_V = (0, 0.3, 1.5, 4, 8, 12, 16, 20, 24)  # v and w edges; the absorber starts at 16
+CAP_U = (0, 0.5, 2, 5, 10)
+
+
+def cap_mesh(pu, pv):
+    return Line(CAP_U, (pu,) * 4), Line(CAP_V, (pv,) * 8)
+
+
+def resonance():
+    rows = []
+    for pu, pv in ((4, 6), (5, 7)):
+        p = BodyProblem(*cap_mesh(pu, pv), J=0)
+        G, M = p.absorber(16.0, power=2), p.M
+        for eta in (0.3, 1.0, 2.0, 3.0, 5.0, 10.0):
+            for name, (E_ref, _) in RESONANCES.items():
+                t = time.time()
+                F = BlockLU(p, 1.0, -E_ref, [(-1j * eta, G)])
+                op = LinearOperator((p.size,) * 2, matvec=lambda x: F.solve(M @ x), dtype=complex)
+                theta = eigs(op, k=6, which="LM", tol=1e-12, return_eigenvectors=False)
+                E = E_ref + 1 / theta
+                E = E[np.argmin(abs(E - E_ref))]
+                rows.append(dict(pu=pu, pv=pv, size=int(p.size), eta=eta, state=name,
+                                 E=float(E.real), Gamma=float(-2 * E.imag),
+                                 seconds=time.time() - t))
+                print(rows[-1], flush=True)
+                del F, op
+        save("cap_resonance", rows)
+
+
+def absorb():
+    """One-photon ionization by a weak XUV pulse, length gauge.
+
+    Without absorber the probability excited out of the ground state is conserved
+    after the pulse. With it, that probability must end up absorbed, apart from
+    what stays in bound states.
+    """
+    lu, lv = cap_mesh(3, 5)
+    pulse = Pulse(A0=0.01 / 1.3, omega=1.3, T=30.0)
+    dt, every = 0.1, 10
+    rows = []
+    for absorber in (None, Absorber(16.0, 1.0), Absorber(16.0, 3.0)):
+        t = time.time()
+        lp = LaserProblem(lu, lv, J_max=1, absorber=absorber)
+        c0, E0 = lp.ground_state(shift=-2.95)
+        cn = CrankNicolson(lp, dt)
+
+        def observe(time_, c):
+            return dict(t=time_, norm=lp.norm2(c),
+                        J1=float(np.vdot(lp.part(c, 1), lp.blocks[1].M @ lp.part(c, 1)).real))
+
+        # Without absorber nothing changes the excited probability after the pulse.
+        t_end = pulse.T if absorber is None else 90.0
+        c, history = cn.run(c0, pulse, t_end, observe, every)
+        rows.append(dict(eta=None if absorber is None else absorber.eta,
+                         start=None if absorber is None else absorber.start,
+                         size=lp.size, E0=float(E0), omega=pulse.omega, T=pulse.T, E_peak=0.01, dt=dt,
+                         history=history, gmres_mean=float(np.mean(cn.iterations)),
+                         seconds=time.time() - t))
+        print({k: v for k, v in rows[-1].items() if k != "history"}, history[-1], flush=True)
+        save("cap_absorb", rows)
+
+
+STAGES = dict(stiffness=stiffness, weak=weak, resonance=resonance, absorb=absorb)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(STAGES):
