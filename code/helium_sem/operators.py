@@ -263,45 +263,92 @@ def kinetic_forms(system, J):
     return forms
 
 
+def _compact(X):
+    """X in CSR form if at most a quarter of it is nonzero, else as a dense array."""
+    if sp.issparse(X):
+        X = X.tocsr()
+        X.sum_duplicates()
+        return X
+    X = np.asarray(X)
+    if X.ndim == 2 and np.count_nonzero(X) < 0.25 * X.size:
+        return sp.csr_matrix(X)
+    return X
+
+
+def place(pieces, shape):
+    """CSR matrix of shape ``shape`` from blocks [(row offset, column offset, B)], summed."""
+    rows, cols, data = [], [], []
+    for i0, j0, B in pieces:
+        B = sp.coo_matrix(B)
+        rows.append(B.row + i0)
+        cols.append(B.col + j0)
+        data.append(B.data)
+    if not rows:
+        return sp.csr_matrix(shape)
+    return sp.coo_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))),
+                         shape=shape).tocsr()
+
+
 class KroneckerSum:
-    """sum_t U_t x X_t acting on arrays (n_u, n_vw), with dense factors."""
+    """sum_t U_t x X_t acting on arrays (n_u, n_vw).
+
+    The u factors U_t are small and dense. The (v, w) factors X_t are kept in CSR
+    form when mostly zero, which they are on every mesh beyond the smallest: basis
+    functions of different elements do not overlap, and a few per cent or less of
+    X_t is nonzero. Dense, they would hold n_vw^2 numbers per term and outgrow the
+    factorizations themselves.
+    """
 
     def __init__(self, terms):
-        self.terms = terms
+        self.terms = [(U, _compact(X)) for U, X in terms]
+        terms = self.terms
         self.block_shape = (terms[0][0].shape[0], terms[0][1].shape[0])
         self.shape = (
             terms[0][0].shape[0] * terms[0][1].shape[0],
             terms[0][0].shape[1] * terms[0][1].shape[1],
         )
 
-    @cached_property
-    def _sparse_terms(self):
-        """The (v, w) factors in CSR form where they are sparse, for products.
-
-        Basis functions of different elements do not overlap, so the factors are
-        mostly zero (a few per cent on typical meshes). The dense factors are
-        kept for the block factorizations.
-        """
-        out = []
-        for U, X in self.terms:
-            if np.count_nonzero(X) < 0.25 * X.size:
-                X = sp.csr_matrix(X)
-            out.append((U, X))
-        return out
-
     def __matmul__(self, c):
         c = np.asarray(c).reshape(self.terms[0][0].shape[1], self.terms[0][1].shape[1])
-        return sum(U @ (X @ c.T).T for U, X in self._sparse_terms).ravel()
+        return sum(U @ (X @ c.T).T for U, X in self.terms).ravel()
+
+    @cached_property
+    def _coo(self):
+        return [X.tocoo() if sp.issparse(X) else None for _, X in self.terms]
 
     def add_dense_block(self, out, rows, cols, scale=1.0):
         """Add the block of u nodes (rows, cols) to the dense array ``out``."""
         n = self.block_shape[1]
-        for U, X in self.terms:
+        for (U, X), coo in zip(self.terms, self._coo):
             for i, r in enumerate(rows):
                 for j, c in enumerate(cols):
                     if U[r, c] != 0:
                         block = out[i * n : (i + 1) * n, j * n : (j + 1) * n]
-                        block += (scale * U[r, c]) * X
+                        if coo is None:
+                            block += (scale * U[r, c]) * X
+                        else:  # canonical CSR: no repeated (row, col)
+                            block[coo.row, coo.col] += (scale * U[r, c]) * coo.data
+
+    def rows(self, lo, hi):
+        """[(U_t, X_t[lo:hi])]: the terms for the (v, w) rows lo:hi of a product."""
+        return [(U, X[lo:hi]) for U, X in self.terms]
+
+    @staticmethod
+    def combine(pairs):
+        """sum_i c_i K_i for [(K_i, c_i)], with the terms of equal U_t merged."""
+        groups = {}
+        for K, c in pairs:
+            for U, X in K.terms:
+                key = (U.shape, np.ascontiguousarray(U).tobytes())
+                if key in groups:
+                    groups[key][1] = groups[key][1] + c * X
+                else:
+                    groups[key] = [U, c * X]
+        return KroneckerSum([tuple(g) for g in groups.values()])
+
+    def restrict(self, idx):
+        """The same sum with every X_t restricted to the (v, w) functions idx."""
+        return KroneckerSum([(U, X[idx][:, idx]) for U, X in self.terms])
 
     @property
     def T(self):
@@ -309,7 +356,7 @@ class KroneckerSum:
         return KroneckerSum([(U.T, X.T) for U, X in self.terms])
 
     def toarray(self):
-        return sum(np.kron(U, X) for U, X in self.terms)
+        return sum(np.kron(U, X.toarray() if sp.issparse(X) else X) for U, X in self.terms)
 
 
 def exchange_basis(n, sign):
@@ -334,7 +381,7 @@ def assemble(forms, moments, test, trial):
     n = Tv.shape[-1]
     off_a = np.cumsum([0] + [S.shape[1] for S in test])
     off_b = np.cumsum([0] + [S.shape[1] for S in trial])
-    blocks = {}
+    pieces = {}
     for (a, b), terms in forms.items():
         collected = {}
         for poly, i, j in terms:
@@ -354,10 +401,9 @@ def assemble(forms, moments, test, trial):
         Sa, Sb = test[a], trial[b]
         for key, X in collected.items():
             X = X.reshape(n, n, n, n).transpose(0, 2, 1, 3).reshape(n * n, n * n)
-            full = blocks.setdefault(key, np.zeros((off_a[-1], off_b[-1])))
-            where = slice(*off_a[a : a + 2]), slice(*off_b[b : b + 2])
-            full[where] += Sa.T @ (Sb.T @ X.T).T
-    return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+            pieces.setdefault(key, []).append((off_a[a], off_b[b], Sa.T @ (Sb.T @ X.T).T))
+    shape = (off_a[-1], off_b[-1])
+    return KroneckerSum([(Tu[key], place(p, shape)) for key, p in pieces.items()])
 
 
 @dataclass(frozen=True)

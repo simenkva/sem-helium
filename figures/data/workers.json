@@ -1,0 +1,46 @@
+{
+ "machine": "arm64",
+ "processor": "arm",
+ "cores": 12,
+ "J_max": 4,
+ "size": 353640,
+ "assemble_seconds": 27.702406883239746,
+ "rows": [
+  {
+   "workers": 1,
+   "factor_seconds": 103.2457709312439,
+   "apply_seconds": 0.6136006355285645,
+   "product_seconds": 0.6243940353393554,
+   "solve_seconds": 21.70479917526245,
+   "iterations": 17,
+   "memory": 5115766624
+  },
+  {
+   "workers": 2,
+   "factor_seconds": 87.90016078948975,
+   "apply_seconds": 0.48416900634765625,
+   "product_seconds": 0.24595165252685547,
+   "solve_seconds": 12.190882682800293,
+   "iterations": 17,
+   "memory": 5115766624
+  },
+  {
+   "workers": 4,
+   "factor_seconds": 45.70068311691284,
+   "apply_seconds": 0.2334591865539551,
+   "product_seconds": 0.1322780132293701,
+   "solve_seconds": 6.607363939285278,
+   "iterations": 17,
+   "memory": 5115766624
+  },
+  {
+   "workers": 8,
+   "factor_seconds": 26.097033977508545,
+   "apply_seconds": 0.15936756134033203,
+   "product_seconds": 0.07575640678405762,
+   "solve_seconds": 4.369665861129761,
+   "iterations": 17,
+   "memory": 5115766624
+  }
+ ]
+}

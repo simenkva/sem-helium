@@ -171,11 +171,12 @@ def test_nodal_mass():
     lu, lv = small()
     body = BodyProblem(lu, lv, J=0, nodal_mass=True)
     lab = Problem(lu, lv, J=0, nodal_mass=True)
-    lab_diagonal = sum(np.kron(np.diag(U), np.diag(X)) for U, X in lab.M.terms)
+    lab_diagonal = sum(np.kron(np.diag(U), X.diagonal()) for U, X in lab.M.terms)
     assert np.abs(body.mass_diagonal() - lab_diagonal).max() < 1e-14 * lab_diagonal.max()
     for J, parity in ((2, 1), (1, -1)):
         p = BodyProblem(lu, lv, J=J, parity=parity, exchange=-1, nodal_mass=True)
         for U, X in p.M.terms:
+            X = X.toarray() if hasattr(X, "toarray") else X
             assert not np.any(X - np.diag(np.diag(X)))
         assert p.mass_diagonal().min() > 0
     # Underintegrating the mass moves the energy by much less than the mesh error.

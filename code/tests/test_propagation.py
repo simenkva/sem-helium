@@ -7,7 +7,7 @@ from helium_sem import Line
 from helium_sem.body import BodyProblem, _mul, dipole_form
 from helium_sem.operators import distance_polynomials, weight_and_potential
 from helium_sem.propagation import Absorber, CrankNicolson, LaserProblem, Pulse, kappa
-from helium_sem.solver import AdditiveSchwarz, BlockLU, fgmres, vw_patches
+from helium_sem.solver import AdditiveSchwarz, BlockLU, Patches, fgmres, vw_patches
 
 
 def tiny():
@@ -169,3 +169,88 @@ def test_fgmres_with_an_inexact_preconditioner():
                       b, tol=1e-13, restart=10)
     assert np.linalg.norm(S @ x - b) <= 1e-13 * np.linalg.norm(b)
     assert steps < 40
+
+
+def test_threads_give_the_same_products():
+    """The products of the problem on threads: the same numbers as on one thread."""
+    lu, lv = tiny()
+    serial = LaserProblem(lu, lv, J_max=2, absorber=Absorber(7.0, 0.5))
+    threaded = LaserProblem(lu, lv, J_max=2, absorber=Absorber(7.0, 0.5), threads=4)
+    c = np.random.default_rng(2).standard_normal(serial.size) + 0j
+    for name in ("M", "H0", "interaction"):
+        assert np.allclose(getattr(serial, name)(c), getattr(threaded, name)(c), rtol=0, atol=1e-13)
+
+
+def test_checkpoint_resume_and_signal(tmp_path):
+    """Interrupted, resumed or extended: the same state and records as one run."""
+    import os
+    import signal
+
+    lu, lv = tiny()
+    lp = LaserProblem(lu, lv, J_max=1, absorber=Absorber(7.0, 0.5))
+    c0, _ = lp.ground_state(shift=-2.95)
+    pulse = Pulse(A0=0.3 / 1.2, omega=1.2, T=3.0)
+
+    def observe(t, c):
+        return dict(t=t, norm=lp.norm2(c))
+
+    full, rec = CrankNicolson(lp, 0.1).run(c0, pulse, 4.0, observe, 5)
+    # Extended: first to t = 2, then on to t = 4 from the checkpoint.
+    path = tmp_path / "run.npz"
+    CrankNicolson(lp, 0.1).run(c0, pulse, 2.0, observe, 5, checkpoint=path)
+    later, rec2 = CrankNicolson(lp, 0.1).run(c0, pulse, 4.0, observe, 5, checkpoint=path)
+    assert np.array_equal(full, later) and rec == rec2
+    # Stopped by a signal, as Slurm does before the time limit, then resumed.
+    path = tmp_path / "signal.npz"
+
+    def kill_at_2(t, c):
+        if abs(t - 2.0) < 1e-9:
+            os.kill(os.getpid(), signal.SIGUSR1)
+        return observe(t, c)
+
+    with pytest.raises(SystemExit):
+        CrankNicolson(lp, 0.1).run(c0, pulse, 4.0, kill_at_2, 5, checkpoint=path)
+    cn = CrankNicolson(lp, 0.1)
+    resumed, rec3 = cn.run(c0, pulse, 4.0, observe, 5, checkpoint=path)
+    assert np.array_equal(full, resumed) and rec == rec3
+    assert len(cn.iterations) == 40
+    with pytest.raises(ValueError):
+        CrankNicolson(lp, 0.05).run(c0, pulse, 4.0, checkpoint=path)
+
+
+def test_patch_workers_agree_with_one_process():
+    """Patches spread over worker processes: the same preconditioner and step."""
+    lu, lv = tiny()
+    lp = LaserProblem(lu, lv, J_max=2, absorber=Absorber(7.0, 0.5))
+    c0, _ = lp.ground_state(shift=-2.95)
+    pulse = Pulse(A0=0.3 / 1.2, omega=1.2, T=3.0)
+    one = CrankNicolson(lp, 0.1, factor=Patches(cells=1, single=True))
+    three = CrankNicolson(lp, 0.1, factor=Patches(cells=1, single=True, workers=3))
+    try:
+        r = np.random.default_rng(3).standard_normal(lp.size) + 0j
+        x, y = one._precondition(r), three._precondition(r)
+        assert np.linalg.norm(x - y) < 1e-5 * np.linalg.norm(x)  # single precision
+        assert abs(one.memory - three.memory) == 0
+        a, _ = one.run(c0, pulse, 2.0)
+        b, _ = three.run(c0, pulse, 2.0)
+        assert np.sqrt(lp.norm2(a - b)) < 1e-10
+        assert one.iterations == three.iterations
+    finally:
+        three.close()
+
+
+@pytest.mark.parametrize("gauge", ["length", "velocity"])
+def test_worker_products_are_the_step_matrix(gauge):
+    """The products of the workers: the step matrix and right-hand side, in a field."""
+    lu, lv = tiny()
+    lp = LaserProblem(lu, lv, J_max=2, gauge=gauge, absorber=Absorber(7.0, 0.5))
+    serial = CrankNicolson(lp, 0.1, factor=Patches(cells=1))
+    workers = CrankNicolson(lp, 0.1, factor=Patches(cells=1, workers=3))
+    try:
+        x = np.random.default_rng(4).standard_normal((2, lp.size)).T @ [1, 1j]
+        for E, A in ((0.0, 0.0), (0.07, 0.4)):
+            for f, g in zip(serial.operators(E, A), workers.operators(E, A)):
+                y = f(x)
+                assert np.linalg.norm(g(x) - y) < 1e-13 * np.linalg.norm(y)
+    finally:
+        workers.close()

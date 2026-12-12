@@ -116,7 +116,7 @@ def convergence():
 
 
 def nodal_diagonal(problem):
-    return sum(np.kron(np.diag(U), np.diag(X)) for U, X in problem.M.terms)
+    return sum(np.kron(np.diag(U), X.diagonal()) for U, X in problem.M.terms)
 
 
 def largest_eigenvalue(problem):

@@ -18,6 +18,9 @@ Stages:
     single     the patches of the schwarz stage stored in single precision, with flexible
                GMRES: memory, iterations and the absorb run;
                writes figures/data/single.json
+    workers    wall time of the step on 1, 2, 4, 8 worker processes (HELIUM_WORKERS,
+               HELIUM_JMAX): factorization, preconditioner, products;
+               writes figures/data/workers.json
     strongfield
                GMRES iterations of the Crank-Nicolson step at the peak of an 800 nm
                field of 1e14 and 4e14 W/cm^2, both gauges, J_max = 2, 4, 8, K_max = 2,
@@ -71,7 +74,7 @@ def stiffness():
         lu, lv = mesh(p)
         for J in (0, 1, 2):
             lab = Problem(lu, lv, J=J, nodal_mass=True)
-            lab_diagonal = sum(np.kron(np.diag(U), np.diag(X)) for U, X in lab.M.terms)
+            lab_diagonal = sum(np.kron(np.diag(U), X.diagonal()) for U, X in lab.M.terms)
             body = BodyProblem(lu, lv, J=J, nodal_mass=True)
             rows.append(dict(p=p, J=J, size=int(body.size), lab=largest(lab, lab_diagonal),
                              body=largest(body, body.mass_diagonal())))
@@ -376,8 +379,58 @@ def strongfield():
             gc.collect()
 
 
+def workers():
+    """Wall time of the step on worker processes: factorization, preconditioner, products.
+
+    The strong-field mesh, J_max from HELIUM_JMAX (default 4), worker counts from
+    HELIUM_WORKERS (default 1,2,4,8); one-cell patches in single precision. With
+    more than one worker, the workers also compute the products.
+    """
+    import os
+    import platform
+
+    J_max = int(os.environ.get("HELIUM_JMAX", 4))
+    counts = [int(w) for w in os.environ.get("HELIUM_WORKERS", "1,2,4,8").split(",")]
+    from helium_sem.solver import Patches
+
+    dt, omega = 0.05, 45.5634 / 800
+    E0 = np.sqrt(1e14 / 3.50945e16)
+    lu = Line(STRONG_U, (3,) * (len(STRONG_U) - 1))
+    lv = Line(STRONG_V, (5,) * (len(STRONG_V) - 1))
+    t = time.time()
+    base = LaserProblem(lu, lv, J_max=J_max, K_max=2, absorber=Absorber(STRONG_ABSORBER, 1.0))
+    base.blocks, base.absorbers, base.couplings
+    out = dict(machine=platform.machine(), processor=platform.processor(), cores=os.cpu_count(),
+               J_max=J_max, size=base.size, assemble_seconds=time.time() - t, rows=[])
+    b = np.array([1, 1j]) @ np.random.default_rng(0).standard_normal((2, base.size))
+    for w in counts:
+        lp = LaserProblem(lu, lv, J_max=J_max, K_max=2, absorber=base.absorber, threads=w)
+        lp.__dict__.update(blocks=base.blocks, absorbers=base.absorbers, couplings=base.couplings)
+        t = time.time()
+        cn = CrankNicolson(lp, dt, factor=Patches(cells=1, single=True, workers=w))
+        factor = time.time() - t
+        t = time.time()
+        for _ in range(5):
+            cn._precondition(b)
+        apply = (time.time() - t) / 5
+        S, _ = cn.operators(E0, 0.0)
+        t = time.time()
+        for _ in range(5):
+            S(b)
+        product = (time.time() - t) / 5
+        t = time.time()
+        x, its = fgmres(S, cn._precondition, b, tol=1e-12, restart=200, maxiter=1)
+        row = dict(workers=w, factor_seconds=factor, apply_seconds=apply,
+                   product_seconds=product, solve_seconds=time.time() - t, iterations=its,
+                   memory=cn.memory)
+        cn.close()
+        out["rows"].append(row)
+        print(row, flush=True)
+        save("workers", out)
+
+
 STAGES = dict(stiffness=stiffness, weak=weak, resonance=resonance, absorb=absorb,
-              strongfield=strongfield, single=single,
+              strongfield=strongfield, single=single, workers=workers,
               schwarz=schwarz)
 
 if __name__ == "__main__":

@@ -3,13 +3,46 @@
 Carried over from the H2+ package ``hylleraas_sem``; only the default shift differs.
 """
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 from scipy.linalg import LinAlgError, cholesky, solve_triangular
 from scipy.sparse.linalg import LinearOperator, eigsh
 
 from .operators import KroneckerSum, Problem
+
+_pools, _local, _blas = {}, threading.local(), []
+
+
+def _mark_worker():
+    _local.worker = True
+
+
+def parallel(jobs, threads=1):
+    """Run the callables ``jobs`` and return their results in order.
+
+    With threads > 1 they run on a shared pool of that many threads, with BLAS held
+    to one thread meanwhile. A job that calls ``parallel`` itself runs its own jobs
+    serially. Only for jobs that are safe on threads: SciPy's sparse products are
+    (they release the GIL), but LAPACK factorizations and triangular solves are not
+    with every BLAS. With the OpenBLAS of SciPy 1.17 concurrent getrf and getrs
+    calls return wrong numbers, so the factorizations and patch solves run in
+    worker processes instead.
+    """
+    jobs = list(jobs)
+    if threads <= 1 or len(jobs) <= 1 or getattr(_local, "worker", False):
+        return [job() for job in jobs]
+    if threads not in _pools:
+        _pools[threads] = ThreadPoolExecutor(threads, initializer=_mark_worker)
+    if not _blas:
+        from threadpoolctl import ThreadpoolController
+
+        _blas.append(ThreadpoolController())
+    with _blas[0].limit(limits=1):
+        return list(_pools[threads].map(lambda job: job(), jobs))
 
 
 class ShiftedCholesky:
@@ -214,18 +247,41 @@ class AdditiveSchwarz:
 
     def __init__(self, problem, a=1.0, b=0.0, extra=(), cells=2, overlap=1, single=False):
         terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
+        self._build(problem, terms, cells, overlap, single)
+
+    @classmethod
+    def of_terms(cls, problem, terms, cells=2, overlap=1, single=False):
+        """The preconditioner of sum_i c_i K_i, terms = [(K_i, c_i), ...]."""
+        out = cls.__new__(cls)
+        out._build(problem, terms, cells, overlap, single)
+        return out
+
+    def _build(self, problem, terms, cells, overlap, single):
         self.shape = problem.A.block_shape
         self.parts = []
-        for core, ext in vw_patches(problem, cells, overlap):
-            local = [(KroneckerSum([(U, X[np.ix_(ext, ext)]) for U, X in K.terms]), c)
-                     for K, c in terms]
-            keep = np.isin(ext, core)
-            self.parts.append((ext, keep, BlockLU.of_terms(problem.line_u, local, single)))
+        for core, ext in sorted(vw_patches(problem, cells, overlap), key=lambda p: -p[1].size):
+            local = [(K.restrict(ext), c) for K, c in terms]
+            self.parts.append((ext, np.isin(ext, core),
+                               BlockLU.of_terms(problem.line_u, local, single)))
 
     @property
     def memory(self):
         """Bytes held by the dense factors."""
         return sum(F.memory for *_, F in self.parts)
+
+    def jobs(self, R, out):
+        """One job per patch, largest first: solve with R, write the core into out.
+
+        R and out have the shape (n_u, n_vw, columns); the cores are disjoint, so the
+        jobs may run in any order and at the same time.
+        """
+        nu = self.shape[0]
+
+        def job(ext, keep, F):
+            y = F.solve(R[:, ext].reshape(nu * ext.size, -1)).reshape(nu, ext.size, -1)
+            out[:, ext[keep]] = y[:, keep]
+
+        return [partial(job, *part) for part in self.parts]
 
     def solve(self, rhs):
         """The preconditioned residual; rhs may have several columns."""
@@ -234,9 +290,8 @@ class AdditiveSchwarz:
         nu, n = self.shape
         R = rhs.reshape(nu, n, -1)
         out = np.zeros(R.shape, complex)
-        for ext, keep, F in self.parts:
-            y = F.solve(R[:, ext].reshape(nu * ext.size, -1)).reshape(nu, ext.size, -1)
-            out[:, ext[keep]] = y[:, keep]
+        for job in self.jobs(R, out):
+            job()
         return out.reshape(shape)
 
 
@@ -284,6 +339,221 @@ def fgmres(matvec, precondition, b, x0=None, tol=1e-12, restart=100, maxiter=50)
         return x, steps
     raise RuntimeError(f"fgmres: relative residual {np.linalg.norm(r) / nb:.1e} "
                        f"after {steps} steps")
+
+
+@dataclass(frozen=True)
+class Patches:
+    """The patch preconditioner for all J of a ``LaserProblem``, as given to ``CrankNicolson``.
+
+    With ``workers`` <= 1 it is ``AdditiveSchwarz`` per J in this process. With more,
+    the patches of all J are spread over that many worker processes (``PatchWorkers``):
+    each factors and keeps its own patches, so no factor is copied, and each has its
+    own BLAS, held to one thread.
+    """
+
+    cells: int = 2
+    overlap: int = 1
+    single: bool = False
+    workers: int = 1
+
+    def build(self, blocks, terms):
+        """terms[J] = [(K, c), ...]: the step matrix of block J is sum c K."""
+        if self.workers > 1:
+            return PatchWorkers(blocks, terms, self.cells, self.overlap, self.single, self.workers)
+        return _PerJ(blocks, [AdditiveSchwarz.of_terms(p, t, self.cells, self.overlap, self.single)
+                              for p, t in zip(blocks, terms)])
+
+
+class _PerJ:
+    """One factor per J, applied in turn."""
+
+    def __init__(self, blocks, factors):
+        self.factors = factors
+        self.offsets = np.cumsum([0] + [p.size for p in blocks])
+
+    @property
+    def memory(self):
+        return sum(F.memory for F in self.factors)
+
+    def solve(self, r):
+        out = np.empty(r.shape, complex)
+        for J, F in enumerate(self.factors):
+            lo, hi = self.offsets[J], self.offsets[J + 1]
+            out[lo:hi] = F.solve(r[lo:hi])
+        return out
+
+    def close(self):
+        pass
+
+
+def _patch_worker(conn, line_u, single, names, size):
+    """Factor the patches sent once, then solve them on every request."""
+    import traceback
+    from multiprocessing import resource_tracker
+    from multiprocessing.shared_memory import SharedMemory
+
+    from threadpoolctl import threadpool_limits
+
+    threadpool_limits(1)
+    register = resource_tracker.register  # the parent owns the memory (track=False, 3.13)
+    resource_tracker.register = lambda *args, **kwargs: None
+    try:
+        shms = [SharedMemory(name=n) for n in names]
+    finally:
+        resource_tracker.register = register
+    x_in, x_out = (np.ndarray(size, complex, buffer=shm.buf) for shm in shms)
+    parts, products = [], []
+
+    def rows(terms, c):
+        return sum(U @ (X @ c.T).T for U, X in terms)
+    try:
+        while True:
+            msg = conn.recv()
+            if msg[0] == "factor":
+                for off, nu, nvw, ext, keep, local in msg[1]:
+                    parts.append((off, nu, nvw, ext, keep, BlockLU.of_terms(line_u, local, single)))
+                conn.send(("ok", sum(part[-1].memory for part in parts)))
+            elif msg[0] == "solve":
+                for off, nu, nvw, ext, keep, F in parts:
+                    R = x_in[off : off + nu * nvw].reshape(nu, nvw)
+                    y = F.solve(R[:, ext].reshape(-1)).reshape(nu, ext.size)
+                    x_out[off : off + nu * nvw].reshape(nu, nvw)[:, ext[keep]] = y[:, keep]
+                conn.send(("ok", None))
+            elif msg[0] == "products":
+                products.extend(msg[1])
+                conn.send(("ok", None))
+            elif msg[0] == "product":
+                _, coef, rhs = msg
+                for off, nu, nvw, lo, hi, P, M, couplings in products:
+                    c = x_in[off : off + nu * nvw].reshape(nu, nvw)
+                    y = rows(P, c)
+                    if rhs:
+                        y = 2 * rows(M, c) - y
+                    if coef and couplings:
+                        d = sum(rows(D, x_in[o : o + nu * n].reshape(nu, n)) for o, n, D in couplings)
+                        y = y - coef * d if rhs else y + coef * d
+                    x_out[off : off + nu * nvw].reshape(nu, nvw)[:, lo:hi] = y
+                conn.send(("ok", None))
+            else:
+                break
+    except Exception:
+        conn.send(("error", traceback.format_exc()))
+    finally:
+        del x_in, x_out
+        for shm in shms:
+            shm.close()
+
+
+class PatchWorkers:
+    """Restricted additive Schwarz for all J, the patches spread over worker processes.
+
+    The patches of every J are assigned to ``workers`` processes, largest first to the
+    least loaded (by (p_u + 1) m^2, the size of their factors). A solve writes the
+    residual into shared memory, lets every worker solve its patches and write their
+    cores, and reads the result: the cores partition the unknowns, so the workers
+    never write to the same place. Call ``close`` (or let the object be collected)
+    to stop the workers.
+    """
+
+    def __init__(self, blocks, terms, cells=2, overlap=1, single=False, workers=2):
+        import multiprocessing as mp
+        import weakref
+        from multiprocessing.shared_memory import SharedMemory
+
+        offsets = np.cumsum([0] + [p.size for p in blocks])
+        self.size = size = int(offsets[-1])
+        self._shm = [SharedMemory(create=True, size=max(16 * size, 16)) for _ in range(2)]
+        self.x_in, self.x_out = (np.ndarray(size, complex, buffer=s.buf) for s in self._shm)
+        tasks = []
+        for J, (p, t) in enumerate(zip(blocks, terms)):
+            nu, nvw = p.A.block_shape
+            for core, ext in vw_patches(p, cells, overlap):
+                tasks.append((nu * ext.size**2, J, nu, nvw, core, ext))
+        tasks.sort(key=lambda task: -task[0])
+        load, share = np.zeros(workers), [[] for _ in range(workers)]
+        for cost, J, nu, nvw, core, ext in tasks:
+            w = int(np.argmin(load))
+            load[w] += cost
+            local = [(K.restrict(ext), c) for K, c in terms[J]]
+            share[w].append((int(offsets[J]), nu, nvw, ext, np.isin(ext, core), local))
+        ctx = mp.get_context("spawn")
+        self._conns, self._procs = [], []
+        line_u = blocks[0].line_u
+        names = [s.name for s in self._shm]
+        for w in range(workers):
+            parent, child = ctx.Pipe()
+            proc = ctx.Process(target=_patch_worker, args=(child, line_u, single, names, size),
+                               daemon=True)
+            proc.start()
+            child.close()
+            self._conns.append(parent)
+            self._procs.append(proc)
+        for conn, part in zip(self._conns, share):
+            conn.send(("factor", part))
+        self.memory = sum(self._receive(conn) for conn in self._conns)
+        self.patches = len(tasks)
+        self.workers = workers
+        self._finalizer = weakref.finalize(self, PatchWorkers._stop, self._conns, self._procs,
+                                           self._shm)
+
+    @staticmethod
+    def _receive(conn):
+        status, value = conn.recv()
+        if status != "ok":
+            raise RuntimeError(f"patch worker failed:\n{value}")
+        return value
+
+    def solve(self, r):
+        return self._request(r, ("solve",))
+
+    def load_products(self, tasks):
+        """Products row by row: tasks [(cost, task)], spread like the patches.
+
+        A task (offset, n_u, n_vw, lo, hi, P, M, couplings) computes the (v, w) rows
+        lo:hi of its J block: P c + coef D c, or 2 M c - P c - coef D c for the
+        right-hand side, with couplings [(offset, n_vw, D rows)] of J - 1 and J + 1.
+        The rows of the tasks partition the unknowns.
+        """
+        load, share = np.zeros(self.workers), [[] for _ in range(self.workers)]
+        for cost, task in sorted(tasks, key=lambda t: -t[0]):
+            w = int(np.argmin(load))
+            load[w] += cost
+            share[w].append(task)
+        for conn, part in zip(self._conns, share):
+            conn.send(("products", part))
+        for conn in self._conns:
+            self._receive(conn)
+
+    def product(self, x, coef, rhs=False):
+        """P x + coef D x, or with rhs 2 M x - P x - coef D x (see ``load_products``)."""
+        return self._request(x, ("product", coef, rhs))
+
+    def _request(self, x, msg):
+        self.x_in[:] = x
+        for conn in self._conns:
+            conn.send(msg)
+        for conn in self._conns:
+            self._receive(conn)
+        return self.x_out.copy()
+
+    @staticmethod
+    def _stop(conns, procs, shms):
+        for conn in conns:
+            try:
+                conn.send(("stop",))
+            except (BrokenPipeError, OSError):
+                pass
+        for proc in procs:
+            proc.join(timeout=10)
+            if proc.is_alive():
+                proc.terminate()
+        for shm in shms:
+            shm.close()
+            shm.unlink()
+
+    def close(self):
+        del self.x_in, self.x_out
+        self._finalizer()
 
 
 @dataclass(frozen=True)

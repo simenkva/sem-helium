@@ -55,32 +55,71 @@ Nothing here has been run on the clusters yet. The folder starts with `_` so Qua
 
 ### Phase 0: on the laptop, before the cluster
 
-1. **Threaded preconditioner.**
-   - SciPy's LU solves release the GIL: on 8 threads, independent `lu_solve` calls ran 4.3× faster.
-   - So one node can work through all (J, patch) solves from shared memory with a thread pool, BLAS single-threaded, no MPI.
-   - Parallelize the factorization the same way.
+1. **Parallel step on one node.** **Done**, with worker processes instead of threads.
+   - **Threads are unsafe.** With SciPy 1.17's OpenBLAS, `getrf` and `getrs` called from several threads at once return wrong numbers (relative errors up to 1e135), even with BLAS held to one thread. SciPy's sparse products are safe, but on threads they gain nothing: the GIL is held between the small operations.
+   - **Design:** `solver.Patches(cells, single, workers)` given to `CrankNicolson` as `factor` starts `PatchWorkers`.
+     - The patches of all J are spread over the workers, largest first to the least loaded. Each worker factors and keeps its own patches.
+     - The products with the step matrix run on the same workers: about 4 row chunks per worker. M + i dt/2 H0 is combined into one Kronecker sum, with the terms of equal U merged.
+     - Vectors pass through shared memory. Workers are started by spawn, with BLAS held to one thread.
+   - **Found on the way: dense operator factors.** The Kronecker (v, w) factors were stored dense, 17 GB per J on the strong-field mesh, though only 0.1–0.9 % nonzero. At HHG size that would have been about 2 TB. They are now CSR, 107 MB per J there. Assembly and factorization also got faster.
+   - **Laptop benchmark** (stage `workers`; strong-field mesh, J_max = 4, 354 000 unknowns, 8 workers):
+
+     | Part | 1 worker | 8 workers | Speed-up |
+     |:--|--:|--:|--:|
+     | Solve of one peak-field step, 17 iterations | 21.7 s | 4.4 s | 5.0× |
+     | Products | 0.62 s | 0.076 s | 8.2× |
+     | Preconditioner | 0.61 s | 0.16 s | 3.9× |
+     | Factorization and setup | 103 s | 26 s | 4.0× |
+
+   - Setup is partly serial in the parent: building the product rows and restricting the patches. Improve this if it matters at 256 workers.
 2. **Single-precision patch factors** (complex64), with GMRES and the products in double precision. **Done.**
    - `single=True` on `BlockLU` and `AdditiveSchwarz`; the outer solver is the new `solver.fgmres`.
    - Same iterations and true residual as in double precision; half the memory; solves 7–44 % faster.
    - The absorber run agrees with `BlockLU` to 3.9e-13.
    - Stage `single`.
-3. **Checkpoint/restart** in `CrankNicolson.run`.
-   - Save the state, t, the step count and observables to `/cluster/work` every hour or so, using `storage.py`.
-   - Rebuild the factors on restart.
-   - Stream the dipole and acceleration to disk.
+3. **Checkpoint/restart** in `CrankNicolson.run`. **Done.**
+   - `run(..., checkpoint=path, interval=3600)` saves the state, the step, the records (JSON) and the iteration counts. The file is written to a temporary name and then renamed, so it is never half-written.
+   - The same call with an existing checkpoint continues from it. A run that is interrupted, resumed or extended gives exactly the state and records of an uninterrupted run (tested).
+   - SIGTERM and SIGUSR1 save a checkpoint and stop with SystemExit. Use `#SBATCH --signal=B:USR1@600` and requeue.
+   - The factors are rebuilt on restart, which takes minutes. The observables are the records in the checkpoint; a separate stream to disk was not needed.
 4. **Strong-field iteration counts.** **Done** (stage `strongfield`).
    - Setup: 800 nm, peak field, 48 bohr, K_max = 2, J_max = 2, 4, 8.
    - One-cell patches: 17 without field. At 10¹⁴: 17 (length), 20 (velocity). At 4×10¹⁴: 19 and 26.
    - No growth from J_max = 4 to 8.
 
-Result: one node is enough for HHG at 10¹⁴ W/cm². Remaining Phase 0 work: items 1 (threads) and 3 (checkpointing).
+Result: one node is enough for HHG at 10¹⁴ W/cm². Phase 0 is done (2026-12-12).
+
+**Not yet done.** No end-to-end driver exists for HHG: the mesh, the pulse, observing the dipole acceleration, and the checkpoint. Write it at the start of Phase 1 as `scripts/hhg.py`, with a small and a production configuration.
 
 ### Phase 1: port and benchmark (Olivia `small`, `devel` QoS)
 
-- Clone the public repository and build the environment the NRIS way; check which BLAS NumPy/SciPy use on Zen5.
-- Run `pytest`, then `scripts/propagate.py schwarz`, and compare timings with the laptop.
-- Measure time per step against thread count, and the memory bandwidth actually reached.
+- Clone the public repository and build the environment the NRIS way.
+  - Check which BLAS NumPy/SciPy use on Zen5.
+  - Run the thread-safety check of `getrf` from several threads. If the BLAS there is thread-safe, threads become an option again, but processes work either way.
+- Run `pytest`.
+- Scaling: `HELIUM_WORKERS=1,16,32,64,128,256 HELIUM_JMAX=8 python scripts/propagate.py workers`.
+  - Find where the preconditioner and the products stop scaling.
+  - Check the memory bandwidth actually reached.
+  - Compare the setup time with the step time.
 - First science run: the 2s2p ¹P position and width with exact `BlockLU`.
+
+Job script template (fill in the project account):
+
+```bash
+#!/bin/bash
+#SBATCH --account=nnXXXXk
+#SBATCH --partition=small
+#SBATCH --nodes=1 --ntasks=1 --cpus-per-task=256
+#SBATCH --mem=700G
+#SBATCH --time=7-00:00:00
+#SBATCH --signal=B:USR1@600
+#SBATCH --requeue
+module load NRIS/CPU   # plus the SciPy-bundle / cvenv chosen in Phase 1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+exec python scripts/hhg.py --workers 255 --checkpoint /cluster/work/users/$USER/hhg.npz
+```
+
+With `exec`, Python receives the signal directly. The run saves and exits, and the job is requeued and resumes from the checkpoint.
 
 ### Phase 2: production (Olivia `small`)
 
@@ -89,11 +128,11 @@ Result: one node is enough for HHG at 10¹⁴ W/cm². Remaining Phase 0 work: it
 
 ### Phase 3: when needed
 
-- MPI over J (mpi4py) for Olivia `large`.
-  - Rank 0 runs GMRES; the ranks own the (J, patch) factors.
-  - Each preconditioner apply broadcasts and reduces one vector: 160 MB at 10⁷ unknowns.
+- MPI for Olivia `large`, following the same pattern as `PatchWorkers`.
+  - The ranks own patches and product rows. Rank 0 runs GMRES.
+  - Each request broadcasts one vector and gathers one: 160 MB at 10⁷ unknowns.
 - Saga `hugemem` for exact solves at a real energy beyond 741 GiB.
-- Olivia `accel` (GPU-hour quota) for double-electron recombination, after cheaper patch solves.
+- Olivia `accel` only if the budget allows; CPU nodes are preferred for cost. A GPU port (batched patch solves) would be needed first.
 - Betzy only once the MPI version exists and Olivia quota is short.
 
 ## Quota

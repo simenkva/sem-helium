@@ -44,6 +44,7 @@ from .operators import (
     HELIUM,
     B,
     KroneckerSum,
+    place,
     System,
     _mul,
     distance_polynomials,
@@ -263,12 +264,12 @@ def _assemble(forms, test, trial, factor=None, quad=None, u_weight=None, u_extra
     Tu = test.line_u.moments(kmax=max(kmax, 2), extra=(kmax + 1) // 2 + u_extra,
                              weight=u_weight)
     quad = quad or test._quadrature
-    blocks = {}
+    pieces = {}
     for (a, b), terms in forms.items():
         for key, X in _assemble_vw(terms, quad, n, factor).items():
-            full = blocks.setdefault(key, np.zeros((ot[-1], os_[-1])))
-            full[ot[a] : ot[a + 1], os_[b] : os_[b + 1]] += St[a].T @ (Ss[b].T @ X.T).T
-    return KroneckerSum([(Tu[key], X) for key, X in blocks.items()])
+            pieces.setdefault(key, []).append((ot[a], os_[b], St[a].T @ (Ss[b].T @ X.T).T))
+    shape = (ot[-1], os_[-1])
+    return KroneckerSum([(Tu[key], place(p, shape)) for key, p in pieces.items()])
 
 
 def _profile(start, length, power):
@@ -381,23 +382,23 @@ class BodyProblem:
         weight = np.outer(wv, wv).ravel()
         R = (V + Wn).ravel()
         off = self.channel_offsets
-        blocks = {}
+        pieces = {}
         for (a, b), terms in scalar_forms(self.channels, weight_and_potential(self.system.Z)[0]).items():
             S = self.symmetrizers[a]
             for poly, p, _, _ in terms:
                 poly = trim(poly)
                 for k in np.flatnonzero(poly.any(axis=(1, 2))):
                     g = polyval2d(V.ravel(), Wn.ravel(), poly[k]) / R**p * weight
-                    X = blocks.setdefault(k, np.zeros((off[-1], off[-1])))
                     # The exchange basis has disjoint columns, so this stays diagonal.
-                    X[off[a] : off[a + 1], off[a] : off[a + 1]] += (S.T @ S.multiply(g[:, None])).toarray()
-        return KroneckerSum([(np.diag(wu * xu**k), X) for k, X in blocks.items()])
+                    pieces.setdefault(k, []).append((off[a], off[a], S.T @ S.multiply(g[:, None])))
+        shape = (off[-1], off[-1])
+        return KroneckerSum([(np.diag(wu * xu**k), place(p, shape)) for k, p in pieces.items()])
 
     def mass_diagonal(self):
         """The diagonal of M, as a vector (for ``nodal_mass``)."""
         if not self.nodal_mass:
             raise ValueError("M is diagonal only with nodal_mass")
-        return sum(np.kron(np.diag(U), np.diag(X)) for U, X in self.M.terms)
+        return sum(np.kron(np.diag(U), X.diagonal()) for U, X in self.M.terms)
 
     @cached_property
     def V(self):
