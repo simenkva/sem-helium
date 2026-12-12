@@ -12,3 +12,6 @@ __pycache__/
 /index.pdf
 /index.tex
 /index.toc
+
+# Runs of scripts/hhg.py
+/runs/

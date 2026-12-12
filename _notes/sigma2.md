@@ -89,7 +89,23 @@ Nothing here has been run on the clusters yet. The folder starts with `_` so Qua
 
 Result: one node is enough for HHG at 10¹⁴ W/cm². Phase 0 is done (2026-12-12).
 
-**Not yet done.** No end-to-end driver exists for HHG: the mesh, the pulse, observing the dipole acceleration, and the checkpoint. Write it at the start of Phase 1 as `scripts/hhg.py`, with a small and a production configuration.
+**HHG driver: `scripts/hhg.py`** (written 2026-12-12).
+- Configurations:
+  - `test`: minutes on a laptop.
+  - `small`: the strong-field mesh, J_max = 8, 4 cycles.
+  - `production`: the book's estimate. u to 10 bohr with p = 5; v, w to 70 bohr with p = 7; absorber on the last two cells; J_max = 40, |K| ≤ 2; 10 cycles; Δt = 0.05.
+- Options: gauge, intensity, wavelength, cycles, Δt, J_max, K_max, η, patch cells, single/double precision, workers.
+- **Records** every 0.5 a.u.: E, A, the norm, the population per J, <z_r>, the dipole velocity (with the κA/μ term in the velocity gauge), iterations, and s/step.
+- **Snapshots**, 4 per cycle plus the start and the end:
+  - the probability map over the (v, w) node pairs per J;
+  - the populations;
+  - with `--states`, the full state (160 MB each at production size).
+- `spectrum OUTDIR`: the harmonic spectrum from <z> (ω⁴|d|²) and from the velocity (ω²|v|²), with a Hann window, up to the cutoff estimate.
+- Tested on a laptop (test mesh, J_max = 2, 1 cycle, Δt = 0.2, 4 workers):
+  - stopped with SIGUSR1 at t = 20, then resumed with the same command, to the end;
+  - 17–19 iterations per step, as for the random right-hand sides;
+  - the maps sum to the norm.
+- **To measure in Phase 1:** memory beyond the patch factors. The parent keeps the operators, and the workers hold their rows of P, M and both dipole couplings. Estimated 50–100 GB each at production size; measure it with `small` before trusting the 741 GiB margin.
 
 ### Phase 1: port and benchmark (Olivia `small`, `devel` QoS)
 
@@ -116,10 +132,13 @@ Job script template (fill in the project account):
 #SBATCH --requeue
 module load NRIS/CPU   # plus the SciPy-bundle / cvenv chosen in Phase 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-exec python scripts/hhg.py --workers 255 --checkpoint /cluster/work/users/$USER/hhg.npz
+exec python scripts/hhg.py run --config production --gauge velocity --workers 255 \
+    --out /cluster/work/users/$USER/hhg-production --requeue
 ```
 
-With `exec`, Python receives the signal directly. The run saves and exits, and the job is requeued and resumes from the checkpoint.
+With `exec`, Python receives the signal directly. The run saves a checkpoint and asks `scontrol requeue` for a new start. The new start runs the same command, which continues from `OUT/checkpoint.npz`.
+
+Afterwards: `python scripts/hhg.py spectrum /cluster/work/users/$USER/hhg-production`.
 
 ### Phase 2: production (Olivia `small`)
 

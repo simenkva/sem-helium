@@ -422,16 +422,18 @@ def _patch_worker(conn, line_u, single, names, size):
             elif msg[0] == "products":
                 products.extend(msg[1])
                 conn.send(("ok", None))
-            elif msg[0] == "product":
-                _, coef, rhs = msg
+            elif msg[0] == "apply":
+                _, p_coef, m_coef, name, d_coef = msg
                 for off, nu, nvw, lo, hi, P, M, couplings in products:
                     c = x_in[off : off + nu * nvw].reshape(nu, nvw)
-                    y = rows(P, c)
-                    if rhs:
-                        y = 2 * rows(M, c) - y
-                    if coef and couplings:
-                        d = sum(rows(D, x_in[o : o + nu * n].reshape(nu, n)) for o, n, D in couplings)
-                        y = y - coef * d if rhs else y + coef * d
+                    y = np.zeros((nu, hi - lo), complex)
+                    if p_coef:
+                        y += p_coef * rows(P, c)
+                    if m_coef:
+                        y += m_coef * rows(M, c)
+                    if d_coef and couplings[name]:
+                        y += d_coef * sum(rows(D, x_in[o : o + nu * n].reshape(nu, n))
+                                          for o, n, D in couplings[name])
                     x_out[off : off + nu * nvw].reshape(nu, nvw)[:, lo:hi] = y
                 conn.send(("ok", None))
             else:
@@ -509,10 +511,9 @@ class PatchWorkers:
     def load_products(self, tasks):
         """Products row by row: tasks [(cost, task)], spread like the patches.
 
-        A task (offset, n_u, n_vw, lo, hi, P, M, couplings) computes the (v, w) rows
-        lo:hi of its J block: P c + coef D c, or 2 M c - P c - coef D c for the
-        right-hand side, with couplings [(offset, n_vw, D rows)] of J - 1 and J + 1.
-        The rows of the tasks partition the unknowns.
+        A task (offset, n_u, n_vw, lo, hi, P, M, couplings) holds the (v, w) rows
+        lo:hi of its J block of P and M, and couplings {name: [(offset, n_vw, D rows)]}
+        from J - 1 and J + 1. The rows of the tasks partition the unknowns.
         """
         load, share = np.zeros(self.workers), [[] for _ in range(self.workers)]
         for cost, task in sorted(tasks, key=lambda t: -t[0]):
@@ -524,9 +525,9 @@ class PatchWorkers:
         for conn in self._conns:
             self._receive(conn)
 
-    def product(self, x, coef, rhs=False):
-        """P x + coef D x, or with rhs 2 M x - P x - coef D x (see ``load_products``)."""
-        return self._request(x, ("product", coef, rhs))
+    def apply(self, x, p=0.0, m=0.0, name=None, d=0.0):
+        """p P x + m M x + d D_name x (see ``load_products``)."""
+        return self._request(x, ("apply", p, m, name, d))
 
     def _request(self, x, msg):
         self.x_in[:] = x

@@ -250,7 +250,8 @@ class CrankNicolson:
     ``factor`` may instead be a ``solver.Patches``, which builds the patches of all J
     at once and can spread them over worker processes; ``close`` then stops them.
     The workers then also compute the products with the step matrix, each a set of
-    (v, w) rows of one J, with M + i (dt/2) H0 combined into one Kronecker sum.
+    (v, w) rows of one J, with M + i (dt/2) H0 combined into one Kronecker sum, and
+    those of ``dipoles``.
     """
 
     def __init__(self, problem, dt, tol=1e-12, factor=BlockLU):
@@ -278,38 +279,81 @@ class CrankNicolson:
         from .operators import KroneckerSum
 
         p, n_jobs = self.problem, 4 * self.preconditioner.workers
-        sign = 1.0 if p.gauge == "length" else -1.0
         offsets = p.offsets
         per_J = max(1, -(-n_jobs // len(p.blocks)))
+        gauges = {g: (p.couplings if g == p.gauge else self.twin(g).couplings, 1.0 if g == "length" else -1.0)
+                  for g in ("length", "velocity")}
         tasks = []
         for J, block in enumerate(p.blocks):
             nu, nvw = block.A.block_shape
             P = KroneckerSum.combine(terms[J])
-            near = []
-            if J > 0:
-                scale, K, _ = p.couplings[J - 1]
-                near.append((int(offsets[J - 1]), p.blocks[J - 1].A.block_shape[1], scale, K))
-            if J < len(p.blocks) - 1:
-                scale, _, KT = p.couplings[J]
-                near.append((int(offsets[J + 1]), p.blocks[J + 1].A.block_shape[1], sign * scale, KT))
+            near = {}
+            for g, (couplings, sign) in gauges.items():
+                near[g] = []
+                if J > 0:
+                    scale, K, _ = couplings[J - 1]
+                    near[g].append((int(offsets[J - 1]), p.blocks[J - 1].A.block_shape[1], scale, K))
+                if J < len(p.blocks) - 1:
+                    scale, _, KT = couplings[J]
+                    near[g].append((int(offsets[J + 1]), p.blocks[J + 1].A.block_shape[1],
+                                    sign * scale, KT))
             bounds = np.linspace(0, nvw, min(per_J, nvw) + 1).astype(int)
             for lo, hi in zip(bounds[:-1], bounds[1:]):
                 P_rows = P.rows(lo, hi)
-                couplings = [(o, n, [(U, s * X) for U, X in D.rows(lo, hi)]) for o, n, s, D in near]
+                couplings = {g: [(o, n, [(U, s * X) for U, X in D.rows(lo, hi)]) for o, n, s, D in near_g]
+                             for g, near_g in near.items()}
                 cost = sum(X.nnz if hasattr(X, "nnz") else X.size for _, X in P_rows) + \
-                    sum(X.nnz if hasattr(X, "nnz") else X.size for _, _, D in couplings for _, X in D)
+                    sum(X.nnz if hasattr(X, "nnz") else X.size
+                        for _, _, D in couplings[p.gauge] for _, X in D)
                 tasks.append((cost, (int(offsets[J]), nu, nvw, int(lo), int(hi), P_rows,
                                      block.M.rows(lo, hi), couplings)))
         return tasks
+
+    def twin(self, gauge):
+        """The problem in ``gauge``, sharing the blocks: for the dipole in the other form."""
+        p = self.problem
+        if gauge == p.gauge:
+            return p
+        if not hasattr(self, "_twins"):
+            self._twins = {}
+        if gauge not in self._twins:
+            from dataclasses import replace
+
+            q = replace(p, gauge=gauge)
+            q.__dict__.update(blocks=p.blocks, absorbers=p.absorbers)
+            self._twins[gauge] = q
+        return self._twins[gauge]
+
+    def mass(self, c):
+        """M c, on the workers where there are workers."""
+        if self.distributed:
+            return self.preconditioner.apply(c, m=1.0)
+        return self.problem.M(c)
+
+    def dipoles(self, c):
+        """(<z_r>, <d/dz_r>) = (c^H Z c, c^H G c), Z and G the matrices of both gauges.
+
+        <z_r> is gauge invariant. c^H G c is imaginary, G being antisymmetric, and
+        -i <d/dz_r> / mu_r is the velocity in the length gauge; in the velocity gauge
+        the field adds kappa A / mu_r.
+        """
+        out = []
+        for g in ("length", "velocity"):
+            if self.distributed:
+                Dc = self.preconditioner.apply(c, name=g, d=1.0)
+            else:
+                Dc = self.twin(g).interaction(c)
+            out.append(np.vdot(c, Dc))
+        return out[0].real, out[1]
 
     def operators(self, E, A):
         """(S, R): x -> S x, the step matrix with the field (E, A), and c -> R c, the rhs."""
         p, h = self.problem, 0.5j * self.dt
         coef = h * p.field_coefficient(E, A)
         if self.distributed:
-            pre = self.preconditioner
-            return (lambda x: pre.product(x, coef),
-                    lambda c: pre.product(c, coef, rhs=True))
+            pre, g = self.preconditioner, p.gauge
+            return (lambda x: pre.apply(x, p=1.0, name=g, d=coef),
+                    lambda c: pre.apply(c, p=-1.0, m=2.0, name=g, d=-coef))
 
         def H(x):
             return p.H0(x) + (p.field_term(x, E, A) if (E or A) else 0)

@@ -252,5 +252,10 @@ def test_worker_products_are_the_step_matrix(gauge):
             for f, g in zip(serial.operators(E, A), workers.operators(E, A)):
                 y = f(x)
                 assert np.linalg.norm(g(x) - y) < 1e-13 * np.linalg.norm(y)
+        assert np.allclose(serial.mass(x), workers.mass(x), rtol=0, atol=1e-13 * np.abs(x).max())
+        z1, g1 = serial.dipoles(x)
+        z2, g2 = workers.dipoles(x)
+        assert abs(z1 - z2) < 1e-12 * abs(z1) and abs(g1 - g2) < 1e-12 * abs(g1)
+        assert abs(g1.real) < 1e-12 * abs(g1)  # G is antisymmetric
     finally:
         workers.close()
