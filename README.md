@@ -14,13 +14,18 @@ and the finite nuclear mass (pre-Born–Oppenheimer) are treated.
 | `code/helium_sem/` | The solver package; tests in `code/tests/` |
 | `scripts/` | Calculations and figures |
 | `figures/` | Generated figures, and stored results in `figures/data/` |
+| `docs/` | The rendered book, published with GitHub Pages |
 
 ## Preview and build
 
 ```sh
 quarto preview
-quarto render --to html      # writes _book/index.html
+quarto render --to html      # writes docs/index.html
 ```
+
+The rendered book in `docs/` is committed and served by GitHub Pages from the
+`main` branch, folder `/docs`. To publish, render locally, then commit and push
+`docs/`.
 
 ## Code
 

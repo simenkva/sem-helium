@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Eigenstates – Spectral Elements for Helium in Perimetric Coordinates</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/wavefunctions.html" rel="next">
+<link href="../chapters/rotations.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-58424e5a694c292486519d267f79a899.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+  window.MathJax = {
+    output: {
+      font: 'mathjax-stix2'
+    },
+    chtml: {
+      matchFontHeight: false
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml-nofont.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/eigenstates.html">Eigenstates</a></li><li class="breadcrumb-item"><a href="../chapters/eigenstates.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Spectral Elements for Helium in Perimetric Coordinates</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">The physical problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hamiltonian.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The helium atom</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/coalescences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Where particles meet</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Hylleraas</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hylleraas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hylleraas and the ground state of helium</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Spectral elements</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/perimetric.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/elements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Tensor-product spectral elements</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/rotations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Eigenstates</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/eigenstates.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wavefunctions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">The correlated wavefunction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Helium in intense fields</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/laser.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Helium in a laser field</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/phenomena.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Target phenomena</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-eigen-method" id="toc-sec-eigen-method" class="nav-link active" data-scroll-target="#sec-eigen-method"><span class="header-section-number">7.1</span> Method</a></li>
+  <li><a href="#sec-eigen-ground" id="toc-sec-eigen-ground" class="nav-link" data-scroll-target="#sec-eigen-ground"><span class="header-section-number">7.2</span> The ground state</a></li>
+  <li><a href="#sec-eigen-mass" id="toc-sec-eigen-mass" class="nav-link" data-scroll-target="#sec-eigen-mass"><span class="header-section-number">7.3</span> Finite nuclear mass</a></li>
+  <li><a href="#sec-eigen-grading" id="toc-sec-eigen-grading" class="nav-link" data-scroll-target="#sec-eigen-grading"><span class="header-section-number">7.4</span> Grading toward the corner</a></li>
+  <li><a href="#sec-eigen-nodal" id="toc-sec-eigen-nodal" class="nav-link" data-scroll-target="#sec-eigen-nodal"><span class="header-section-number">7.5</span> A diagonal mass matrix</a></li>
+  <li><a href="#sec-eigen-excited" id="toc-sec-eigen-excited" class="nav-link" data-scroll-target="#sec-eigen-excited"><span class="header-section-number">7.6</span> Excited states</a></li>
+  <li><a href="#sec-eigen-oscillator" id="toc-sec-eigen-oscillator" class="nav-link" data-scroll-target="#sec-eigen-oscillator"><span class="header-section-number">7.7</span> Oscillator strengths</a></li>
+  <li><a href="#sec-eigen-others" id="toc-sec-eigen-others" class="nav-link" data-scroll-target="#sec-eigen-others"><span class="header-section-number">7.8</span> Other two-electron systems</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/eigenstates.html">Eigenstates</a></li><li class="breadcrumb-item"><a href="../chapters/eigenstates.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-eigenstates" class="quarto-section-identifier"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This chapter tests the method on the bound states of helium and of three other two-electron systems, against the most accurate values in the literature. All results come from <code>scripts/compute_eigenstates.py</code> and can be reproduced in about an hour on a workstation with 32 GB of memory.</p>
+<div id="tbl-eigen-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.1: Summary of the tests in this chapter.
+</figcaption>
+<div aria-describedby="tbl-eigen-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Error against reference</th>
+<th style="text-align: left;">Section</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">He ground state, <span class="math inline">\(M=\infty\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(5.4\times10^{-14}\,E_\mathrm h\)</span> (62 370 unknowns); <span class="math inline">\(3.8\times10^{-14}\)</span> graded</td>
+<td style="text-align: left;"><a href="#sec-eigen-ground" class="quarto-xref"><span>Section 7.2</span></a>, <a href="#sec-eigen-grading" class="quarto-xref"><span>Section 7.4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(^4\)</span>He ground state, finite mass</td>
+<td style="text-align: left;"><span class="math inline">\(5.9\times10^{-14}\,E_\mathrm h\)</span></td>
+<td style="text-align: left;"><a href="#sec-eigen-mass" class="quarto-xref"><span>Section 7.3</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Expectation values <span class="math inline">\(r_1^{\pm1},r_{12}^{\pm1},r_1^2,r_{12}^2\)</span></td>
+<td style="text-align: left;">all ten quoted digits</td>
+<td style="text-align: left;"><a href="#sec-eigen-ground" class="quarto-xref"><span>Section 7.2</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Electron–nucleus and electron–electron cusps</td>
+<td style="text-align: left;"><span class="math inline">\(10^{-9}\)</span> to <span class="math inline">\(10^{-5}\)</span>, not enforced</td>
+<td style="text-align: left;"><a href="wavefunctions.html#sec-eigen-cusps" class="quarto-xref"><span>Section 8.2</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(n=2,3\)</span> singlet and triplet S states</td>
+<td style="text-align: left;"><span class="math inline">\(\le2.5\times10^{-10}\,E_\mathrm h\)</span></td>
+<td style="text-align: left;"><a href="#sec-eigen-excited" class="quarto-xref"><span>Section 7.6</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(n=2,3\)</span> singlet and triplet P states</td>
+<td style="text-align: left;"><span class="math inline">\(\le1\times10^{-7}\,E_\mathrm h\)</span></td>
+<td style="text-align: left;"><a href="#sec-eigen-excited" class="quarto-xref"><span>Section 7.6</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oscillator strengths, <span class="math inline">\(n\le3\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\le7\times10^{-7}\)</span>, down to <span class="math inline">\(2\times10^{-8}\)</span> on refined meshes; velocity gauge <span class="math inline">\(\le1.3\times10^{-6}\)</span></td>
+<td style="text-align: left;"><a href="#sec-eigen-oscillator" class="quarto-xref"><span>Section 7.7</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">H<span class="math inline">\(^-\)</span>, Li<span class="math inline">\(^+\)</span>, Ps<span class="math inline">\(^-\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(8\times10^{-10}\)</span>, <span class="math inline">\(5\times10^{-13}\)</span>, <span class="math inline">\(2\times10^{-10}\,E_\mathrm h\)</span></td>
+<td style="text-align: left;"><a href="#sec-eigen-others" class="quarto-xref"><span>Section 7.8</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Meshes are given by their element boundaries in bohr and the polynomial degree in each element. The same line serves <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>.</p>
+<section id="sec-eigen-method" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="sec-eigen-method"><span class="header-section-number">7.1</span> Method</h2>
+<p>The lowest states of each symmetry come from the shift-invert Lanczos iteration of <a href="elements.html#sec-solver" class="quarto-xref"><span>Section 5.6</span></a>, followed by one step of inverse iteration per state. The residual is measured in the norm dual to the energy norm and was below <span class="math inline">\(10^{-13}\)</span> for all ground-state results. All integrals are exact, so every computed energy is an upper bound to the exact energy of the same rank and symmetry (<a href="elements.html#sec-exact-quadrature" class="quarto-xref"><span>Section 5.4</span></a>). Adding two quadrature points per direction changed the energy by less than <span class="math inline">\(10^{-12}\,E_\mathrm h\)</span> on the test meshes, the level of roundoff in the Lanczos iteration.</p>
+</section>
+<section id="sec-eigen-ground" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="sec-eigen-ground"><span class="header-section-number">7.2</span> The ground state</h2>
+<p>The most accurate run uses the <span class="math inline">\(u\)</span> line <span class="math inline">\((0,1,3,8)\)</span> with degree 14 in each element, and the <span class="math inline">\(v\)</span> line <span class="math inline">\((0,\tfrac14,1,3,7,14)\)</span> with degrees <span class="math inline">\((10,10,12,12,10)\)</span>. That gives 62 370 unknowns in the exchange-symmetric basis of <a href="elements.html#eq-exchange-basis" class="quarto-xref">Eq.&nbsp;<span>5.2</span></a>. Factorization, Lanczos iteration and inverse iteration together take 145 s.</p>
+<div id="tbl-eigen-ground" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-ground-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.2: The ground state of helium with a clamped nucleus, on the best mesh. Colored: the digits from the first that differs from the reference.
+</figcaption>
+<div aria-describedby="tbl-eigen-ground-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(E\)</span>, this work</td>
+<td style="text-align: right;"><span class="math inline">\(-2.903\,724\,377\,034\,\class{digits-differ}{\mathbf{07}}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(E\)</span>, <span class="citation" data-cites="schwartz2006">Schwartz (<a href="../references.html#ref-schwartz2006" role="doc-biblioref">2006</a>)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.903\,724\,377\,034\,12\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(E-E_\text{ref}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5.4\times10^{-14}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Residual</td>
+<td style="text-align: right;"><span class="math inline">\(4.0\times10^{-14}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Virial ratio <span class="math inline">\(-\langle V\rangle/\langle T\rangle\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2-3.4\times10^{-13}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The error is positive, as it must be for an upper bound. It is within a factor of a few of the roundoff floor for a total energy near 3 in double precision. The virial ratio is satisfied to 13 digits. That is a separate check: the variational principle does not enforce it on a fixed mesh, because the mesh is not scale invariant.</p>
+<p><a href="#tbl-eigen-expectation" class="quarto-xref">Table&nbsp;<span>7.3</span></a> compares expectation values with the literature. Each is computed by exact quadrature of a polynomial weight against <span class="math inline">\(F^2\)</span> (<code>State.expect</code>), except the two delta functions, which are point values of the density on the axes.</p>
+<div id="tbl-eigen-expectation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-expectation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.3: Ground-state expectation values in atomic units, with literature values rounded to ten digits. Colored: the digits from the first that differs from the reference. <span class="math inline">\(1/r_1\)</span>, <span class="math inline">\(1/r_{12}\)</span> and the delta functions are from <span class="citation" data-cites="fang2023">Fang et al. (<a href="../references.html#ref-fang2023" role="doc-biblioref">2023</a>)</span>. <span class="math inline">\(r_1^2\)</span> and <span class="math inline">\(r_{12}^2\)</span> follow from <span class="math inline">\(\langle r_1^2+r_2^2\rangle\)</span> and <span class="math inline">\(\langle\mathbf r_1\cdot\mathbf r_2\rangle\)</span> of <span class="citation" data-cites="puchalski2023">Puchalski et al. (<a href="../references.html#ref-puchalski2023" role="doc-biblioref">2023</a>)</span>. No reference value with more than four digits was found for <span class="math inline">\(r_1\)</span> and <span class="math inline">\(r_{12}\)</span>.
+</figcaption>
+<div aria-describedby="tbl-eigen-expectation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operator</th>
+<th style="text-align: right;">This work</th>
+<th style="text-align: right;">Literature</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(r_1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.929\,472\,294\,87\)</span></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(r_{12}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.422\,070\,255\,56\)</span></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(r_1^2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.193\,482\,995\,00\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.193\,482\,995\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(r_{12}^2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.516\,439\,312\,79\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.516\,439\,313\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1/r_1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.688\,316\,800\,72\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.688\,316\,801\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(1/r_{12}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.945\,818\,448\,80\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.945\,818\,448\,8\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\delta(\mathbf r_1)\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.810\,429\,3\class{digits-differ}{\mathbf{49}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.810\,429\,318\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\delta(\mathbf r_{12})\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.106\,345\,3\class{digits-differ}{\mathbf{69\,6}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.106\,345\,370\,6\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The smooth operators agree to all ten digits shown. Their error is second order in the error of <span class="math inline">\(F\)</span>, like the energy. The delta functions are different. They are values of <span class="math inline">\(F^2\)</span> at a point, and their error is first order. <span class="math inline">\(\delta(\mathbf r_1)\)</span> is off by <span class="math inline">\(3\times10^{-8}\)</span> and <span class="math inline">\(\delta(\mathbf r_{12})\)</span> by <span class="math inline">\(1\times10^{-9}\)</span>, relative errors of 2 and 1 parts in <span class="math inline">\(10^8\)</span>. The standard remedy is to replace the point value by a global operator with the same expectation value for the exact eigenstate, as done for example by <span class="citation" data-cites="fang2023">Fang et al. (<a href="../references.html#ref-fang2023" role="doc-biblioref">2023</a>)</span>, which restores second-order accuracy. The Fock and cusp analysis of <a href="wavefunctions.html" class="quarto-xref"><span>Chapter 8</span></a> shows where the remaining error sits: in the first element along each axis, where the Radau polynomial must reproduce the cusp from the weak form alone.</p>
+</section>
+<section id="sec-eigen-mass" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="sec-eigen-mass"><span class="header-section-number">7.3</span> Finite nuclear mass</h2>
+<p>Finite nuclear mass costs nothing extra. Only the inverse masses in the metric <span class="math inline">\(C_q\)</span> change (<a href="hamiltonian.html#eq-internal-hamiltonian" class="quarto-xref">Eq.&nbsp;<span>1.3</span></a>), and with them the moments of <a href="elements.html#eq-moments" class="quarto-xref">Eq.&nbsp;<span>5.5</span></a>; the mesh, the quadrature and the solver stay the same. For <span class="math inline">\(^4\)</span>He with <span class="math inline">\(M=7294.299508\,m_e\)</span>, the best mesh gives</p>
+<p><span class="math display">\[
+E(^4\text{He}) = -2.903\,304\,557\,727\,88, \qquad E_\text{ref} = -2.903\,304\,557\,727\,94,
+\]</span></p>
+<p>where the reference is from <span class="citation" data-cites="korobov2001">Korobov and Yelkhovsky (<a href="../references.html#ref-korobov2001" role="doc-biblioref">2001</a>)</span>. The error, <span class="math inline">\(5.9\times10^{-14}\)</span>, is the same as for <span class="math inline">\(M=\infty\)</span>. The total mass shift is <span class="math inline">\(4.198\,193\times10^{-4}\,E_\mathrm h\)</span>. Of that, the normal mass shift <span class="math inline">\(-E_\infty/(M+1)\)</span> accounts for <span class="math inline">\(3.980\,268\times10^{-4}\)</span>. The rest, <span class="math inline">\(2.179\times10^{-5}\)</span>, is the specific mass shift from the mass polarization term of <a href="hamiltonian.html#eq-mass-polarization" class="quarto-xref">Eq.&nbsp;<span>1.4</span></a>. It is positive because <span class="math inline">\(\langle\mathbf p_1\cdot\mathbf p_2\rangle&gt;0\)</span> in the ground state: the electrons tend to sit on opposite sides of the nucleus. The test suite checks the shift to <span class="math inline">\(2\times10^{-7}\)</span> on a small mesh.</p>
+<p>The calculation is non-perturbative in <span class="math inline">\(1/M\)</span>. The same code with <span class="math inline">\(M=m\)</span> treats the positronium negative ion in <a href="#sec-eigen-others" class="quarto-xref"><span>Section 7.8</span></a>, where no Born–Oppenheimer-like separation exists at all.</p>
+</section>
+<section id="sec-eigen-grading" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="sec-eigen-grading"><span class="header-section-number">7.4</span> Grading toward the corner</h2>
+<p><a href="#fig-eigen-convergence" class="quarto-xref">Figure&nbsp;<span>7.1</span></a> shows the ground-state error as the degree <span class="math inline">\(p\)</span> is raised on three families of meshes. All three have the same elements of size 1 bohr and larger: <span class="math inline">\(u\)</span> <span class="math inline">\((0,1,3,8)\)</span> and <span class="math inline">\(v\)</span> <span class="math inline">\((0,1,3,7,14)\)</span>. The graded families replace the first element of both lines by one or two geometric levels (<a href="elements.html#eq-geometric-mesh" class="quarto-xref">Eq.&nbsp;<span>5.3</span></a>) with <span class="math inline">\(\sigma=0.2\)</span>. The degree drops by 2 per level toward zero, with a minimum of 3.</p>
+<div id="fig-eigen-convergence" class="theme-illustration quarto-float quarto-figure quarto-figure-center anchored" alt="Left: error on a log scale against degree 4 to 13. The three curves coincide down to 1e-10; below that the ungraded curve bends and flattens near 5e-13, while the graded curves continue straight to 4e-14. Right: the same data against the cube root of unknowns; the graded curves are shifted right but stay straight.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-eigen-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/eigen-convergence.svg" class="theme-illustration img-fluid figure-img" style="width:100.0%" alt="Left: error on a log scale against degree 4 to 13. The three curves coincide down to 1e-10; below that the ungraded curve bends and flattens near 5e-13, while the graded curves continue straight to 4e-14. Right: the same data against the cube root of unknowns; the graded curves are shifted right but stay straight.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eigen-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.1: Ground-state energy error against the degree (left) and against the cube root of the number of unknowns (right), for meshes with 0, 1, and 2 levels of geometric grading toward the corner. On the right, a straight line means exponential convergence in the degree. The star is the best mesh of <a href="#tbl-eigen-ground" class="quarto-xref">Table&nbsp;<span>7.2</span></a>, which uses a smaller first element on the <span class="math inline">\(v\)</span> line only.
+</figcaption>
+</figure>
+</div>
+<p>Down to <span class="math inline">\(10^{-10}\)</span> the three curves coincide. The error falls by a factor of 15 to 25 per degree, at a rate set by the smooth part of the wavefunction in the large elements. Below <span class="math inline">\(10^{-10}\)</span> the ungraded curve bends. The factors per degree drop to 7, 4 and 3.3 at <span class="math inline">\(p=11\)</span>, 12 and 13. This is the behavior predicted in <a href="coalescences.html#sec-fock" class="quarto-xref"><span>Section 2.2</span></a>: once the smooth part has converged, an element of fixed size around the logarithm converges only algebraically in the degree. The only non-analytic point of <span class="math inline">\(F\)</span> in the closed octant is the corner <span class="citation" data-cites="fournais2009">(<a href="../references.html#ref-fournais2009" role="doc-biblioref">Fournais et al. 2009</a>)</span>, and the Radau elements handle the axes, so the bend is the Fock logarithm. One level of grading restores the exponential rate, with factors of 20 to 32 per degree all the way down. It reaches <span class="math inline">\(3.8\times10^{-14}\)</span> at <span class="math inline">\(p=12\)</span> with 78 706 unknowns, the smallest error in this chapter. A second level gives the same energies. It would pay off only below <span class="math inline">\(10^{-15}\)</span>, beyond double precision.</p>
+<p>The right panel shows the cost. Above <span class="math inline">\(10^{-12}\)</span> the ungraded mesh needs fewer unknowns for the same error, because every level of grading multiplies through the tensor product. The graded mesh wins only where the ungraded one stalls. The best mesh of <a href="#tbl-eigen-ground" class="quarto-xref">Table&nbsp;<span>7.2</span></a> compromises: one small element of <span class="math inline">\(\tfrac14\)</span> bohr on the <span class="math inline">\(v\)</span> line and a higher degree on an ungraded <span class="math inline">\(u\)</span> line.</p>
+<p>At moderate accuracy the energy does not notice the corner at all. <a href="#tbl-eigen-corner" class="quarto-xref">Table&nbsp;<span>7.4</span></a> shows the ground-state energy at degree 8 with 0 to 3 geometric levels of refinement toward the corner, <span class="math inline">\(\sigma=0.2\)</span>, on both lines. The first level lowers the error from <span class="math inline">\(1.58\times10^{-8}\)</span> to <span class="math inline">\(1.49\times10^{-8}\)</span>. Further levels change it by less than <span class="math inline">\(2\times10^{-13}\)</span>. At this degree the error comes from the large elements.</p>
+<div id="tbl-eigen-corner" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.4: Geometric grading toward the triple coalescence at degree 8. The last column is the largest eigenvalue of <span class="math inline">\(\mathsf M^{-1}\mathsf A\)</span> with the nodal mass of <a href="#sec-eigen-nodal" class="quarto-xref"><span>Section 7.5</span></a>.
+</figcaption>
+<div aria-describedby="tbl-eigen-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Levels</th>
+<th style="text-align: right;">Smallest element (bohr)</th>
+<th style="text-align: right;">Unknowns</th>
+<th style="text-align: right;"><span class="math inline">\(E-E_\text{ref}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\lambda_\text{max}\)</span> (nodal)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">12 672</td>
+<td style="text-align: right;"><span class="math inline">\(1.58\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.5\times10^{3}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">22 230</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.2\times10^{4}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">30 702</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.5\times10^{5}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">38 295</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.7\times10^{6}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The wavefunction is a different matter. <a href="#fig-eigen-corner" class="quarto-xref">Figure&nbsp;<span>7.2</span></a> subtracts the constant and linear Fock terms from the computed <span class="math inline">\(F\)</span> along the ray <span class="math inline">\(u=0\)</span>, <span class="math inline">\(v=w\)</span>. That is the collinear configuration with the nucleus between the electrons. What remains is divided by <span class="math inline">\(\varrho^2\)</span>. According to <a href="coalescences.html#eq-fock-log" class="quarto-xref">Eq.&nbsp;<span>2.6</span></a>, that quotient should be a straight line in <span class="math inline">\(\log\varrho\)</span> with slope <span class="math inline">\(c\,h\)</span>, where <span class="math inline">\(h=1\)</span> is the angular factor on this ray. On the ungraded mesh the computed quotient leaves the line below <span class="math inline">\(\varrho\approx0.05\)</span> and diverges. Each level of grading moves the point of departure inward by roughly the factor <span class="math inline">\(\sigma\)</span>. With three levels the logarithm is followed down to <span class="math inline">\(\varrho\approx10^{-3}\)</span>, and the fitted slope between <span class="math inline">\(10^{-3}\)</span> and <span class="math inline">\(10^{-1}\)</span> is <span class="math inline">\(0.22\)</span>, against the exact <span class="math inline">\(c\,h=0.242\)</span>. Grading therefore pays off twice: for the energy below <span class="math inline">\(10^{-11}\)</span>, and for local quantities near the corner at any accuracy, such as the triple-coalescence behavior that matters for double ionization (<a href="phenomena.html#sec-phenomena-2pdi" class="quarto-xref"><span>Section 10.2</span></a>).</p>
+<div id="fig-eigen-corner" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-eigen-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/eigen-corner.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eigen-corner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.2: The second-order Fock residual of the ground state along the collinear ray <span class="math inline">\(u=0\)</span>, <span class="math inline">\(v=w\)</span>, for 0 to 3 levels of corner grading at degree 8. The dashed line has the exact logarithmic slope of <a href="coalescences.html#eq-fock-log" class="quarto-xref">Eq.&nbsp;<span>2.6</span></a> and passes through the three-level curve at <span class="math inline">\(\varrho=0.05\)</span>.
+</figcaption>
+</figure>
+</div>
+<p>The price is in the last column of <a href="#tbl-eigen-corner" class="quarto-xref">Table&nbsp;<span>7.4</span></a>. The largest eigenvalue grows by about an order of magnitude per level. The shift-invert solver does not care. An explicit propagator, whose time step is bounded by <span class="math inline">\(\lambda_\text{max}^{-1/2}\)</span>, does (<a href="laser.html#sec-laser-stiffness" class="quarto-xref"><span>Section 9.7</span></a>).</p>
+</section>
+<section id="sec-eigen-nodal" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="sec-eigen-nodal"><span class="header-section-number">7.5</span> A diagonal mass matrix</h2>
+<p>With Gauss–Lobatto–Radau nodes and the same points as quadrature, the mass matrix becomes diagonal (<a href="elements.html#eq-nodal-mass" class="quarto-xref">Eq.&nbsp;<span>5.8</span></a>). That quadrature is no longer exact for the mass integrand, so the energy loses its guarantee as an upper bound. <a href="#tbl-eigen-corner" class="quarto-xref">Table&nbsp;<span>7.4</span></a>’s meshes give the comparison:</p>
+<div id="tbl-eigen-nodal" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-nodal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.5: Ground-state energy error with the exact and the nodal mass matrix, degree 8.
+</figcaption>
+<div aria-describedby="tbl-eigen-nodal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Levels</th>
+<th style="text-align: right;">Exact mass</th>
+<th style="text-align: right;">Nodal mass</th>
+<th style="text-align: right;">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><span class="math inline">\(1.58\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.23\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-3.6\times10^{-9}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.18\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-3.1\times10^{-9}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.18\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-3.1\times10^{-9}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(1.49\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.18\times10^{-8}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-3.1\times10^{-9}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Underintegrating the mass lowers the energy by a few times <span class="math inline">\(10^{-9}\)</span>, about a fifth of the discretization error, and the result stays above the exact value here. The perturbation converges at the same spectral rate as the discretization itself. For time propagation the diagonal mass is what makes explicit and exponential integrators cheap, so this is the trade worth making there. For eigenvalues, the exact mass is the better choice, because it keeps the bound.</p>
+</section>
+<section id="sec-eigen-excited" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="sec-eigen-excited"><span class="header-section-number">7.6</span> Excited states</h2>
+<p>Excited states need room. The outer electron of a <span class="math inline">\(1s\,ns\)</span> state has <span class="math inline">\(\langle r\rangle\approx\tfrac32n^2\)</span> bohr and a tail several times longer, so the <span class="math inline">\(v\)</span> line must extend much further than for the ground state. The <span class="math inline">\(u\)</span> line does not, because <span class="math inline">\(u\le\min(r_1,r_2)\)</span> follows the inner electron (<a href="perimetric.html#sec-octant" class="quarto-xref"><span>Section 4.1</span></a>). The S states use the <span class="math inline">\(u\)</span> line <span class="math inline">\((0,1,3,8,14)\)</span> with degrees <span class="math inline">\((10,10,10,8)\)</span> and the <span class="math inline">\(v\)</span> line <span class="math inline">\((0,\tfrac12,2,5,10,18,30,45,64)\)</span> with degrees <span class="math inline">\((6,8,\dots,8)\)</span>. That gives 74 214 unknowns for the singlets and 71 858 for the triplets. One shift-invert run gives the lowest four singlets or three triplets at once. The P states, with two channels <span class="math inline">\(l=0,1\)</span> in <a href="perimetric.html#eq-natural-parity" class="quarto-xref">Eq.&nbsp;<span>4.11</span></a>, use the smaller mesh <span class="math inline">\(u\)</span>: <span class="math inline">\((0,1,3,7,12)\)</span>, degrees <span class="math inline">\((7,7,6,4)\)</span>; <span class="math inline">\(v\)</span>: <span class="math inline">\((0,\tfrac12,2,5,10,18,30,48)\)</span>, degrees <span class="math inline">\((6,8,\dots,8)\)</span>. That gives 69 984 unknowns.</p>
+<div id="tbl-eigen-excited" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-excited-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.6: Bound states of helium with a clamped nucleus, <span class="math inline">\(J\le1\)</span>. Reference values from <span class="citation" data-cites="aznabaev2018">Aznabaev et al. (<a href="../references.html#ref-aznabaev2018" role="doc-biblioref">2018</a>)</span>. Colored: the digits from the first that differs from the reference.
+</figcaption>
+<div aria-describedby="tbl-eigen-excited-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">State</th>
+<th style="text-align: right;"><span class="math inline">\(E\)</span>, this work</th>
+<th style="text-align: right;"><span class="math inline">\(E_\text{ref}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(E-E_\text{ref}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.903\,724\,37\class{digits-differ}{\mathbf{6\,42}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.903\,724\,377\,03\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(6.1\times10^{-10}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.145\,974\,04\class{digits-differ}{\mathbf{5\,80}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.145\,974\,046\,05\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.5\times10^{-10}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(3\,^1S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.061\,271\,989\,\class{digits-differ}{\mathbf{55}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.061\,271\,989\,74\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.9\times10^{-10}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(4\,^1S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.033\,586\,\class{digits-differ}{\mathbf{594}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.033\,586\,717\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.2\times10^{-7}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^3S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.175\,229\,37\class{digits-differ}{\mathbf{7\,99}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.175\,229\,378\,24\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.5\times10^{-10}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(3\,^3S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.068\,689\,067\,\class{digits-differ}{\mathbf{28}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.068\,689\,067\,47\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.9\times10^{-10}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(4\,^3S\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.036\,512\,0\class{digits-differ}{\mathbf{57}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.036\,512\,083\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.7\times10^{-8}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^1P\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.123\,84\class{digits-differ}{\mathbf{2\,989}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.123\,843\,086\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(9.8\times10^{-8}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(3\,^1P\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.055\,146\,\class{digits-differ}{\mathbf{298}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.055\,146\,362\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(6.4\times10^{-8}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^3P\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.133\,164\,1\class{digits-differ}{\mathbf{15}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.133\,164\,191\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(7.6\times10^{-8}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(3\,^3P\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.058\,081\,0\class{digits-differ}{\mathbf{35}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2.058\,081\,084\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5.0\times10^{-8}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Every error in <a href="#tbl-eigen-excited" class="quarto-xref">Table&nbsp;<span>7.6</span></a> is positive. That is the Hylleraas–Undheim theorem at work: the <span class="math inline">\(k\)</span>-th eigenvalue of each symmetry is an upper bound to the <span class="math inline">\(k\)</span>-th exact one. For <span class="math inline">\(n=2,3\)</span> the S states are accurate to <span class="math inline">\(2\times10^{-10}\)</span> with a single mesh. The <span class="math inline">\(n=4\)</span> states are worse by two to three orders of magnitude. Their outer lobe lies in elements 12 to 19 bohr wide at degree 8, where it is under-resolved. The P states use a coarser mesh, chosen to keep the two-channel factorization within memory, and are accurate to about <span class="math inline">\(10^{-7}\)</span>. <a href="#sec-eigen-oscillator" class="quarto-xref"><span>Section 7.7</span></a> tests how far that limits the transition properties.</p>
+<p>The triplets need no separate code. The exchange-antisymmetric basis of <a href="elements.html#eq-exchange-basis" class="quarto-xref">Eq.&nbsp;<span>5.2</span></a> removes the diagonal <span class="math inline">\(v=w\)</span> from the node set, and everything else is the same.</p>
+</section>
+<section id="sec-eigen-oscillator" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="sec-eigen-oscillator"><span class="header-section-number">7.7</span> Oscillator strengths</h2>
+<p>Transition strengths test the wavefunctions at larger distances than the energy does. In the length gauge the dipole operator weights the coordinates linearly, and its error is first order in the error of the states. For a transition from an S state to a P state,</p>
+<p><span class="math display">\[
+f = 2\,\Delta E\,\bigl|\langle P, M_J{=}0\,|\,z_1+z_2\,|\,S\rangle\bigr|^2 .
+\]</span></p>
+<p>The matrix element is again an exact quadrature of polynomials in the perimetric coordinates (<a href="laser.html#eq-dipole-reduced" class="quarto-xref">Eq.&nbsp;<span>9.6</span></a>). The test computes the S and P states on a common mesh: the P-state mesh of <a href="#sec-eigen-excited" class="quarto-xref"><span>Section 7.6</span></a>. It then refines that mesh in two ways: two more elements at the outer end of the <span class="math inline">\(v\)</span> line, and one degree more on the <span class="math inline">\(u\)</span> line.</p>
+<div id="tbl-eigen-oscillator" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-oscillator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.7: Length-gauge oscillator strengths. Colored: the digits from the first that differs from the reference. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 (<span class="math inline">\(v\)</span>) and 81 648 (<span class="math inline">\(u\)</span>). References: <span class="citation" data-cites="sims2026">Sims et al. (<a href="../references.html#ref-sims2026" role="doc-biblioref">2026</a>)</span> for the singlets, the extrapolated value of <span class="citation" data-cites="zhang2015">Zhang et al. (<a href="../references.html#ref-zhang2015" role="doc-biblioref">2015</a>)</span> for the triplet.
+</figcaption>
+<div aria-describedby="tbl-eigen-oscillator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Transition</th>
+<th style="text-align: right;">Base mesh</th>
+<th style="text-align: right;"><span class="math inline">\(v\)</span> refined</th>
+<th style="text-align: right;"><span class="math inline">\(u\)</span> refined</th>
+<th style="text-align: right;">Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">54</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">54</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">69</span></td>
+<td style="text-align: right;">0.276 164 70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\to3\,^1P\)</span></td>
+<td style="text-align: right;">0.073 43<span class="digits-differ">5 17</span></td>
+<td style="text-align: right;">0.073 434 <span class="digits-differ">86</span></td>
+<td style="text-align: right;">0.073 43<span class="digits-differ">5 21</span></td>
+<td style="text-align: right;">0.073 434 90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.376 440 <span class="digits-differ">98</span></td>
+<td style="text-align: right;">0.376 440 <span class="digits-differ">98</span></td>
+<td style="text-align: right;">0.376 440 <span class="digits-differ">37</span></td>
+<td style="text-align: right;">0.376 440 29</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\to3\,^1P\)</span></td>
+<td style="text-align: right;">0.151 34<span class="digits-differ">2 10</span></td>
+<td style="text-align: right;">0.151 341 <span class="digits-differ">47</span></td>
+<td style="text-align: right;">0.151 34<span class="digits-differ">2 26</span></td>
+<td style="text-align: right;">0.151 341 67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^3S\to2\,^3P\)</span></td>
+<td style="text-align: right;">0.539 086 <span class="digits-differ">71</span></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.539 086 4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On the base mesh every value agrees with the reference to within <span class="math inline">\(7\times10^{-7}\)</span>, consistent with the P-state energies. The two refinements act where expected, and each moves the values it affects toward the reference. The <span class="math inline">\(v\)</span> refinement changes only the transitions to <span class="math inline">\(3\,^1P\)</span>, whose outer lobe reaches the end of the line. It brings <span class="math inline">\(1\,^1S\to3\,^1P\)</span> to within <span class="math inline">\(4\times10^{-8}\)</span> of the reference. The <span class="math inline">\(u\)</span> refinement improves the inner electron and brings <span class="math inline">\(1\,^1S\to2\,^1P\)</span> to within <span class="math inline">\(2\times10^{-8}\)</span> and <span class="math inline">\(2\,^1S\to2\,^1P\)</span> to within <span class="math inline">\(8\times10^{-8}\)</span>. The triplet transition agrees with the extrapolated reference to <span class="math inline">\(3\times10^{-7}\)</span>. Achieving more digits would require the two-channel P states at the accuracy of the S states, that is, a factorization that does not hold a dense block for each <span class="math inline">\(u\)</span> element. That is a matter of solver engineering, not of the discretization.</p>
+<p>The velocity gauge replaces <span class="math inline">\(\mathbf r\)</span> by <span class="math inline">\(-\nabla_{\mathbf r}/\bigl(\mu_r(E_P-E_S)\bigr)\)</span> (<a href="laser.html#eq-dipole-velocity" class="quarto-xref">Eq.&nbsp;<span>9.7</span></a>). It weights the wavefunctions through their derivatives, so it emphasizes intermediate distances and the outer tail less than the length gauge does. For exact states the two gauges agree, and their difference is a check that needs no reference. <a href="#tbl-eigen-oscillator-velocity" class="quarto-xref">Table&nbsp;<span>7.8</span></a> repeats the calculation in the velocity gauge on the same states.</p>
+<div id="tbl-eigen-oscillator-velocity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-oscillator-velocity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.8: Velocity-gauge oscillator strengths, from the states of <a href="#tbl-eigen-oscillator" class="quarto-xref">Table&nbsp;<span>7.7</span></a>. Colored: the digits from the first that differs from the reference.
+</figcaption>
+<div aria-describedby="tbl-eigen-oscillator-velocity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Transition</th>
+<th style="text-align: right;">Base mesh</th>
+<th style="text-align: right;"><span class="math inline">\(v\)</span> refined</th>
+<th style="text-align: right;"><span class="math inline">\(u\)</span> refined</th>
+<th style="text-align: right;">Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">20</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">20</span></td>
+<td style="text-align: right;">0.276 164 <span class="digits-differ">67</span></td>
+<td style="text-align: right;">0.276 164 70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\to3\,^1P\)</span></td>
+<td style="text-align: right;">0.073 43<span class="digits-differ">5 07</span></td>
+<td style="text-align: right;">0.073 434 <span class="digits-differ">76</span></td>
+<td style="text-align: right;">0.073 43<span class="digits-differ">5 20</span></td>
+<td style="text-align: right;">0.073 434 90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.376 4<span class="digits-differ">39 35</span></td>
+<td style="text-align: right;">0.376 4<span class="digits-differ">39 35</span></td>
+<td style="text-align: right;">0.376 440 <span class="digits-differ">17</span></td>
+<td style="text-align: right;">0.376 440 29</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\to3\,^1P\)</span></td>
+<td style="text-align: right;">0.151 34<span class="digits-differ">2 05</span></td>
+<td style="text-align: right;">0.151 341 <span class="digits-differ">42</span></td>
+<td style="text-align: right;">0.151 34<span class="digits-differ">2 27</span></td>
+<td style="text-align: right;">0.151 341 67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^3S\to2\,^3P\)</span></td>
+<td style="text-align: right;">0.539 08<span class="digits-differ">5 06</span></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">0.539 086 4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On the base mesh the two gauges agree to <span class="math inline">\(4\times10^{-6}\)</span> relative, and the velocity values lie within <span class="math inline">\(1.3\times10^{-6}\)</span> of the references. The velocity gauge is slightly less accurate here, as expected for derivatives of the same states. The <span class="math inline">\(u\)</span> refinement improves both gauges and brings them together to <span class="math inline">\(5\times10^{-7}\)</span>; it brings <span class="math inline">\(1\,^1S\to2\,^1P\)</span> in the velocity gauge to within <span class="math inline">\(3\times10^{-8}\)</span> of the reference. The <span class="math inline">\(v\)</span> refinement acts on the transitions to <span class="math inline">\(3\,^1P\)</span> in the same way in both gauges.</p>
+</section>
+<section id="sec-eigen-others" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="sec-eigen-others"><span class="header-section-number">7.8</span> Other two-electron systems</h2>
+<p>Nothing in the method is specific to <span class="math inline">\(Z=2\)</span> or to a heavy nucleus. <a href="#tbl-eigen-others" class="quarto-xref">Table&nbsp;<span>7.9</span></a> shows three other systems, each with the mesh scaled to its own length scale.</p>
+<div id="tbl-eigen-others" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eigen-others-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.9: Other two-electron systems. Colored: the digits from the first that differs from the reference. References: <span class="citation" data-cites="nakashima2007">Nakashima and Nakatsuji (<a href="../references.html#ref-nakashima2007" role="doc-biblioref">2007</a>)</span> for H<span class="math inline">\(^-\)</span> and Li<span class="math inline">\(^+\)</span>, <span class="citation" data-cites="frolov2007">Frolov (<a href="../references.html#ref-frolov2007" role="doc-biblioref">2007</a>)</span> for Ps<span class="math inline">\(^-\)</span>.
+</figcaption>
+<div aria-describedby="tbl-eigen-others-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">System</th>
+<th style="text-align: right;"><span class="math inline">\(Z\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(M\)</span></th>
+<th style="text-align: right;">Unknowns</th>
+<th style="text-align: right;"><span class="math inline">\(E\)</span>, this work</th>
+<th style="text-align: right;"><span class="math inline">\(E_\text{ref}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(E-E_\text{ref}\)</span></th>
+<th style="text-align: right;">Virial ratio <span class="math inline">\(-2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">H<span class="math inline">\(^-\)</span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(\infty\)</span></td>
+<td style="text-align: right;">66 402</td>
+<td style="text-align: right;"><span class="math inline">\(-0.527\,751\,01\class{digits-differ}{\mathbf{5\,8}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-0.527\,751\,016\,5\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(7.7\times10^{-10}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3.7\times10^{-9}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Li<span class="math inline">\(^+\)</span></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(\infty\)</span></td>
+<td style="text-align: right;">53 460</td>
+<td style="text-align: right;"><span class="math inline">\(-7.279\,913\,412\,669\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-7.279\,913\,412\,669\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4.7\times10^{-13}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.6\times10^{-13}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ps<span class="math inline">\(^-\)</span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(m_e\)</span></td>
+<td style="text-align: right;">44 550</td>
+<td style="text-align: right;"><span class="math inline">\(-0.262\,005\,070\,\class{digits-differ}{\mathbf{0}}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-0.262\,005\,070\,2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.5\times10^{-10}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-1.6\times10^{-8}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Li<span class="math inline">\(^+\)</span></strong> is more compact than helium. The best helium mesh scaled by <span class="math inline">\(2/3\)</span>, with degree 12 instead of 14 on the <span class="math inline">\(u\)</span> line, gives an error of <span class="math inline">\(6\times10^{-14}\)</span> relative to the energy, close to the helium result.</li>
+<li><strong>H<span class="math inline">\(^-\)</span></strong> has a single bound state, and its outer electron is held by polarization alone. It decays slowly, with <span class="math inline">\(\sqrt{2\times0.0277}=0.24\)</span> per bohr, so the <span class="math inline">\(v\)</span> line runs to 64 bohr. The energy is good to <span class="math inline">\(8\times10^{-10}\)</span>. The virial ratio is less accurate than the energy because the Dirichlet condition at the end of the line breaks scale invariance.</li>
+<li><strong>Ps<span class="math inline">\(^-\)</span></strong> is the extreme case: two electrons and a positron with equal masses. There is no heavy particle, the “nucleus” moves as much as the electrons, and the mass polarization term is as large as the kinetic energy. In the Jacobi coordinates of <a href="hamiltonian.html#eq-jacobi" class="quarto-xref">Eq.&nbsp;<span>1.2</span></a> it is just another choice of <span class="math inline">\(\mu_r\)</span>, and the code runs unchanged. The cusp at the positron is now <span class="math inline">\(-Z\mu_{eN}=-\tfrac12\)</span>. It comes out of the weak form like every other cusp, with no change to the method.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-aznabaev2018" class="csl-entry" role="listitem">
+Aznabaev, D. T., A. K. Bekbaev, and Vladimir I. Korobov. 2018. <span>“Nonrelativistic Energy Levels of Helium Atoms.”</span> <em>Physical Review A</em> 98: 012510. <a href="https://doi.org/10.1103/PhysRevA.98.012510">https://doi.org/10.1103/PhysRevA.98.012510</a>.
+</div>
+<div id="ref-fang2023" class="csl-entry" role="listitem">
+Fang, Hao, Yong-Hui Zhang, Pei-Pei Zhang, and Ting-Yun Shi. 2023. <span>“Application of the Correlated <span>B</span>-Spline Basis Functions to the Leading Relativistic and <span>QED</span> Corrections of Helium.”</span> <em>Physical Review A</em> 108: 062818. <a href="https://doi.org/10.1103/PhysRevA.108.062818">https://doi.org/10.1103/PhysRevA.108.062818</a>.
+</div>
+<div id="ref-fournais2009" class="csl-entry" role="listitem">
+Fournais, Søren, Maria Hoffmann-Ostenhof, Thomas Hoffmann-Ostenhof, and Thomas Østergaard Sørensen. 2009. <span>“Analytic Structure of Many-Body <span>Coulombic</span> Wave Functions.”</span> <em>Communications in Mathematical Physics</em> 289 (1): 291–310. <a href="https://doi.org/10.1007/s00220-008-0664-5">https://doi.org/10.1007/s00220-008-0664-5</a>.
+</div>
+<div id="ref-frolov2007" class="csl-entry" role="listitem">
+Frolov, Alexei M. 2007. <span>“Highly Accurate Evaluation of the Singular Properties for the Positronium and Hydrogen Negative Ions.”</span> <em>Journal of Physics A</em> 40: 6175–81. <a href="https://doi.org/10.1088/1751-8113/40/23/011">https://doi.org/10.1088/1751-8113/40/23/011</a>.
+</div>
+<div id="ref-korobov2001" class="csl-entry" role="listitem">
+Korobov, Vladimir, and Alexander Yelkhovsky. 2001. <span>“Ionization Potential of the Helium Atom.”</span> <em>Physical Review Letters</em> 87: 193003. <a href="https://doi.org/10.1103/PhysRevLett.87.193003">https://doi.org/10.1103/PhysRevLett.87.193003</a>.
+</div>
+<div id="ref-nakashima2007" class="csl-entry" role="listitem">
+Nakashima, Hiroyuki, and Hiroshi Nakatsuji. 2007. <span>“Solving the <span>Schrödinger</span> Equation for Helium Atom and Its Isoelectronic Ions with the Free Iterative Complement Interaction (<span>ICI</span>) Method.”</span> <em>The Journal of Chemical Physics</em> 127: 224104. <a href="https://doi.org/10.1063/1.2801981">https://doi.org/10.1063/1.2801981</a>.
+</div>
+<div id="ref-puchalski2023" class="csl-entry" role="listitem">
+Puchalski, Mariusz, Michał Lesiuk, and Bogumił Jeziorski. 2023. <span>“Relativistic Treatment of the Diamagnetic Susceptibility of Helium.”</span> <em>Physical Review A</em> 108: 042812. <a href="https://doi.org/10.1103/PhysRevA.108.042812">https://doi.org/10.1103/PhysRevA.108.042812</a>.
+</div>
+<div id="ref-schwartz2006" class="csl-entry" role="listitem">
+Schwartz, Charles. 2006. <span>“Experiment and Theory in Computations of the <span>He</span> Atom Ground State.”</span> <em>International Journal of Modern Physics E</em> 15: 877–88. <a href="https://doi.org/10.1142/S0218301306004648">https://doi.org/10.1142/S0218301306004648</a>.
+</div>
+<div id="ref-sims2026" class="csl-entry" role="listitem">
+Sims, James S., Bholanath Padhy, and María Belén Ruiz. 2026. <span>“Exponentially Correlated <span>Hylleraas</span>–Configuration Interaction Studies of Atomic Systems—<span>IV</span>: Energies for the Five Lowest <span class="math inline">\(^1S\)</span> and <span class="math inline">\(^1P\)</span> States of <span>He</span> and Oscillator Strengths, Including Bounds, for Their Allowed Transitions.”</span> <em>Atoms</em> 14: 80. <a href="https://doi.org/10.3390/atoms14100080">https://doi.org/10.3390/atoms14100080</a>.
+</div>
+<div id="ref-zhang2015" class="csl-entry" role="listitem">
+Zhang, Yong-Hui, Li-Yan Tang, Xian-Zhou Zhang, and Ting-Yun Shi. 2015. <span>“Dynamic Dipole Polarizabilities for the Low-Lying Triplet States of Helium.”</span> <em>Physical Review A</em> 92: 012515. <a href="https://doi.org/10.1103/PhysRevA.92.012515">https://doi.org/10.1103/PhysRevA.92.012515</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/rotations.html" class="pagination-link" aria-label="The full wavefunction: rotations">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/wavefunctions.html" class="pagination-link" aria-label="The correlated wavefunction">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">The correlated wavefunction</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

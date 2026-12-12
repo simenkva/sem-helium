@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Perimetric coordinates – Spectral Elements for Helium in Perimetric Coordinates</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/elements.html" rel="next">
+<link href="../chapters/hylleraas.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-58424e5a694c292486519d267f79a899.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+  window.MathJax = {
+    output: {
+      font: 'mathjax-stix2'
+    },
+    chtml: {
+      matchFontHeight: false
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml-nofont.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/perimetric.html">Spectral elements</a></li><li class="breadcrumb-item"><a href="../chapters/perimetric.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Spectral Elements for Helium in Perimetric Coordinates</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">The physical problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hamiltonian.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The helium atom</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/coalescences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Where particles meet</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Hylleraas</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hylleraas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hylleraas and the ground state of helium</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Spectral elements</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/perimetric.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/elements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Tensor-product spectral elements</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/rotations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Eigenstates</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/eigenstates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wavefunctions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">The correlated wavefunction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Helium in intense fields</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/laser.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Helium in a laser field</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/phenomena.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Target phenomena</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-octant" id="toc-sec-octant" class="nav-link active" data-scroll-target="#sec-octant"><span class="header-section-number">4.1</span> The triangle as an octant</a></li>
+  <li><a href="#sec-volume" id="toc-sec-volume" class="nav-link" data-scroll-target="#sec-volume"><span class="header-section-number">4.2</span> Volume element</a></li>
+  <li><a href="#sec-weak-form" id="toc-sec-weak-form" class="nav-link" data-scroll-target="#sec-weak-form"><span class="header-section-number">4.3</span> The weak form for S states</a>
+  <ul class="collapse">
+  <li><a href="#kinetic-energy-in-the-distances" id="toc-kinetic-energy-in-the-distances" class="nav-link" data-scroll-target="#kinetic-energy-in-the-distances"><span class="header-section-number">4.3.1</span> Kinetic energy in the distances</a></li>
+  <li><a href="#change-to-perimetric-coordinates" id="toc-change-to-perimetric-coordinates" class="nav-link" data-scroll-target="#change-to-perimetric-coordinates"><span class="header-section-number">4.3.2</span> Change to perimetric coordinates</a></li>
+  <li><a href="#the-variational-problem" id="toc-the-variational-problem" class="nav-link" data-scroll-target="#the-variational-problem"><span class="header-section-number">4.3.3</span> The variational problem</a></li>
+  </ul></li>
+  <li><a href="#sec-natural-cusp" id="toc-sec-natural-cusp" class="nav-link" data-scroll-target="#sec-natural-cusp"><span class="header-section-number">4.4</span> Cusps without conditions</a></li>
+  <li><a href="#sec-natural-parity" id="toc-sec-natural-parity" class="nav-link" data-scroll-target="#sec-natural-parity"><span class="header-section-number">4.5</span> States with angular momentum</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/perimetric.html">Spectral elements</a></li><li class="breadcrumb-item"><a href="../chapters/perimetric.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-perimetric" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This chapter turns the Schrödinger equation of <a href="hamiltonian.html" class="quarto-xref"><span>Chapter 1</span></a> into a variational problem on an octant. The coordinates are those of Pekeris <span class="citation" data-cites="pekeris1958">(<a href="../references.html#ref-pekeris1958" role="doc-biblioref">Pekeris 1958</a>)</span>, here used for local rather than global functions. The result is a weak form whose every coefficient is a polynomial of degree at most two in each coordinate, with no Coulomb singularity left to integrate.</p>
+<section id="sec-octant" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-octant"><span class="header-section-number">4.1</span> The triangle as an octant</h2>
+<p>The three distances <span class="math inline">\(r_1,r_2,r_{12}\)</span> are the sides of a triangle, so they obey three triangle inequalities. The <strong>perimetric coordinates</strong> are the three combinations that these inequalities make nonnegative:</p>
+<p><span id="eq-perimetric"><span class="math display">\[
+u=\tfrac12(r_1+r_2-r_{12}),\qquad
+v=\tfrac12(r_{12}+r_2-r_1),\qquad
+w=\tfrac12(r_{12}+r_1-r_2),
+\tag{4.1}\]</span></span></p>
+<p>with the inverse</p>
+<p><span id="eq-perimetric-inverse"><span class="math display">\[
+r_{12}=v+w,\qquad r_1=u+w,\qquad r_2=u+v .
+\tag{4.2}\]</span></span></p>
+<p>Every triangle corresponds to exactly one point with <span class="math inline">\(u,v,w\ge0\)</span>, and every such point is a triangle. Unlike Hylleraas’s <span class="math inline">\(s,t,r_{12}\)</span>, the coordinates vary independently over <span class="math inline">\([0,\infty)\)</span>, so a tensor product of one-dimensional meshes covers the domain exactly. Geometrically, <span class="math inline">\(u\)</span>, <span class="math inline">\(v\)</span>, and <span class="math inline">\(w\)</span> are the distances from the vertices of the triangle (nucleus, electron 2, electron 1) to the points where the incircle touches the sides.</p>
+<div id="fig-octant" class="theme-illustration quarto-float quarto-figure quarto-figure-center anchored" alt="A three-dimensional octant with axes u, v, w. The u axis is labeled r12 = 0, the v axis r1 = 0, the w axis r2 = 0, the origin triple coalescence. Each face carries a sketch of three collinear particles. Insets show a generic triangle inside the octant.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-octant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/perimetric-octant.svg" class="theme-illustration img-fluid figure-img" style="width:100.0%" alt="A three-dimensional octant with axes u, v, w. The u axis is labeled r12 = 0, the v axis r1 = 0, the w axis r2 = 0, the origin triple coalescence. Each face carries a sketch of three collinear particles. Insets show a generic triangle inside the octant.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-octant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: The perimetric octant. Faces are collinear configurations, edges are binary coalescences, and the corner is the triple coalescence. The small triangles show the particle arrangement at each place, with the nucleus in blue and the electrons in orange. Electron exchange is the mirror <span class="math inline">\(v\leftrightarrow w\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-octant" class="quarto-xref">Figure&nbsp;<span>4.1</span></a> shows where everything lies.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Place in the octant</th>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">interior</td>
+<td style="text-align: left;"><span class="math inline">\(u,v,w&gt;0\)</span></td>
+<td style="text-align: left;">a proper triangle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">face <span class="math inline">\(u=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_{12}=r_1+r_2\)</span></td>
+<td style="text-align: left;">collinear, nucleus between the electrons</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">face <span class="math inline">\(v=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_1=r_2+r_{12}\)</span></td>
+<td style="text-align: left;">collinear, electron 2 between nucleus and electron 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">face <span class="math inline">\(w=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_2=r_1+r_{12}\)</span></td>
+<td style="text-align: left;">collinear, electron 1 between nucleus and electron 2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(v\)</span> axis, <span class="math inline">\(u=w=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_1=0\)</span></td>
+<td style="text-align: left;">electron 1 at the nucleus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(w\)</span> axis, <span class="math inline">\(u=v=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_2=0\)</span></td>
+<td style="text-align: left;">electron 2 at the nucleus</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(u\)</span> axis, <span class="math inline">\(v=w=0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(r_{12}=0\)</span></td>
+<td style="text-align: left;">the electrons coincide</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">corner</td>
+<td style="text-align: left;"><span class="math inline">\(u=v=w=0\)</span></td>
+<td style="text-align: left;">triple coalescence</td>
+</tr>
+</tbody>
+</table>
+<p>The faces are not singular. The wavefunction is smooth there, and the weak form needs no condition on them (<a href="#sec-weak-form" class="quarto-xref"><span>Section 4.3</span></a>). All three binary Coulomb singularities lie on the <strong>axes</strong>, and the logarithm of <a href="coalescences.html#sec-fock" class="quarto-xref"><span>Section 2.2</span></a> sits at the <strong>corner</strong>. The ionization channels also have a simple place. One electron far away with the other bound means <span class="math inline">\(r_1\to\infty\)</span> at bounded <span class="math inline">\(r_2=u+v\)</span>, which is a tube around the <span class="math inline">\(w\)</span> axis. Both electrons far away is the interior far from all axes. <a href="laser.html#sec-laser-channels" class="quarto-xref"><span>Section 9.6</span></a> returns to this.</p>
+<p><strong>Exchange.</strong> Swapping the electrons swaps <span class="math inline">\(r_1\)</span> and <span class="math inline">\(r_2\)</span>, which swaps <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> and leaves <span class="math inline">\(u\)</span> alone. A singlet S state is symmetric under the mirror <span class="math inline">\(v\leftrightarrow w\)</span>, a triplet antisymmetric. If the same mesh is used in <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>, the mirror maps the mesh onto itself, and the symmetry can be built into the basis.</p>
+</section>
+<section id="sec-volume" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-volume"><span class="header-section-number">4.2</span> Volume element</h2>
+<p>For an integrand that depends only on the distances, integration over the orientation of the triangle gives <span class="math inline">\(8\pi^2r_1r_2r_{12}\,dr_1\,dr_2\,dr_{12}\)</span>, as in <a href="hylleraas.html#eq-hylleraas-volume" class="quarto-xref">Eq.&nbsp;<span>3.3</span></a>. The Jacobian of <a href="#eq-perimetric-inverse" class="quarto-xref">Eq.&nbsp;<span>4.2</span></a> is 2, so</p>
+<p><span id="eq-volume"><span class="math display">\[
+\int f\,d^3x_1\,d^3x_2=16\pi^2\int_0^\infty\!\!\int_0^\infty\!\!\int_0^\infty f\;W\,du\,dv\,dw,
+\qquad W=r_{12}r_1r_2=(v+w)(u+w)(u+v).
+\tag{4.3}\]</span></span></p>
+<p>The same holds for the internal coordinates <span class="math inline">\((\mathbf R,\mathbf r)\)</span> at any nuclear mass, since <span class="math inline">\(d^3R\,d^3r=d^3\rho_1\,d^3\rho_2\)</span>. The weight <span class="math inline">\(W\)</span> is a polynomial of degree two in each coordinate. It vanishes on the axes and nowhere else in the closed octant.</p>
+</section>
+<section id="sec-weak-form" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-weak-form"><span class="header-section-number">4.3</span> The weak form for S states</h2>
+<section id="kinetic-energy-in-the-distances" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="kinetic-energy-in-the-distances"><span class="header-section-number">4.3.1</span> Kinetic energy in the distances</h3>
+<p>For a function of the distances, the chain rule gives the gradient with respect to a Jacobi vector <span class="math inline">\(\mathbf y\in\{\mathbf R,\mathbf r\}\)</span> as <span class="math inline">\(\nabla_{\mathbf y}\Psi=\sum_i\partial_{d_i}\Psi\,\nabla_{\mathbf y}d_i\)</span>, with <span class="math inline">\(\mathbf d=(r_{12},r_1,r_2)\)</span>. The products <span class="math inline">\(\nabla_{\mathbf y}d_i\cdot\nabla_{\mathbf y}d_j\)</span> are cosines of angles of the triangle, which the law of cosines turns into rational functions of the distances with denominators <span class="math inline">\(d_id_j\)</span>. Multiplied by <span class="math inline">\(W\)</span> they become polynomials. With a clamped nucleus the result is Hylleraas’s form of the kinetic energy,</p>
+<p><span id="eq-hylleraas-kinetic"><span class="math display">\[
+\begin{aligned}
+\frac W2\bigl(|\nabla_1\Psi|^2+|\nabla_2\Psi|^2\bigr)
+={}&amp;\frac W2\bigl(\Psi_{r_1}^2+\Psi_{r_2}^2\bigr)+W\,\Psi_{r_{12}}^2\\
+&amp;+\tfrac12\,r_2\bigl(r_1^2+r_{12}^2-r_2^2\bigr)\Psi_{r_1}\Psi_{r_{12}}
++\tfrac12\,r_1\bigl(r_2^2+r_{12}^2-r_1^2\bigr)\Psi_{r_2}\Psi_{r_{12}},
+\end{aligned}
+\tag{4.4}\]</span></span></p>
+<p>where subscripts denote partial derivatives. For a finite nuclear mass the two Jacobi terms of <a href="hamiltonian.html#eq-internal-hamiltonian" class="quarto-xref">Eq.&nbsp;<span>1.3</span></a> are treated in the same way. Their sum is <span class="math inline">\(\tfrac12(\nabla_{\mathbf d}\Psi)^{\mathsf T}C_d\,\nabla_{\mathbf d}\Psi\)</span>, where <span class="math inline">\(C_d=W G_d\)</span> is a symmetric <span class="math inline">\(3\times3\)</span> matrix of polynomials:</p>
+<p><span id="eq-metric-distances"><span class="math display">\[
+C_d=\frac1{\mu_R}
+\begin{pmatrix}
+W&amp;\tfrac14a_1&amp;\tfrac14a_2\\
+\tfrac14a_1&amp;\tfrac14W&amp;-\tfrac18b\\
+\tfrac14a_2&amp;-\tfrac18b&amp;\tfrac14W
+\end{pmatrix}
++\frac1{\mu_r}
+\begin{pmatrix}
+0&amp;0&amp;0\\
+0&amp;W&amp;\tfrac12b\\
+0&amp;\tfrac12b&amp;W
+\end{pmatrix},
+\tag{4.5}\]</span></span></p>
+<p>with <span class="math inline">\(a_1=r_2(r_{12}^2+r_1^2-r_2^2)\)</span>, <span class="math inline">\(a_2=r_1(r_{12}^2+r_2^2-r_1^2)\)</span>, and <span class="math inline">\(b=r_{12}(r_1^2+r_2^2-r_{12}^2)\)</span>. For <span class="math inline">\(1/\mu_R=2\)</span> and <span class="math inline">\(1/\mu_r=\tfrac12\)</span> this reproduces <a href="#eq-hylleraas-kinetic" class="quarto-xref">Eq.&nbsp;<span>4.4</span></a>.</p>
+</section>
+<section id="change-to-perimetric-coordinates" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="change-to-perimetric-coordinates"><span class="header-section-number">4.3.2</span> Change to perimetric coordinates</h3>
+<p>The derivatives of <span class="math inline">\((u,v,w)\)</span> with respect to <span class="math inline">\(\mathbf d\)</span> form a <strong>constant</strong> matrix,</p>
+<p><span id="eq-metric"><span class="math display">\[
+B=\frac{\partial(u,v,w)}{\partial(r_{12},r_1,r_2)}=\frac12
+\begin{pmatrix}-1&amp;1&amp;1\\1&amp;-1&amp;1\\1&amp;1&amp;-1\end{pmatrix},
+\qquad C_q=B\,C_d\,B^{\mathsf T}.
+\tag{4.6}\]</span></span></p>
+<p>The entries of <span class="math inline">\(C_q\)</span> are cubic polynomials in the distances, but their cubic terms in any single coordinate cancel. Every entry of <span class="math inline">\(C_q\)</span> has degree at most two in each of <span class="math inline">\(u\)</span>, <span class="math inline">\(v\)</span>, and <span class="math inline">\(w\)</span>.</p>
+</section>
+<section id="the-variational-problem" class="level3" data-number="4.3.3">
+<h3 data-number="4.3.3" class="anchored" data-anchor-id="the-variational-problem"><span class="header-section-number">4.3.3</span> The variational problem</h3>
+<p>Let <span class="math inline">\(F(u,v,w)\)</span> be the shape function, with <span class="math inline">\(\Psi=F/4\pi\)</span> normalized to one. The energy is stationary when</p>
+<p><span id="eq-weak-form"><span class="math display">\[
+\frac12\int(\nabla g)^{\mathsf T}C_q\,\nabla F\;d^3q+\int g\,P\,F\;d^3q
+=E\int g\,W\,F\;d^3q
+\qquad\text{for all } g,
+\tag{4.7}\]</span></span></p>
+<p>where <span class="math inline">\(d^3q=du\,dv\,dw\)</span> and</p>
+<p><span id="eq-potential-polynomial"><span class="math display">\[
+P=W\,V=r_1r_2-Z\,r_{12}\,(r_1+r_2).
+\tag{4.8}\]</span></span></p>
+<p><strong>Every coefficient in <a href="#eq-weak-form" class="quarto-xref">Eq.&nbsp;<span>4.7</span></a> is a polynomial of degree at most two in each coordinate.</strong> The Coulomb singularities have disappeared into the weight, exactly as in Hylleraas’s volume element. The constant <span class="math inline">\(16\pi^2\)</span> cancels between the two sides.</p>
+<p><strong>No boundary conditions.</strong> The flux coefficient <span class="math inline">\(C_q\mathbf n\)</span> vanishes identically on each face of the octant. The code checks this to the last bit for both clamped and finite masses. The weak form therefore imposes nothing on the faces and needs nothing there. It also imposes nothing on the axes or at the corner, which have zero area. The only imposed condition is the outer cutoff of the mesh, where <span class="math inline">\(F=0\)</span>. The matrix <span class="math inline">\(C_q\)</span> is positive definite inside the octant.</p>
+</section>
+</section>
+<section id="sec-natural-cusp" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-natural-cusp"><span class="header-section-number">4.4</span> Cusps without conditions</h2>
+<p>Where does the Kato cusp come from, if nothing is imposed? Integrate <a href="#eq-weak-form" class="quarto-xref">Eq.&nbsp;<span>4.7</span></a> by parts. Inside the octant it is the Schrödinger equation multiplied by <span class="math inline">\(W\)</span>:</p>
+<p><span id="eq-strong-form"><span class="math display">\[
+-\tfrac12\nabla\cdot(C_q\nabla F)+P\,F=E\,W\,F .
+\tag{4.9}\]</span></span></p>
+<p>Now evaluate this equation on the <span class="math inline">\(v\)</span> axis, where <span class="math inline">\(r_1=0\)</span> and <span class="math inline">\(r_2=r_{12}=v\)</span>. The weight <span class="math inline">\(W=r_1r_2r_{12}\)</span> vanishes there, but the potential term does not: <span class="math inline">\(P=-Z\,r_2r_{12}\)</span>. In the distances, the only other terms that survive at <span class="math inline">\(r_1=0\)</span> come from the diagonal entry <span class="math inline">\(W\)</span> and the off-diagonal entry <span class="math inline">\(a_1\)</span> of <a href="#eq-metric-distances" class="quarto-xref">Eq.&nbsp;<span>4.5</span></a>, and each contributes <span class="math inline">\(-\tfrac12 r_2r_{12}\,\partial_{r_1}F\)</span>. The equation at <span class="math inline">\(r_1=0\)</span> reduces to</p>
+<p><span id="eq-cusp-from-weak-form"><span class="math display">\[
+-r_2r_{12}\,\partial_{r_1}F-Z\,r_2r_{12}\,F=0
+\quad\Longrightarrow\quad
+\partial_{r_1}F=-Z\,F,
+\tag{4.10}\]</span></span></p>
+<p>which is <a href="coalescences.html#eq-kato" class="quarto-xref">Eq.&nbsp;<span>2.1</span></a> for the clamped nucleus. In perimetric coordinates <span class="math inline">\(\partial_{r_1}=\tfrac12(\partial_u-\partial_v+\partial_w)\)</span> at fixed <span class="math inline">\(r_2\)</span> and <span class="math inline">\(r_{12}\)</span>. The same argument on the <span class="math inline">\(u\)</span> axis gives <span class="math inline">\(\partial_{r_{12}}F=\tfrac12F\)</span>.</p>
+<p>The cusp is therefore part of the differential equation, at the places where the weight vanishes. A finite-energy solution of <a href="#eq-weak-form" class="quarto-xref">Eq.&nbsp;<span>4.7</span></a> satisfies it automatically, and a converging Galerkin approximation approaches it. Nothing in the basis needs to know the values <span class="math inline">\(-Z\)</span> and <span class="math inline">\(\tfrac12\)</span>. <a href="wavefunctions.html#sec-eigen-cusps" class="quarto-xref"><span>Section 8.2</span></a> measures how well the computed states satisfy <a href="#eq-cusp-from-weak-form" class="quarto-xref">Eq.&nbsp;<span>4.10</span></a> along the whole axis.</p>
+</section>
+<section id="sec-natural-parity" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-natural-parity"><span class="header-section-number">4.5</span> States with angular momentum</h2>
+<p>For <span class="math inline">\(J&gt;0\)</span> the wavefunction depends on the orientation of the triangle as well as on its shape. In the natural-parity sector, <span class="math inline">\(\pi=(-1)^J\)</span>, the component <span class="math inline">\(M_J=J\)</span> can be written with solid harmonics of the two Jacobi vectors,</p>
+<p><span id="eq-natural-parity"><span class="math display">\[
+\Psi_{JJ}=\sum_{l=0}^{J}R_+^{\,J-l}\,r_+^{\,l}\;F_l(u,v,w),\qquad y_+=y_x+i\,y_y .
+\tag{4.11}\]</span></span></p>
+<p>Each product <span class="math inline">\(R_+^{J-l}r_+^l\)</span> is a homogeneous harmonic polynomial of degree <span class="math inline">\(J\)</span> with <span class="math inline">\(M_J=J\)</span> and parity <span class="math inline">\((-1)^J\)</span>. The other components follow by applying the lowering operator. There are <span class="math inline">\(J+1\)</span> shape functions. Under exchange <span class="math inline">\(\mathbf R\mapsto-\mathbf R\)</span>, so <span class="math inline">\(F_l(u,w,v)=\sigma(-1)^{J-l}F_l(u,v,w)\)</span>: in a singlet P state the function multiplying <span class="math inline">\(R_+\)</span> is odd and the one multiplying <span class="math inline">\(r_+\)</span> is even.</p>
+<p>The orientation averages of products of the harmonics follow from the addition theorem. With <span class="math inline">\(\mathbf p=\mathbf R+x\mathbf r\)</span> and <span class="math inline">\(\mathbf q=\mathbf R+y\mathbf r\)</span>,</p>
+<p><span id="eq-addition-theorem"><span class="math display">\[
+\bigl\langle(p_-)^J(q_+)^J\bigr\rangle=c_J\,|\mathbf p|^J|\mathbf q|^J P_J(\cos\angle(\mathbf p,\mathbf q)),
+\qquad c_J=\frac{(2^JJ!)^2}{(2J+1)!},
+\tag{4.12}\]</span></span></p>
+<p>and the coefficient of <span class="math inline">\(x^ay^b\)</span> gives <span class="math inline">\(c_J\,A_{ab}\)</span>, with <span class="math inline">\(A_{ab}\)</span> a polynomial in <span class="math inline">\(R^2\)</span>, <span class="math inline">\(\mathbf R\cdot\mathbf r\)</span>, and <span class="math inline">\(r^2\)</span>. In the distances,</p>
+<p><span id="eq-scalar-products"><span class="math display">\[
+R^2=r_{12}^2,\qquad \mathbf R\cdot\mathbf r=\tfrac12(r_2^2-r_1^2),\qquad r^2=\tfrac12(r_1^2+r_2^2)-\tfrac14r_{12}^2,
+\tag{4.13}\]</span></span></p>
+<p>so every <span class="math inline">\(A_{ab}\)</span> is a polynomial. For <span class="math inline">\(J=1\)</span>, <span class="math inline">\(A_{00}=R^2\)</span>, <span class="math inline">\(A_{01}=\mathbf R\cdot\mathbf r\)</span>, and <span class="math inline">\(A_{11}=r^2\)</span>. The mass term of the weak form becomes <span class="math inline">\(\int W\sum_{ab}A_{ab}\,g_aF_b\,d^3q\)</span>, up to the constant <span class="math inline">\(16\pi^2c_J\)</span>. The kinetic energy acquires two kinds of extra terms: products of the gradient of a harmonic with the gradient of a shape function, and products of two gradients of harmonics. Both are orientation averages of the same kind, and after multiplication by <span class="math inline">\(W\)</span> both are polynomials. <strong>The weak form for any <span class="math inline">\(J\)</span> is polynomial</strong>, of degree <span class="math inline">\(2J+2\)</span> in each coordinate.</p>
+<p>Two costs grow with <span class="math inline">\(J\)</span>. The number of shape functions is <span class="math inline">\(J+1\)</span>, and the harmonics <span class="math inline">\(R_+^{J-l}r_+^l\)</span> become nearly linearly dependent near collinear configurations, where <span class="math inline">\(\mathbf R\)</span> and <span class="math inline">\(\mathbf r\)</span> are parallel. For the moderate <span class="math inline">\(J\)</span> of the bound-state calculations here this is harmless. <a href="rotations.html" class="quarto-xref"><span>Chapter 6</span></a> derives the alternative, an expansion in Wigner functions in a frame attached to the triangle, relates the two, and gives the corresponding harmonics for unnatural parity. <a href="laser.html#sec-laser-angular" class="quarto-xref"><span>Section 9.5</span></a> discusses which to use for the large <span class="math inline">\(J\)</span> reached in strong fields.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-pekeris1958" class="csl-entry" role="listitem">
+Pekeris, C. L. 1958. <span>“Ground State of Two-Electron Atoms.”</span> <em>Physical Review</em> 112: 1649–58. <a href="https://doi.org/10.1103/PhysRev.112.1649">https://doi.org/10.1103/PhysRev.112.1649</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/hylleraas.html" class="pagination-link" aria-label="Hylleraas and the ground state of helium">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hylleraas and the ground state of helium</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/elements.html" class="pagination-link" aria-label="Tensor-product spectral elements">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Tensor-product spectral elements</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

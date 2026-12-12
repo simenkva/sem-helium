@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; The full wavefunction: rotations – Spectral Elements for Helium in Perimetric Coordinates</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/eigenstates.html" rel="next">
+<link href="../chapters/elements.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-58424e5a694c292486519d267f79a899.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f026a8d8ccaa012f3073aff4646f8221.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+  window.MathJax = {
+    output: {
+      font: 'mathjax-stix2'
+    },
+    chtml: {
+      matchFontHeight: false
+    }
+  };
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml-nofont.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/perimetric.html">Spectral elements</a></li><li class="breadcrumb-item"><a href="../chapters/rotations.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Spectral Elements for Helium in Perimetric Coordinates</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">The physical problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hamiltonian.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The helium atom</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/coalescences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Where particles meet</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Hylleraas</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/hylleraas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Hylleraas and the ground state of helium</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Spectral elements</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/perimetric.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Perimetric coordinates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/elements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Tensor-product spectral elements</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/rotations.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Eigenstates</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/eigenstates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/wavefunctions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">The correlated wavefunction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Helium in intense fields</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/laser.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Helium in a laser field</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/phenomena.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Target phenomena</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../appendices/code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">The code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-rot-jacobi" id="toc-sec-rot-jacobi" class="nav-link active" data-scroll-target="#sec-rot-jacobi"><span class="header-section-number">6.1</span> Jacobi vectors and the kinetic energy</a></li>
+  <li><a href="#sec-rot-body" id="toc-sec-rot-body" class="nav-link" data-scroll-target="#sec-rot-body"><span class="header-section-number">6.2</span> Route 1: the body frame</a>
+  <ul class="collapse">
+  <li><a href="#frame-and-wigner-functions" id="toc-frame-and-wigner-functions" class="nav-link" data-scroll-target="#frame-and-wigner-functions"><span class="header-section-number">6.2.1</span> Frame and Wigner functions</a></li>
+  <li><a href="#the-expansion" id="toc-the-expansion" class="nav-link" data-scroll-target="#the-expansion"><span class="header-section-number">6.2.2</span> The expansion</a></li>
+  <li><a href="#kinetic-energy-in-the-body-frame" id="toc-kinetic-energy-in-the-body-frame" class="nav-link" data-scroll-target="#kinetic-energy-in-the-body-frame"><span class="header-section-number">6.2.3</span> Kinetic energy in the body frame</a></li>
+  <li><a href="#parity-and-exchange" id="toc-parity-and-exchange" class="nav-link" data-scroll-target="#parity-and-exchange"><span class="header-section-number">6.2.4</span> Parity and exchange</a></li>
+  <li><a href="#where-a-frame-fails" id="toc-where-a-frame-fails" class="nav-link" data-scroll-target="#where-a-frame-fails"><span class="header-section-number">6.2.5</span> Where a frame fails</a></li>
+  <li><a href="#the-frame-along-r-keeps-the-weak-form-rational" id="toc-the-frame-along-r-keeps-the-weak-form-rational" class="nav-link" data-scroll-target="#the-frame-along-r-keeps-the-weak-form-rational"><span class="header-section-number">6.2.6</span> The frame along R keeps the weak form rational</a></li>
+  </ul></li>
+  <li><a href="#sec-rot-lab" id="toc-sec-rot-lab" class="nav-link" data-scroll-target="#sec-rot-lab"><span class="header-section-number">6.3</span> Route 2: solid harmonics in the laboratory frame</a></li>
+  <li><a href="#sec-rot-map" id="toc-sec-rot-map" class="nav-link" data-scroll-target="#sec-rot-map"><span class="header-section-number">6.4</span> The map between the routes</a></li>
+  <li><a href="#sec-rot-pstates" id="toc-sec-rot-pstates" class="nav-link" data-scroll-target="#sec-rot-pstates"><span class="header-section-number">6.5</span> The P states in the body frame</a></li>
+  <li><a href="#sec-rot-implementation" id="toc-sec-rot-implementation" class="nav-link" data-scroll-target="#sec-rot-implementation"><span class="header-section-number">6.6</span> Implementation</a></li>
+  <li><a href="#sec-rot-checks" id="toc-sec-rot-checks" class="nav-link" data-scroll-target="#sec-rot-checks"><span class="header-section-number">6.7</span> Verification</a></li>
+  <li><a href="#sec-rot-choice" id="toc-sec-rot-choice" class="nav-link" data-scroll-target="#sec-rot-choice"><span class="header-section-number">6.8</span> Which route to use</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/perimetric.html">Spectral elements</a></li><li class="breadcrumb-item"><a href="../chapters/rotations.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-rotations" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The full wavefunction: rotations</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>An S state depends only on the shape of the particle triangle, and <a href="perimetric.html" class="quarto-xref"><span>Chapter 4</span></a> turned its Schrödinger equation into a problem on the perimetric octant. A state with <span class="math inline">\(J&gt;0\)</span> also depends on how the triangle is oriented in space. Six internal coordinates remain after the center of mass is removed: three describe the shape and three the orientation. The orientation dependence is fixed by symmetry, so the unknowns can always be reduced to functions on the octant. There are two ways to do this.</p>
+<ol type="1">
+<li><strong>Rotate first.</strong> Attach a coordinate frame to the triangle, describe its orientation by three Euler angles, and expand in Wigner functions of those angles. The unknowns are the body-frame components <span class="math inline">\(\Phi_K\)</span>, labeled by the projection <span class="math inline">\(K\)</span> of <span class="math inline">\(\mathbf J\)</span> on a body axis.</li>
+<li><strong>Couple first.</strong> Keep the laboratory axes and multiply functions on the octant by solid harmonics of the Jacobi vectors, coupled to total <span class="math inline">\(J\)</span>. This is Breit’s form <span class="citation" data-cites="breit1930">(<a href="../references.html#ref-breit1930" role="doc-biblioref">Breit 1930</a>)</span> and the one used in the code (<a href="perimetric.html#sec-natural-parity" class="quarto-xref"><span>Section 4.5</span></a>).</li>
+</ol>
+<p>Both representations are exact and complete, and the same states are found with either. They differ in their numerical behavior. In molecular scattering the two are known as the body-fixed and space-fixed representations <span class="citation" data-cites="pack1974">(<a href="../references.html#ref-pack1974" role="doc-biblioref">Pack 1974</a>)</span>. This chapter derives both for helium in perimetric coordinates, gives the explicit map between them, and checks all formulas numerically. It then uses the map to look at the computed P states in the body frame.</p>
+<section id="sec-rot-jacobi" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-rot-jacobi"><span class="header-section-number">6.1</span> Jacobi vectors and the kinetic energy</h2>
+<p>The internal Hamiltonian <a href="hamiltonian.html#eq-internal-hamiltonian" class="quarto-xref">Eq.&nbsp;<span>1.3</span></a> uses <span class="math inline">\(\mathbf R=\mathbf x_1-\mathbf x_2\)</span> and <span class="math inline">\(\mathbf r\)</span>, the vector from the center of the electron pair to the nucleus. Its kinetic energy is diagonal,</p>
+<p><span class="math display">\[
+T=-\frac1{2\mu_R}\nabla_{\mathbf R}^2-\frac1{2\mu_r}\nabla_{\mathbf r}^2 .
+\]</span></p>
+<p>The derivation below holds for any pair of vectors <span class="math inline">\(\mathbf a,\mathbf b\)</span> with a diagonal kinetic energy <span class="math inline">\(-\nabla_{\mathbf a}^2/2\mu_a-\nabla_{\mathbf b}^2/2\mu_b\)</span>, so it is written for general <span class="math inline">\(\mathbf a\)</span> and <span class="math inline">\(\mathbf b\)</span>. The body axis will lie along <span class="math inline">\(\mathbf a\)</span>. The two natural choices are <span class="math inline">\(\mathbf a=\mathbf R\)</span>, <span class="math inline">\(\mathbf b=\mathbf r\)</span>, and the reverse. The shape of the triangle is given by <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, and the angle <span class="math inline">\(\theta\)</span> between the two vectors, and these are related to the distances by <a href="perimetric.html#eq-scalar-products" class="quarto-xref">Eq.&nbsp;<span>4.13</span></a>:</p>
+<p><span class="math display">\[
+R=r_{12},\qquad r^2=\tfrac12(r_1^2+r_2^2)-\tfrac14r_{12}^2,\qquad Rr\cos\theta=\mathbf R\cdot\mathbf r=\tfrac12(r_2^2-r_1^2).
+\]</span></p>
+<p>The area <span class="math inline">\(A\)</span> of the triangle enters through <span class="math inline">\(|\mathbf R\times\mathbf r|=Rr\sin\theta=2A\)</span>. With Heron’s formula and <a href="perimetric.html#eq-perimetric-inverse" class="quarto-xref">Eq.&nbsp;<span>4.2</span></a> it is a polynomial,</p>
+<p><span id="eq-rot-area"><span class="math display">\[
+A^2=uvw\,(u+v+w).
+\tag{6.1}\]</span></span></p>
+<p>The three faces of the octant are exactly the collinear configurations, where <span class="math inline">\(\sin\theta=0\)</span>.</p>
+</section>
+<section id="sec-rot-body" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-rot-body"><span class="header-section-number">6.2</span> Route 1: the body frame</h2>
+<section id="frame-and-wigner-functions" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="frame-and-wigner-functions"><span class="header-section-number">6.2.1</span> Frame and Wigner functions</h3>
+<p>Let <span class="math inline">\(z'\)</span> point along <span class="math inline">\(\mathbf a\)</span>, <span class="math inline">\(y'\)</span> along <span class="math inline">\(\mathbf a\times\mathbf b\)</span>, and <span class="math inline">\(x'=y'\times z'\)</span>. Then <span class="math inline">\(\mathbf b\)</span> lies in the <span class="math inline">\(x'z'\)</span> plane with a positive <span class="math inline">\(x'\)</span> component, at the angle <span class="math inline">\(\theta\)</span> from <span class="math inline">\(z'\)</span> (<a href="#fig-rot-frame" class="quarto-xref">Figure&nbsp;<span>6.1</span></a>). The rotation <span class="math inline">\(Q\)</span> that carries the laboratory axes onto the body axes has Euler angles <span class="math inline">\(\Omega=(\alpha,\beta,\gamma)\)</span>, <span class="math inline">\(Q=R_z(\alpha)R_y(\beta)R_z(\gamma)\)</span>. The Wigner functions are</p>
+<p><span class="math display">\[
+D^j_{mk}(\alpha,\beta,\gamma)=e^{-im\alpha}\,d^j_{mk}(\beta)\,e^{-ik\gamma},
+\]</span></p>
+<p>with Wigner’s <span class="math inline">\(d^j\)</span> as in Edmonds <span class="citation" data-cites="edmonds1957">(<a href="../references.html#ref-edmonds1957" role="doc-biblioref">Edmonds 1957</a>)</span>. With this convention a spherical harmonic of a rotated direction is</p>
+<p><span id="eq-rot-Y"><span class="math display">\[
+Y_{lm}(Q\hat{\mathbf x})=\sum_{k}D^{l*}_{mk}(Q)\,Y_{lk}(\hat{\mathbf x}).
+\tag{6.2}\]</span></span></p>
+<p>Phase conventions for the <span class="math inline">\(D\)</span> functions differ between books. The code fixes this one by checking <a href="#eq-rot-Y" class="quarto-xref">Eq.&nbsp;<span>6.2</span></a> numerically.</p>
+<div id="fig-rot-frame" class="theme-illustration quarto-float quarto-figure quarto-figure-center anchored" alt="Left: two electrons and a nucleus form a triangle. An orange arrow R runs from electron 2 to electron 1 beside the side between them. From the midpoint of that side, a blue arrow r points to the nucleus, and black axes z prime along R and x prime toward the nucleus side are drawn, with a green arc marking the angle theta between R and r. Right: the perimetric octant with its three faces shaded, the u axis in orange, the diagonal line u equals zero, v equals w in green, and the v axis in blue, with a legend.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rot-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/body-frame.svg" class="theme-illustration img-fluid figure-img" style="width:100.0%" alt="Left: two electrons and a nucleus form a triangle. An orange arrow R runs from electron 2 to electron 1 beside the side between them. From the midpoint of that side, a blue arrow r points to the nucleus, and black axes z prime along R and x prime toward the nucleus side are drawn, with a green arc marking the angle theta between R and r. Right: the perimetric octant with its three faces shaded, the u axis in orange, the diagonal line u equals zero, v equals w in green, and the v axis in blue, with a legend.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rot-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: Left: the body frame along <span class="math inline">\(\mathbf R\)</span>. The axis <span class="math inline">\(z'\)</span> lies along <span class="math inline">\(\mathbf R\)</span>, which is drawn beside the triangle side it lies on; <span class="math inline">\(x'\)</span> points toward the nucleus side of the triangle and <span class="math inline">\(y'\)</span> into the page. The angle <span class="math inline">\(\theta\)</span> is between <span class="math inline">\(\mathbf R\)</span> and <span class="math inline">\(\mathbf r\)</span>. Right: the places in the perimetric octant where a frame is undefined. Every frame fails on the faces, where <span class="math inline">\(\mathbf a\)</span> and <span class="math inline">\(\mathbf b\)</span> are parallel. In addition, a frame along <span class="math inline">\(\mathbf R\)</span> fails on the <span class="math inline">\(u\)</span> axis, a frame along <span class="math inline">\(\mathbf r\)</span> on the line <span class="math inline">\(u=0\)</span>, <span class="math inline">\(v=w\)</span>, and a frame along an electron position on a coalescence axis.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-expansion" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="the-expansion"><span class="header-section-number">6.2.2</span> The expansion</h3>
+<p>A state with angular momentum <span class="math inline">\(J\)</span> and projection <span class="math inline">\(M\)</span> on the laboratory <span class="math inline">\(z\)</span> axis is</p>
+<p><span id="eq-rot-expansion"><span class="math display">\[
+\Psi_{JM}(\mathbf a,\mathbf b)=\sum_{K=-J}^{J}D^{J*}_{MK}(\Omega)\,\Phi_K(a,b,\theta).
+\tag{6.3}\]</span></span></p>
+<p>This follows from <a href="#eq-rot-Y" class="quarto-xref">Eq.&nbsp;<span>6.2</span></a>. Any function of <span class="math inline">\(\mathbf a\)</span> and <span class="math inline">\(\mathbf b\)</span> is a function of the body components of the two vectors and of <span class="math inline">\(Q\)</span>. Its dependence on <span class="math inline">\(Q\)</span> is fixed by the requirement that <span class="math inline">\(\Psi\)</span> transform like <span class="math inline">\(Y_{JM}\)</span>. The <span class="math inline">\(\Phi_K\)</span> are the components of <span class="math inline">\(\Psi\)</span> in the body frame, and <span class="math inline">\(K\)</span> is the eigenvalue of <span class="math inline">\(J_{z'}\)</span>. Because <span class="math inline">\(\mathbf a\)</span> lies along <span class="math inline">\(z'\)</span>, <span class="math inline">\(\mathbf J_{z'}\)</span> equals the projection of the angular momentum of <span class="math inline">\(\mathbf b\)</span> alone, <span class="math inline">\(L_{b,z'}\)</span>.</p>
+<p>The <span class="math inline">\(D\)</span> functions are orthogonal over the Euler angles, <span class="math inline">\(\int D^{J*}_{MK}D^{J}_{MK'}\,d\Omega=8\pi^2\delta_{KK'}/(2J+1)\)</span>. The volume element is <span class="math inline">\(d^3a\,d^3b=a^2b^2\sin\theta\,da\,db\,d\theta\,d\Omega\)</span>. For <span class="math inline">\((\mathbf a,\mathbf b)=(\mathbf R,\mathbf r)\)</span> in either order, <span class="math inline">\(a^2b^2\sin\theta\,da\,db\,d\theta=r_1r_2r_{12}\,dr_1\,dr_2\,dr_{12}=2W\,du\,dv\,dw\)</span>, as in <a href="perimetric.html#eq-volume" class="quarto-xref">Eq.&nbsp;<span>4.3</span></a>. Then</p>
+<p><span id="eq-rot-norm"><span class="math display">\[
+\int|\Psi_{JM}|^2\,d^3a\,d^3b=\frac{16\pi^2}{2J+1}\sum_K\int|\Phi_K|^2\,W\,du\,dv\,dw .
+\tag{6.4}\]</span></span></p>
+<p>For <span class="math inline">\(J=0\)</span> this is <a href="perimetric.html#eq-volume" class="quarto-xref">Eq.&nbsp;<span>4.3</span></a>. The components are orthogonal for every shape of the triangle. This is the main advantage of the body frame.</p>
+</section>
+<section id="kinetic-energy-in-the-body-frame" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="kinetic-energy-in-the-body-frame"><span class="header-section-number">6.2.3</span> Kinetic energy in the body frame</h3>
+<p>Write <span class="math inline">\(\mathbf L_a\)</span> and <span class="math inline">\(\mathbf L_b\)</span> for the angular momenta of the two vectors, so that <span class="math inline">\(\mathbf J=\mathbf L_a+\mathbf L_b\)</span>. The kinetic energy of <span class="math inline">\(\mathbf a\)</span> contains <span class="math inline">\(\mathbf L_a^2/a^2\)</span>, and</p>
+<p><span class="math display">\[
+\mathbf L_a^2=(\mathbf J-\mathbf L_b)^2=\mathbf J^2+\mathbf L_b^2-2\,\mathbf J\cdot\mathbf L_b .
+\]</span></p>
+<p>In the body frame <span class="math inline">\(\mathbf J^2\)</span> gives <span class="math inline">\(J(J+1)\)</span>, <span class="math inline">\(J_{z'}L_{b,z'}\)</span> gives <span class="math inline">\(K^2\)</span>, and the ladder components of <span class="math inline">\(\mathbf J\cdot\mathbf L_b\)</span> couple <span class="math inline">\(K\)</span> to <span class="math inline">\(K\pm1\)</span>. These are the <strong>Coriolis terms</strong>. The ladder operators of <span class="math inline">\(\mathbf J\)</span> in the body frame obey reversed commutation relations, which fixes their signs. The result is that <span class="math inline">\(2T\Psi=\sum_KD^{J*}_{MK}(\Omega)\,(2T\Phi)_K\)</span> with</p>
+<p><span id="eq-rot-body-kinetic"><span class="math display">\[
+\begin{aligned}
+(2T\Phi)_K={}&amp;-\frac1{\mu_a}\frac1a\partial_a^2(a\Phi_K)-\frac1{\mu_b}\frac1b\partial_b^2(b\Phi_K)
++\Bigl(\frac1{\mu_aa^2}+\frac1{\mu_bb^2}\Bigr)\ell_K\Phi_K
++\frac{J(J+1)-2K^2}{\mu_aa^2}\Phi_K\\
+&amp;+\frac1{\mu_aa^2}\Bigl[-\lambda^-_{JK}\bigl(\partial_\theta-(K-1)\cot\theta\bigr)\Phi_{K-1}
++\lambda^+_{JK}\bigl(\partial_\theta+(K+1)\cot\theta\bigr)\Phi_{K+1}\Bigr],
+\end{aligned}
+\tag{6.5}\]</span></span></p>
+<p>where</p>
+<p><span class="math display">\[
+\ell_K=-\frac1{\sin\theta}\partial_\theta\sin\theta\,\partial_\theta+\frac{K^2}{\sin^2\theta},\qquad
+\lambda^\pm_{JK}=\sqrt{J(J+1)-K(K\pm1)} .
+\]</span></p>
+<p>The derivatives act at fixed <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(\theta\)</span>. The coupling is Hermitian in the measure <span class="math inline">\(\sin\theta\,d\theta\)</span>, because the adjoint of <span class="math inline">\(\partial_\theta\)</span> there is <span class="math inline">\(-\partial_\theta-\cot\theta\)</span> and <span class="math inline">\(\lambda^-_{J,K+1}=\lambda^+_{JK}\)</span>. Only the mass of the vector on the body axis multiplies the rotational and Coriolis terms. For <span class="math inline">\(J=0\)</span> only <span class="math inline">\(K=0\)</span> remains, and <a href="#eq-rot-body-kinetic" class="quarto-xref">Eq.&nbsp;<span>6.5</span></a> is the kinetic energy of an S state in the variables <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(\theta\)</span>.</p>
+<p>The formula was checked against finite differences in all six Cartesian coordinates. For <span class="math inline">\(J=1,2,3\)</span>, with unequal masses and random <span class="math inline">\(\Phi_K\)</span>, the largest difference falls from <span class="math inline">\(3.6\times10^{-6}\)</span> to <span class="math inline">\(2.3\times10^{-7}\)</span> when the step is halved. That is the <span class="math inline">\(h^4\)</span> convergence of the five-point stencil used, so the remaining difference is the error of the stencil and <a href="#eq-rot-body-kinetic" class="quarto-xref">Eq.&nbsp;<span>6.5</span></a> is exact.</p>
+</section>
+<section id="parity-and-exchange" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="parity-and-exchange"><span class="header-section-number">6.2.4</span> Parity and exchange</h3>
+<p>Inversion of all positions sends <span class="math inline">\(\mathbf a\mapsto-\mathbf a\)</span> and <span class="math inline">\(\mathbf b\mapsto-\mathbf b\)</span>. The shape is unchanged, and the new body frame is the old one turned by <span class="math inline">\(\pi\)</span> about <span class="math inline">\(y'\)</span>. With <span class="math inline">\(d^J_{-K,K}(\pi)=(-1)^{J+K}\)</span>, parity acts as</p>
+<p><span class="math display">\[
+(P\Psi)_K=(-1)^{J+K}\,\Phi_{-K} .
+\]</span></p>
+<p>A state of parity <span class="math inline">\(\pi\)</span> therefore has <span class="math inline">\(\Phi_{-K}=\pi(-1)^{J+K}\Phi_K\)</span>, and only <span class="math inline">\(K\ge0\)</span> are independent.</p>
+<ul>
+<li><strong>Natural parity</strong>, <span class="math inline">\(\pi=(-1)^J\)</span>: <span class="math inline">\(\Phi_{-K}=(-1)^K\Phi_K\)</span>. The independent components are <span class="math inline">\(K=0,\ldots,J\)</span>, which is <span class="math inline">\(J+1\)</span> functions.</li>
+<li><strong>Unnatural parity</strong>, <span class="math inline">\(\pi=-(-1)^J\)</span>: <span class="math inline">\(\Phi_{-K}=-(-1)^K\Phi_K\)</span>, so <span class="math inline">\(\Phi_0=0\)</span>. The independent components are <span class="math inline">\(K=1,\ldots,J\)</span>, which is <span class="math inline">\(J\)</span> functions.</li>
+</ul>
+<p>The angular functions that go with an independent <span class="math inline">\(\Phi_K\)</span> are the combinations <span class="math inline">\(D^{J*}_{MK}+\pi(-1)^{J+K}D^{J*}_{M,-K}\)</span>.</p>
+<p>Exchange of the electrons sends <span class="math inline">\(\mathbf R\mapsto-\mathbf R\)</span> and leaves <span class="math inline">\(\mathbf r\)</span> alone. It maps <span class="math inline">\(\theta\)</span> to <span class="math inline">\(\pi-\theta\)</span>, which in the octant is the mirror <span class="math inline">\(v\leftrightarrow w\)</span>. The frame is turned by <span class="math inline">\(\pi\)</span> about <span class="math inline">\(z'\)</span> if it lies along <span class="math inline">\(\mathbf r\)</span>, and about <span class="math inline">\(y'\)</span> if it lies along <span class="math inline">\(\mathbf R\)</span>. Combined with parity, exchange becomes a symmetry of each component separately (<a href="#tbl-rot-symmetry" class="quarto-xref">Table&nbsp;<span>6.1</span></a>). Each <span class="math inline">\(\Phi_K\)</span> is then even or odd under <span class="math inline">\(v\leftrightarrow w\)</span>, exactly like an S state, and can use the same symmetrized basis on a mesh that is the same in <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>.</p>
+<div id="tbl-rot-symmetry" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-symmetry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Electron exchange in the two body frames. <span class="math inline">\(\sigma=\pm1\)</span> for singlets and triplets, <span class="math inline">\(\pi\)</span> is the parity.
+</figcaption>
+<div aria-describedby="tbl-rot-symmetry-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">frame along <span class="math inline">\(\mathbf R\)</span></th>
+<th style="text-align: left;">frame along <span class="math inline">\(\mathbf r\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">exchange, any parity</td>
+<td style="text-align: left;"><span class="math inline">\((P_{12}\Psi)_K=(-1)^J\,\Phi_{-K}(u,w,v)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((P_{12}\Psi)_K=(-1)^K\,\Phi_{K}(u,w,v)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a state with <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(\pi\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\Phi_K(u,w,v)=\sigma\pi(-1)^K\,\Phi_K(u,v,w)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\Phi_K(u,w,v)=\sigma(-1)^K\,\Phi_K(u,v,w)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>All rules were checked on random rotations of random triangles to <span class="math inline">\(2\times10^{-16}\)</span>.</p>
+</section>
+<section id="where-a-frame-fails" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="where-a-frame-fails"><span class="header-section-number">6.2.5</span> Where a frame fails</h3>
+<p>A frame is undefined where its two vectors are parallel or where the vector on <span class="math inline">\(z'\)</span> vanishes. In the octant (<a href="#fig-rot-frame" class="quarto-xref">Figure&nbsp;<span>6.1</span></a>):</p>
+<div id="tbl-rot-singular" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-singular-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.2: Singular sets of the body frames.
+</figcaption>
+<div aria-describedby="tbl-rot-singular-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Frame along</th>
+<th style="text-align: left;">Undefined on</th>
+<th style="text-align: left;">Configuration there</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">any vector</td>
+<td style="text-align: left;">the three faces</td>
+<td style="text-align: left;">collinear triangle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf R\)</span></td>
+<td style="text-align: left;">the <span class="math inline">\(u\)</span> axis</td>
+<td style="text-align: left;">the electrons coincide, <span class="math inline">\(r_{12}=0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbf r\)</span></td>
+<td style="text-align: left;">the line <span class="math inline">\(u=0\)</span>, <span class="math inline">\(v=w\)</span></td>
+<td style="text-align: left;">the nucleus midway between the electrons</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf x_1\)</span></td>
+<td style="text-align: left;">the <span class="math inline">\(v\)</span> axis</td>
+<td style="text-align: left;">electron 1 at the nucleus</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The faces are harmless. On a face <span class="math inline">\(\Phi_K\)</span> must vanish like <span class="math inline">\(\sin^{|K|}\theta\)</span>, because the rotation about the common axis of the two vectors is then a rotation about <span class="math inline">\(z'\)</span>, and it multiplies <span class="math inline">\(\Phi_K\)</span> by a phase <span class="math inline">\(e^{iK\gamma}\)</span>. The factor <span class="math inline">\(\sin\theta=2A/(ab)\)</span> can be taken out explicitly, so the remaining function is smooth on the face.</p>
+<p>The other singular sets are not harmless. There the <span class="math inline">\(1/a^2\)</span> of the rotational and Coriolis terms diverges, and the components <span class="math inline">\(\Phi_K\)</span> of a smooth <span class="math inline">\(\Psi\)</span> become functions of the direction from which the singular line is approached. A frame along an electron position puts this singularity on a Coulomb axis, where the cusp already needs all the resolution, and it mixes <span class="math inline">\(K\)</span> under exchange. It is not considered further.</p>
+</section>
+<section id="the-frame-along-r-keeps-the-weak-form-rational" class="level3" data-number="6.2.6">
+<h3 data-number="6.2.6" class="anchored" data-anchor-id="the-frame-along-r-keeps-the-weak-form-rational"><span class="header-section-number">6.2.6</span> The frame along R keeps the weak form rational</h3>
+<p>In the frame along <span class="math inline">\(\mathbf R\)</span>, the body coordinates of the nucleus relative to the center of the electron pair are</p>
+<p><span id="eq-rot-height"><span class="math display">\[
+h=r\sin\theta=\frac{2A}{R},\qquad z=r\cos\theta=\frac{r_2^2-r_1^2}{2R} .
+\tag{6.6}\]</span></span></p>
+<p>Here <span class="math inline">\(h\)</span> is the height of the particle triangle over the side <span class="math inline">\(r_{12}\)</span>, that is, the distance of the nucleus from the line through the electrons. Both <span class="math inline">\(h^2\)</span> and <span class="math inline">\(z\)</span> are rational in <span class="math inline">\((u,v,w)\)</span>, with only <span class="math inline">\(R=v+w\)</span> in the denominator. Write</p>
+<p><span id="eq-rot-strip"><span class="math display">\[
+\Phi_K=h^{|K|}\chi_K .
+\tag{6.7}\]</span></span></p>
+<p>The derivative at fixed <span class="math inline">\(R\)</span> and <span class="math inline">\(r\)</span> follows from <span class="math inline">\(\partial_\theta r_1^2=-\partial_\theta r_2^2=2A\)</span> and is</p>
+<p><span class="math display">\[
+\partial_\theta=A\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr),\qquad
+\cot\theta\,\partial_\theta=\frac{\mathbf R\cdot\mathbf r}{2}\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr).
+\]</span></p>
+<p>The factors <span class="math inline">\(h^{|K|}\)</span> pass through the Coriolis terms by the identities</p>
+<p><span class="math display">\[
+\bigl(\partial_\theta-K\cot\theta\bigr)\sin^K\theta\,\chi=\sin^K\theta\,\partial_\theta\chi,\qquad
+\bigl(\partial_\theta+(K+1)\cot\theta\bigr)\sin^{K+1}\theta\,\chi=\sin^K\theta\,\bigl(2(K+1)\cos\theta\,\chi+\sin\theta\,\partial_\theta\chi\bigr),
+\]</span></p>
+<p>and through the kinetic energy of <span class="math inline">\(\mathbf r\)</span> by the cylindrical identity <span class="math inline">\(\nabla^2(h^Ke^{iK\varphi}\chi)=h^Ke^{iK\varphi}\bigl(\nabla^2\chi+\tfrac{2K}{h}\partial_h\chi\bigr)\)</span>, with <span class="math inline">\(\tfrac1h\partial_h=\tfrac1{r_1}\partial_{r_1}+\tfrac1{r_2}\partial_{r_2}\)</span> at fixed <span class="math inline">\(z\)</span> and <span class="math inline">\(R\)</span>. Collecting terms, every coefficient of the weak form for the <span class="math inline">\(\chi_K\)</span>, multiplied by <span class="math inline">\(W\)</span>, is a polynomial in <span class="math inline">\((u,v,w)\)</span> divided by a power of <span class="math inline">\(R=v+w\)</span>. The S-state part is still Hylleraas’s polynomial form, and the factors <span class="math inline">\(1/R\)</span> come from the rotational and Coriolis terms and from <span class="math inline">\(h^2\)</span>.</p>
+<p>In the frame along <span class="math inline">\(\mathbf r\)</span> the same steps put odd powers of <span class="math inline">\(r\)</span> in the denominators, through <span class="math inline">\(R\sin\theta=2A/r\)</span>. Since <span class="math inline">\(r\)</span> is the square root of a polynomial, the coefficients there are not rational. This was confirmed symbolically with the body components of the solid harmonics, the entries <span class="math inline">\(T_{Kl}\)</span> of <a href="#eq-rot-map" class="quarto-xref">Eq.&nbsp;<span>6.9</span></a> below. For <span class="math inline">\(J\le4\)</span>, every entry in the frame along <span class="math inline">\(\mathbf R\)</span>, divided by <span class="math inline">\(h^{|K|}\)</span>, is rational in <span class="math inline">\((u,v,w)\)</span>. In the frame along <span class="math inline">\(\mathbf r\)</span>, divided by <span class="math inline">\((R\sin\theta)^{|K|}\)</span>, 16 of the 34 nonzero entries with <span class="math inline">\(K\ge0\)</span> contain an odd power of <span class="math inline">\(r=\sqrt{r^2}\)</span>.</p>
+<p>Two further points favor the frame along <span class="math inline">\(\mathbf R\)</span>. Its singular line, the <span class="math inline">\(u\)</span> axis, is the intersection of the planes <span class="math inline">\(v=0\)</span> and <span class="math inline">\(w=0\)</span>, toward which the mesh is already graded (<a href="elements.html" class="quarto-xref"><span>Chapter 5</span></a>). The line <span class="math inline">\(r=0\)</span> is the diagonal <span class="math inline">\(v=w\)</span> of a face, which a tensor-product mesh cannot follow. Near the <span class="math inline">\(u\)</span> axis the integrands behave like <span class="math inline">\(1/R\)</span> in the plane <span class="math inline">\((v,w)\)</span>, which is integrable. Split the corner square of the <span class="math inline">\((v,w)\)</span> mesh along its diagonal, and use the collapsed coordinates <span class="math inline">\(v=s\)</span>, <span class="math inline">\(w=st\)</span> on the triangle <span class="math inline">\(w\le v\)</span>, and the mirror image on the other. Then <span class="math inline">\(R=s(1+t)\)</span>, <span class="math inline">\(A^2=us^2t\,(u+s(1+t))\)</span>, and <span class="math inline">\(\mathbf R\cdot\mathbf r=\tfrac12s(1-t)(2u+s(1+t))\)</span>. The powers of <span class="math inline">\(s\)</span> in the denominators cancel against the Jacobian <span class="math inline">\(s\)</span> and the factors <span class="math inline">\(s^2\)</span> in <span class="math inline">\(A^2\)</span>, so the integrand is a polynomial in <span class="math inline">\(s\)</span>. In <span class="math inline">\(t\)</span> it is a polynomial divided by a power of <span class="math inline">\(1+t\)</span>, which is analytic on <span class="math inline">\([0,1]\)</span>, and Gauss quadrature converges exponentially. All other element pairs have <span class="math inline">\(R\)</span> bounded away from zero and smooth rational integrands.</p>
+<p>The price is that the weak form is no longer polynomial. Exact quadrature of the kind used in <a href="perimetric.html#sec-weak-form" class="quarto-xref"><span>Section 4.3</span></a> is lost, and the quadrature error must be controlled like any other discretization error.</p>
+</section>
+</section>
+<section id="sec-rot-lab" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-rot-lab"><span class="header-section-number">6.3</span> Route 2: solid harmonics in the laboratory frame</h2>
+<p>The second route never introduces Euler angles. <a href="perimetric.html#sec-natural-parity" class="quarto-xref"><span>Section 4.5</span></a> writes a natural-parity state as <span class="math inline">\(\Psi_{JJ}=\sum_lR_+^{J-l}r_+^lF_l\)</span>, using the <span class="math inline">\(J+1\)</span> products of the components <span class="math inline">\(y_+=y_x+iy_y\)</span>. Each product is a homogeneous harmonic polynomial with <span class="math inline">\(M=J\)</span> and pure total angular momentum <span class="math inline">\(J\)</span>. The total angular momentum raising operator acts on a product of <span class="math inline">\(+\)</span> components as a derivation and annihilates each factor, so the product is the highest-weight state <span class="math inline">\(|J,J\rangle\)</span>.</p>
+<p>The same argument gives a basis for <strong>unnatural parity</strong>. The cross product <span class="math inline">\(\mathbf R\times\mathbf r\)</span> is a vector that is even under inversion, and</p>
+<p><span id="eq-rot-unnatural"><span class="math display">\[
+\Psi_{JJ}=\sum_{l=0}^{J-1}(\mathbf R\times\mathbf r)_+\,R_+^{J-1-l}\,r_+^{\,l}\;G_l(u,v,w)
+\tag{6.8}\]</span></span></p>
+<p>has <span class="math inline">\(J\)</span> terms, each of pure angular momentum <span class="math inline">\(J\)</span> and parity <span class="math inline">\(-(-1)^J\)</span>. This is the expected count. The basis was checked by projecting it onto the body frame: the <span class="math inline">\(K=0\)</span> component vanishes to <span class="math inline">\(5\times10^{-14}\)</span>, and <span class="math inline">\(\Phi_{-K}=-(-1)^K\Phi_K\)</span> holds to <span class="math inline">\(10^{-13}\)</span>, for <span class="math inline">\(J=1,2,3\)</span>. The lowest unnatural-parity state of helium, <span class="math inline">\(2p^2\,{}^3P^e\)</span>, has <span class="math inline">\(J=1\)</span> and the single term <span class="math inline">\((\mathbf R\times\mathbf r)_+G_0\)</span>, where exchange requires <span class="math inline">\(G_0(u,w,v)=G_0(u,v,w)\)</span>. The code computes unnatural parity in the body frame instead (<a href="#sec-rot-implementation" class="quarto-xref"><span>Section 6.6</span></a>).</p>
+<p>The orientation averages of products of these functions are polynomials in <span class="math inline">\(R^2\)</span>, <span class="math inline">\(\mathbf R\cdot\mathbf r\)</span>, and <span class="math inline">\(r^2\)</span> (<a href="perimetric.html#eq-addition-theorem" class="quarto-xref">Eq.&nbsp;<span>4.12</span></a>), so the whole weak form stays polynomial and is integrated exactly. The disadvantage is the overlap of the angular functions. Their Gram matrix depends on the shape and becomes singular on the faces. For natural parity with <span class="math inline">\(J=1\)</span> its determinant is <span class="math inline">\(R^2r^2-(\mathbf R\cdot\mathbf r)^2=4A^2\)</span>, and the conditioning worsens with <span class="math inline">\(J\)</span>.</p>
+</section>
+<section id="sec-rot-map" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-rot-map"><span class="header-section-number">6.4</span> The map between the routes</h2>
+<p>The two representations are related by an explicit, triangular map. Write <span class="math inline">\(R_+^{J-l}r_+^l\)</span> as a stretched coupled product,</p>
+<p><span class="math display">\[
+R_+^{J-l}r_+^l=\frac{R^{J-l}r^l}{c_{J-l}\,c_l}\,\bigl[Y_{J-l}(\hat{\mathbf R})\otimes Y_l(\hat{\mathbf r})\bigr]_{JJ},
+\qquad c_n=\frac{(-1)^n}{2^nn!}\sqrt{\frac{(2n+1)!}{4\pi}},
+\]</span></p>
+<p>and evaluate the spherical harmonics in the body frame with <a href="#eq-rot-Y" class="quarto-xref">Eq.&nbsp;<span>6.2</span></a>. In the frame along <span class="math inline">\(\mathbf R\)</span>, <span class="math inline">\(\hat{\mathbf R}\)</span> is the <span class="math inline">\(z'\)</span> axis, so only <span class="math inline">\(m=0\)</span> survives in the first factor, and the natural-parity state has the components</p>
+<p><span id="eq-rot-map"><span class="math display">\[
+\Phi_K=\sum_{l\ge|K|}T_{Kl}\,F_l,\qquad
+T_{Kl}=\frac{R^{J-l}r^l}{c_{J-l}\,c_l}\sqrt{\frac{2(J-l)+1}{4\pi}}\;\langle J-l,0;\,l,K|J,K\rangle\;Y_{lK}(\theta,0) .
+\tag{6.9}\]</span></span></p>
+<p>The Clebsch–Gordan coefficient of a stretched coupling has a closed form,</p>
+<p><span class="math display">\[
+\langle j_1m_1;\,j_2m_2|j_1+j_2,m_1+m_2\rangle=\left[\binom{2j_1}{j_1+m_1}\binom{2j_2}{j_2+m_2}\Big/\binom{2J}{J+M}\right]^{1/2}.
+\]</span></p>
+<p>In the frame along <span class="math inline">\(\mathbf r\)</span> the roles of the two factors are exchanged. There <span class="math inline">\(T_{Kl}\)</span> contains <span class="math inline">\(Y_{J-l,K}(\theta,0)\)</span> and is nonzero for <span class="math inline">\(|K|\le J-l\)</span>. In both frames <span class="math inline">\(Y_{lK}(\theta,0)\propto\sin^{|K|}\theta\)</span>, so the map produces the required behavior on the faces automatically. Summed with the <span class="math inline">\(D\)</span> functions as in <a href="#eq-rot-expansion" class="quarto-xref">Eq.&nbsp;<span>6.3</span></a>, the components of <a href="#eq-rot-map" class="quarto-xref">Eq.&nbsp;<span>6.9</span></a> reproduce <span class="math inline">\(R_+^{J-l}r_+^l\)</span> at random configurations to <span class="math inline">\(10^{-13}\)</span> for <span class="math inline">\(J\le4\)</span>, in both frames.</p>
+<p>The matrix <span class="math inline">\(T\)</span> is triangular, <span class="math inline">\(T_{Kl}=0\)</span> for <span class="math inline">\(l&lt;|K|\)</span>. Its diagonal is proportional to <span class="math inline">\(R^{J-K}r^K\sin^K\theta=R^{J-K}h^K\)</span>, which vanishes only on the faces and on the <span class="math inline">\(u\)</span> axis. Wherever the frame is defined, the map can therefore be inverted, and every set of components <span class="math inline">\(\Phi_K\)</span> corresponds to a unique set of <span class="math inline">\(F_l\)</span>. The two expansions describe the same functions. The expansion in coupled harmonics goes back to Breit <span class="citation" data-cites="breit1930">(<a href="../references.html#ref-breit1930" role="doc-biblioref">Breit 1930</a>)</span>. Bhatia and Temkin derived the body-frame equations in a frame that treats the two electrons symmetrically <span class="citation" data-cites="bhatiatemkin1964">(<a href="../references.html#ref-bhatiatemkin1964" role="doc-biblioref">Bhatia and Temkin 1964</a>)</span>.</p>
+</section>
+<section id="sec-rot-pstates" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-rot-pstates"><span class="header-section-number">6.5</span> The P states in the body frame</h2>
+<p>The map <a href="#eq-rot-map" class="quarto-xref">Eq.&nbsp;<span>6.9</span></a> turns the computed <span class="math inline">\(2\,^1P\)</span> and <span class="math inline">\(2\,^3P\)</span> states (<a href="eigenstates.html#sec-eigen-excited" class="quarto-xref"><span>Section 7.6</span></a>) into body-frame components without solving anything new. <a href="#tbl-rot-weights" class="quarto-xref">Table&nbsp;<span>6.3</span></a> gives the share of the norm <a href="#eq-rot-norm" class="quarto-xref">Eq.&nbsp;<span>6.4</span></a> in each <span class="math inline">\(|K|\)</span>. The body-frame norm agrees with the norm from the orientation averages of the solid harmonics to 15 digits, which checks <a href="#eq-rot-norm" class="quarto-xref">Eq.&nbsp;<span>6.4</span></a> and the map together.</p>
+<div id="tbl-rot-weights" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.3: Share of the norm in each <span class="math inline">\(|K|\)</span> for the two lowest P states, with the axis along <span class="math inline">\(\mathbf R\)</span> or along <span class="math inline">\(\mathbf r\)</span>.
+</figcaption>
+<div aria-describedby="tbl-rot-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">State</th>
+<th style="text-align: right;">frame along <span class="math inline">\(\mathbf R\)</span>: <span class="math inline">\(K=0\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\lvert K\rvert=1\)</span></th>
+<th style="text-align: right;">frame along <span class="math inline">\(\mathbf r\)</span>: <span class="math inline">\(K=0\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\lvert K\rvert=1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^1P\)</span></td>
+<td style="text-align: right;">95.4 %</td>
+<td style="text-align: right;">4.6 %</td>
+<td style="text-align: right;">97.5 %</td>
+<td style="text-align: right;">2.5 %</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^3P\)</span></td>
+<td style="text-align: right;">97.6 %</td>
+<td style="text-align: right;">2.4 %</td>
+<td style="text-align: right;">93.1 %</td>
+<td style="text-align: right;">6.9 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The singlet is mostly <span class="math inline">\(K=0\)</span> about <span class="math inline">\(\mathbf r\)</span> and the triplet mostly <span class="math inline">\(K=0\)</span> about <span class="math inline">\(\mathbf R\)</span>. In a <span class="math inline">\(1s\,2p\)</span> configuration the <span class="math inline">\(p\)</span> orbital points along <span class="math inline">\(z_1\)</span> or <span class="math inline">\(z_2\)</span>. The symmetric combination is close to <span class="math inline">\(z_1+z_2=-2r_z\)</span> times a symmetric function, and the antisymmetric one close to <span class="math inline">\(z_1-z_2=R_z\)</span>. These are pure <span class="math inline">\(K=0\)</span> functions in the frame along <span class="math inline">\(\mathbf r\)</span> and along <span class="math inline">\(\mathbf R\)</span>, respectively.</p>
+<p>Far from the nucleus the two frames agree. With electron 1 far away, both <span class="math inline">\(\mathbf R\)</span> and <span class="math inline">\(\mathbf r\)</span> point along <span class="math inline">\(\mathbf x_1\)</span>, and <span class="math inline">\(K\)</span> becomes the projection of the inner electron’s angular momentum on the direction of the outer one. In a <span class="math inline">\(1s\,np\)</span> state the inner electron is in an s orbital, so <span class="math inline">\(K=0\)</span> there in either frame. <a href="#fig-rot-weights" class="quarto-xref">Figure&nbsp;<span>6.2</span></a> shows the share of <span class="math inline">\(|K|=1\)</span> among configurations whose outer electron is farther away than a given distance. It falls from a few percent near the nucleus to about <span class="math inline">\(10^{-3}\)</span> at 20 bohr. The remaining <span class="math inline">\(|K|=1\)</span> part is the polarization of the inner electron by the outer one, which decays as an inverse power of the distance.</p>
+<div id="fig-rot-weights" class="theme-illustration quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels with a logarithmic vertical axis, the share of K equal one, against the distance of the outer electron from 0 to 20 bohr. In both panels two curves, one per frame, start at a few percent and fall below one percent beyond about 10 bohr. In the singlet panel the frame along r is lower near the nucleus, in the triplet panel the frame along R.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rot-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/rotation-weights.svg" class="theme-illustration img-fluid figure-img" style="width:100.0%" alt="Two panels with a logarithmic vertical axis, the share of K equal one, against the distance of the outer electron from 0 to 20 bohr. In both panels two curves, one per frame, start at a few percent and fall below one percent beyond about 10 bohr. In the singlet panel the frame along r is lower near the nucleus, in the triplet panel the frame along R.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rot-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: Share of the norm in <span class="math inline">\(|K|=1\)</span> among configurations with <span class="math inline">\(\max(r_1,r_2)&gt;s\)</span>, for <span class="math inline">\(2\,^1P\)</span> (left) and <span class="math inline">\(2\,^3P\)</span> (right), in the frames along <span class="math inline">\(\mathbf R\)</span> and along <span class="math inline">\(\mathbf r\)</span>. The legend gives the share over all configurations.
+</figcaption>
+</figure>
+</div>
+<p>This supports the truncation <span class="math inline">\(|K|\le K_\mathrm{max}\)</span> proposed for strong fields in <a href="laser.html#sec-laser-angular" class="quarto-xref"><span>Section 9.5</span></a>. In the single-ionization channels, which dominate high-harmonic generation, the body-frame expansion converges quickly in <span class="math inline">\(|K|\)</span> for any <span class="math inline">\(J\)</span>. Near the nucleus both <span class="math inline">\(K\)</span> values matter. A small share of the norm does not mean a small share of the energy there: <a href="#sec-rot-implementation" class="quarto-xref"><span>Section 6.6</span></a> shows that dropping <span class="math inline">\(|K|=1\)</span> raises the energy of the <span class="math inline">\(2P\)</span> states by <span class="math inline">\(0.05\,E_\mathrm h\)</span>.</p>
+</section>
+<section id="sec-rot-implementation" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="sec-rot-implementation"><span class="header-section-number">6.6</span> Implementation</h2>
+<p>The class <code>BodyProblem</code> of <code>helium_sem.body</code> discretizes the body frame along <span class="math inline">\(\mathbf R\)</span>. Its unknowns are the <span class="math inline">\(\chi_K\)</span> of <a href="#eq-rot-strip" class="quarto-xref">Eq.&nbsp;<span>6.7</span></a>, one per independent <span class="math inline">\(K\)</span>, each on the same tensor mesh as an S state and with the exchange symmetry of <a href="#tbl-rot-symmetry" class="quarto-xref">Table&nbsp;<span>6.1</span></a>. It handles natural and unnatural parity and an optional truncation <span class="math inline">\(|K|\le K_\mathrm{max}\)</span>, and it uses the solver of <a href="elements.html" class="quarto-xref"><span>Chapter 5</span></a> unchanged.</p>
+<p>With the factor <span class="math inline">\(h^{|K|}\)</span> taken out, the weak form for the <span class="math inline">\(\chi_K\)</span> is, in units of <span class="math inline">\(W\,du\,dv\,dw\)</span>,</p>
+<p><span id="eq-rot-weak"><span class="math display">\[
+\begin{aligned}
+\langle\chi|2H|\chi'\rangle_{KK}&amp;=\int h^{2k}\Bigl[\nabla\chi\cdot C\,\nabla\chi'+2V\chi\chi'+\frac{J(J+1)-k(k-1)}{\mu_RR^2}\chi\chi'\Bigr],\\
+\langle\chi|2H|\chi'\rangle_{K,K\pm1}&amp;=\pm\frac{\lambda^\pm_{JK}}{\mu_R}\int\frac{h^{n-1}}{R^2}\Bigl[(m+c)\,z\,\chi\chi'+\frac{2A^2}{R}\,\chi\Bigl(\frac1{r_1}\partial_{r_1}-\frac1{r_2}\partial_{r_2}\Bigr)\chi'\Bigr],
+\end{aligned}
+\tag{6.10}\]</span></span></p>
+<p>with <span class="math inline">\(k=|K|\)</span>, <span class="math inline">\(m=|K\pm1|\)</span>, <span class="math inline">\(n=k+m\)</span>, <span class="math inline">\(c=K+1\)</span> for the upper and <span class="math inline">\(c=-(K-1)\)</span> for the lower sign, <span class="math inline">\(C\)</span> the metric of the S states (<a href="perimetric.html#eq-metric" class="quarto-xref">Eq.&nbsp;<span>4.6</span></a>), and <span class="math inline">\(h\)</span>, <span class="math inline">\(z\)</span> from <a href="#eq-rot-height" class="quarto-xref">Eq.&nbsp;<span>6.6</span></a>. The mass matrix is <span class="math inline">\(\int h^{2k}\chi\chi'\)</span>. The diagonal form follows from <a href="#eq-rot-body-kinetic" class="quarto-xref">Eq.&nbsp;<span>6.5</span></a> by an integration by parts with the weight <span class="math inline">\(h^{2k}\)</span>, which cancels the first-order terms that <span class="math inline">\(h^{|K|}\)</span> produces. The two Coriolis terms are separately not symmetric, but their sum is. In the code the forms of <span class="math inline">\(\pm K\)</span> are combined with the parity relation, so each independent <span class="math inline">\(\chi_K\)</span> with <span class="math inline">\(K&gt;0\)</span> appears once.</p>
+<p><strong>Quadrature.</strong> Every coefficient is a polynomial in <span class="math inline">\(u\)</span>, so the <span class="math inline">\(u\)</span> factors are the exact one-dimensional integrals of <a href="elements.html#eq-moments" class="quarto-xref">Eq.&nbsp;<span>5.5</span></a> and the Kronecker structure of the assembly is kept. The <span class="math inline">\((v,w)\)</span> factors are rational and are integrated element pair by element pair with Gauss rules, in the collapsed coordinates of <a href="#sec-rot-body" class="quarto-xref"><span>Section 6.2</span></a> on the corner pair. With the default of <span class="math inline">\(2p+8\)</span> points per direction, adding points changes the matrices by less than <span class="math inline">\(10^{-11}\)</span> of their size and the energies by <span class="math inline">\(10^{-14}\)</span>. The matrices are symmetric to rounding, and at <span class="math inline">\(J=0\)</span> the energies agree with the laboratory-frame code to <span class="math inline">\(10^{-11}\)</span>.</p>
+<p><strong>Accuracy.</strong> <a href="#tbl-rot-body" class="quarto-xref">Table&nbsp;<span>6.4</span></a> compares the two frames on the same mesh: in <span class="math inline">\(u\)</span>, elements with boundaries <span class="math inline">\(0,0.2,1,3,7,12\)</span>; in <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>, boundaries <span class="math inline">\(0,0.04,0.2,1,3,7,14,25\)</span>. The degree is <span class="math inline">\(p\)</span>, lowered by one or two in the outer elements. Both frames have the same number of unknowns.</p>
+<div id="tbl-rot-body" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-body-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.4: Energy errors in hartree of the lowest P states in the laboratory frame (solid harmonics) and in the body frame along <span class="math inline">\(\mathbf R\)</span>, and of <span class="math inline">\(2p^2\,{}^3P^e\)</span>, which only the body frame represents. The unknowns are those of the P states; <span class="math inline">\(2p^2\,{}^3P^e\)</span> has about half as many. References: <span class="citation" data-cites="aznabaev2018">Aznabaev et al. (<a href="../references.html#ref-aznabaev2018" role="doc-biblioref">2018</a>)</span> for the P states, <span class="math inline">\(-0.7105001556\)</span> for <span class="math inline">\(2p^2\,{}^3P^e\)</span> <span class="citation" data-cites="mukherjee2004">(<a href="../references.html#ref-mukherjee2004" role="doc-biblioref">Mukherjee and Mukherjee 2004</a>)</span>.
+</figcaption>
+<div aria-describedby="tbl-rot-body-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(p\)</span></th>
+<th style="text-align: right;">unknowns</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^1P\)</span> lab</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^1P\)</span> body</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^3P\)</span> lab</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^3P\)</span> body</th>
+<th style="text-align: right;"><span class="math inline">\(2p^2\,{}^3P^e\)</span> body</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12393</td>
+<td style="text-align: right;"><span class="math inline">\(4.6\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3.8\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4.4\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3.4\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4.4\times10^{-4}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">25432</td>
+<td style="text-align: right;"><span class="math inline">\(2.9\times10^{-5}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.9\times10^{-5}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.7\times10^{-5}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.8\times10^{-5}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5.5\times10^{-5}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">45387</td>
+<td style="text-align: right;"><span class="math inline">\(1.7\times10^{-6}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(7.2\times10^{-6}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.5\times10^{-6}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(9.0\times10^{-7}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5.7\times10^{-6}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The two frames are equally accurate at low degree. At <span class="math inline">\(p=6\)</span> the body frame is better for the triplet and worse for the singlet, by a factor of four. This is the place where the frame is singular. The <span class="math inline">\(\chi_K\)</span> have a limit on the <span class="math inline">\(u\)</span> axis that depends on the direction of approach, and only the singlet is nonzero there. More grading toward the <span class="math inline">\(u\)</span> axis helps. On a mesh whose <span class="math inline">\(v\)</span> elements start at <span class="math inline">\(0,0.01,0.05,0.25\)</span>, with <span class="math inline">\(u\)</span> elements starting at <span class="math inline">\(0,0.05,0.25\)</span>, the singlet error at <span class="math inline">\(p=6\)</span> is <span class="math inline">\(2.5\times10^{-6}\)</span> in the body frame against <span class="math inline">\(1.4\times10^{-6}\)</span> in the laboratory frame. The body frame is not slower: at <span class="math inline">\(p=6\)</span> a solve takes 78 s against 86 s.</p>
+<p>The state <span class="math inline">\(2p^2\,{}^3P^e\)</span> is the lowest of unnatural parity. Its single component <span class="math inline">\(K=1\)</span> costs half as many unknowns as a natural-parity P state. Its energy converges at the same rate, to <span class="math inline">\(6\times10^{-6}\)</span> at <span class="math inline">\(p=6\)</span>. With <span class="math inline">\(u\)</span> elements extending to 10 bohr (boundaries <span class="math inline">\(0,0.5,2,5,10\)</span>) and the same degree, the energy is <span class="math inline">\(-0.7104996\)</span>, with an error of <span class="math inline">\(5.8\times10^{-7}\)</span>.</p>
+<p><strong>Expectation values.</strong> A function <span class="math inline">\(f(r_{12},r_1,r_2)\)</span> of the distances commutes with rotations, so its matrix is diagonal in <span class="math inline">\(K\)</span>. By <a href="#eq-rot-norm" class="quarto-xref">Eq.&nbsp;<span>6.4</span></a> it is <span class="math inline">\(\int h^{2k}f\chi\chi'\)</span> in units of <span class="math inline">\(W\,du\,dv\,dw\)</span>, the mass matrix with the extra factor <span class="math inline">\(f\)</span>. <code>BodyProblem.scalar_form</code> assembles it with the quadrature of the mass, so <code>State.expect</code>, the mean values and the virial ratio work in both frames. At <span class="math inline">\(J=0\)</span> the two frames give the same values to <span class="math inline">\(10^{-14}\)</span>. <a href="#tbl-rot-expectation" class="quarto-xref">Table&nbsp;<span>6.5</span></a> shows the P states and <span class="math inline">\(2p^2\,{}^3P^e\)</span>.</p>
+<div id="tbl-rot-expectation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-expectation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.5: Mean values in bohr powers, per electron. P states at <span class="math inline">\(p=6\)</span> on the mesh of <a href="#tbl-rot-body" class="quarto-xref">Table&nbsp;<span>6.4</span></a> graded further toward the axes (<span class="math inline">\(u\)</span> boundaries <span class="math inline">\(0,0.05,0.25,1,3,7,12\)</span>; <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> boundaries <span class="math inline">\(0,0.01,0.05,0.25,1,3,7,14,25\)</span>). <span class="math inline">\(2p^2\,{}^3P^e\)</span> at <span class="math inline">\(p=7\)</span> on the mesh above, with the full degree in every element; its energy error is <span class="math inline">\(2\times10^{-8}\)</span>. Reference: <span class="citation" data-cites="chi2006">Chi et al. (<a href="../references.html#ref-chi2006" role="doc-biblioref">2006</a>)</span>. Colored: the digits of <span class="math inline">\(2p^2\,{}^3P^e\)</span> from the first that differs from the reference.
+</figcaption>
+<div aria-describedby="tbl-rot-expectation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;"><span class="math inline">\(2\,^1P\)</span> body</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^1P\)</span> lab</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^3P\)</span> body</th>
+<th style="text-align: right;"><span class="math inline">\(2\,^3P\)</span> lab</th>
+<th style="text-align: right;"><span class="math inline">\(2p^2\,{}^3P^e\)</span> body</th>
+<th style="text-align: right;"><span class="math inline">\(2p^2\,{}^3P^e\)</span> reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\langle r_1\rangle\)</span></td>
+<td style="text-align: right;">2.910691</td>
+<td style="text-align: right;">2.910656</td>
+<td style="text-align: right;">2.673951</td>
+<td style="text-align: right;">2.673957</td>
+<td style="text-align: right;">3.089879<span class="digits-differ">3</span></td>
+<td style="text-align: right;">3.0898790</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\langle r_{12}\rangle\)</span></td>
+<td style="text-align: right;">5.138343</td>
+<td style="text-align: right;">5.138272</td>
+<td style="text-align: right;">4.699933</td>
+<td style="text-align: right;">4.699945</td>
+<td style="text-align: right;">4.67637<span class="digits-differ">22</span></td>
+<td style="text-align: right;">4.6763719</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\langle r_1^2\rangle\)</span></td>
+<td style="text-align: right;">15.76514</td>
+<td style="text-align: right;">15.76478</td>
+<td style="text-align: right;">13.21143</td>
+<td style="text-align: right;">13.21151</td>
+<td style="text-align: right;">11.7909<span class="digits-differ">90</span></td>
+<td style="text-align: right;">11.790988</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\langle r_{12}^2\rangle\)</span></td>
+<td style="text-align: right;">31.59750</td>
+<td style="text-align: right;">31.59678</td>
+<td style="text-align: right;">26.64217</td>
+<td style="text-align: right;">26.64234</td>
+<td style="text-align: right;">25.06817<span class="digits-differ">3</span></td>
+<td style="text-align: right;">25.068170</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\langle 1/r_1\rangle\)</span></td>
+<td style="text-align: right;">1.123174</td>
+<td style="text-align: right;">1.123177</td>
+<td style="text-align: right;">1.133242</td>
+<td style="text-align: right;">1.133241</td>
+<td style="text-align: right;">0.4180981<span class="digits-differ">2</span></td>
+<td style="text-align: right;">0.41809817</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\langle 1/r_{12}\rangle\)</span></td>
+<td style="text-align: right;">0.245017</td>
+<td style="text-align: right;">0.245023</td>
+<td style="text-align: right;">0.266641</td>
+<td style="text-align: right;">0.266641</td>
+<td style="text-align: right;">0.2513923<span class="digits-differ">3</span></td>
+<td style="text-align: right;">0.25139236</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Expectation values converge at first order in the error of the wavefunction, not at second order like the energy, so they test the components <span class="math inline">\(\chi_K\)</span> themselves. The two frames agree to <span class="math inline">\(3\times10^{-6}\)</span> relative for the triplet and to <span class="math inline">\(3\times10^{-5}\)</span> for the singlet, which again converges more slowly in the body frame. For <span class="math inline">\(2p^2\,{}^3P^e\)</span> the error falls from <span class="math inline">\(4\times10^{-5}\)</span> at <span class="math inline">\(p=5\)</span> to <span class="math inline">\(2\times10^{-6}\)</span> at <span class="math inline">\(p=6\)</span> and <span class="math inline">\(1\times10^{-7}\)</span> at <span class="math inline">\(p=7\)</span>. The virial ratio deviates from 2 by <span class="math inline">\(2\times10^{-7}\)</span> at <span class="math inline">\(p=7\)</span>.</p>
+<p><strong>Dipole couplings.</strong> The field couples to the dipole <span class="math inline">\(\mathbf d=2\mathbf r\)</span> of neutral helium (<a href="laser.html#eq-dipole-jacobi" class="quarto-xref">Eq.&nbsp;<span>9.2</span></a>), which is minus the sum of the electron positions, <span class="math inline">\(\mathbf D=\mathbf x_1+\mathbf x_2=-2\mathbf r\)</span>, with the nucleus at the origin. The sign drops out of every line strength. In the frame along <span class="math inline">\(\mathbf R\)</span> the vector <span class="math inline">\(\mathbf r\)</span> lies in the <span class="math inline">\(x'z'\)</span> half-plane, at height <span class="math inline">\(h\)</span> above the <span class="math inline">\(z'\)</span> axis, so its spherical components are <span class="math inline">\(r'_0=z\)</span> and <span class="math inline">\(r'_{\pm1}=\mp h/\sqrt2\)</span>. The laboratory components follow by the rule of <a href="#eq-rot-Y" class="quarto-xref">Eq.&nbsp;<span>6.2</span></a>, <span class="math inline">\(r_q=\sum_\mu D^{1*}_{q\mu}(\Omega)\,r'_\mu\)</span>. The integral of three <span class="math inline">\(D\)</span> functions over <span class="math inline">\(\Omega\)</span> then reduces the matrix element to the body components:</p>
+<p><span id="eq-rot-dipole"><span class="math display">\[
+\langle\Psi'_{J'M'}|r_q|\Psi_{JM}\rangle=\sqrt{\frac{2J+1}{2J'+1}}\,\langle JM\,1q|J'M'\rangle\,X,\qquad
+X=\sum_{K,\mu}\langle JK\,1\mu|J',K{+}\mu\rangle\int\overline{\Phi'_{K+\mu}}\;r'_\mu\;\Phi_K\,W\,du\,dv\,dw ,
+\tag{6.11}\]</span></span></p>
+<p>for components scaled so that <span class="math inline">\(\sum_K\int|\Phi_K|^2W\,du\,dv\,dw=1\)</span>, as the solver returns them. The reduced matrix element is <span class="math inline">\(\langle J'\|r\|J\rangle=\sqrt{2J+1}\,X\)</span>, and the line strength is <span class="math inline">\(S=|\langle J'\|D\|J\rangle|^2=4(2J+1)X^2\)</span>. The component <span class="math inline">\(\mu=0\)</span> couples <span class="math inline">\(K\)</span> to <span class="math inline">\(K\)</span> with the weight <span class="math inline">\(h^{2k}z\)</span>, and <span class="math inline">\(\mu=\pm1\)</span> couples <span class="math inline">\(K\)</span> to <span class="math inline">\(K\pm1\)</span> with <span class="math inline">\(h^{k+k'+1}\)</span>, an even power. After the factors <span class="math inline">\(h^{|K|}\)</span> are stripped, every coefficient is again a polynomial divided by a power of <span class="math inline">\(R\)</span>, and in the length gauge there are no derivatives. The forms are assembled exactly like the mass matrix, between two problems on the same mesh (<code>dipole_form</code> in <code>helium_sem.body</code>).</p>
+<p><a href="#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a> contains the selection rules. The dipole changes parity, so two states of natural parity differ by one in <span class="math inline">\(J\)</span>, and <span class="math inline">\(\Delta J=0\)</span> connects natural with unnatural parity. For a field polarized along <span class="math inline">\(z\)</span>, <span class="math inline">\(q=0\)</span>, and <span class="math inline">\(\langle J0\,10|J0\rangle=0\)</span>. Starting from <span class="math inline">\(M=0\)</span>, a linearly polarized field therefore never takes a step with <span class="math inline">\(\Delta J=0\)</span>, and from the ground state it reaches natural parity only (<a href="laser.html#sec-laser-symmetry" class="quarto-xref"><span>Section 9.2</span></a>).</p>
+<p>The reduction was checked independently: at random shapes the orientation integral of <span class="math inline">\(\overline{\Psi'}r_q\Psi\)</span>, computed by quadrature over the Euler angles, agrees with <a href="#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a> to <span class="math inline">\(1\times10^{-14}\)</span> for six pairs <span class="math inline">\((J',J)\)</span> with <span class="math inline">\(J\le3\)</span> (<a href="#tbl-rot-checks" class="quarto-xref">Table&nbsp;<span>6.9</span></a>). The assembled forms satisfy the symmetry <span class="math inline">\((2J+1)X_{J'\leftarrow J}^2=(2J'+1)X_{J\leftarrow J'}^2\)</span> to rounding for natural and unnatural parity up to <span class="math inline">\(J=3\)</span>.</p>
+<p><strong>Velocity form.</strong> From <span class="math inline">\([H,\mathbf r]=-\nabla_{\mathbf r}/\mu_r\)</span>, eigenstates satisfy <span class="math inline">\(\langle f|\mathbf r|i\rangle=-\langle f|\nabla_{\mathbf r}|i\rangle/\bigl(\mu_r(E_f-E_i)\bigr)\)</span>. This velocity form of <span class="math inline">\(X\)</span> weights the wavefunction differently, and it agrees with the length form only to the extent that the states are exact. In the body frame, <span class="math inline">\(\nabla_{\mathbf r}\)</span> has a part that the coordinates do not show. Moving <span class="math inline">\(\mathbf r\)</span> within the <span class="math inline">\(x'z'\)</span> plane at fixed <span class="math inline">\(\mathbf R\)</span> leaves the frame unchanged, and gives the derivatives <span class="math inline">\(\partial_h\)</span> and <span class="math inline">\(\partial_z\)</span>. Moving it by <span class="math inline">\(\delta y'\)</span> out of the plane rotates the frame about <span class="math inline">\(z'\)</span> by <span class="math inline">\(\delta y'/h\)</span>, under which <span class="math inline">\(D^{J*}_{MK}\)</span> gains the phase <span class="math inline">\(e^{iK\phi}\)</span>. The body components of the gradient are therefore</p>
+<p><span id="eq-rot-gradient"><span class="math display">\[
+(\nabla_{\mathbf r})'_0=\partial_z,\qquad
+(\nabla_{\mathbf r})'_{\pm1}=\mp\frac1{\sqrt2}\Bigl(\partial_h\mp\frac Kh\Bigr),
+\tag{6.12}\]</span></span></p>
+<p>and <a href="#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a> holds with <span class="math inline">\(r'_\mu\)</span> replaced by these operators acting on <span class="math inline">\(\Phi_K\)</span>. On <span class="math inline">\(\Phi_K=h^{|K|}\chi_K\)</span> the ladder operators are regular: <span class="math inline">\((\partial_h\mp K/h)\)</span> removes or doubles the term <span class="math inline">\(|K|h^{|K|-1}\chi_K\)</span>. The distances give <span class="math inline">\(\partial_h=h\,(r_1^{-1}\partial_{r_1}+r_2^{-1}\partial_{r_2})\)</span> and <span class="math inline">\(\partial_z=\bigl((z-\tfrac R2)/r_1\bigr)\partial_{r_1}+\bigl((z+\tfrac R2)/r_2\bigr)\partial_{r_2}\)</span>, because <span class="math inline">\(r_{1,2}^2=\tfrac14R^2\mp Rz+h^2+z^2\)</span>. The weight <span class="math inline">\(W\)</span> cancels <span class="math inline">\(1/r_1\)</span> and <span class="math inline">\(1/r_2\)</span>, and all powers of <span class="math inline">\(h\)</span> are again even. The coefficients remain rational with powers of <span class="math inline">\(R\)</span> in the denominators, now with a first derivative of the trial function.</p>
+<p>The rotation term was checked against finite differences in six dimensions. The orientation integral of <span class="math inline">\(\overline{\Psi'}(\nabla_{\mathbf r})_q\Psi\)</span> agrees with the body formula to <span class="math inline">\(5\times10^{-11}\)</span>, the accuracy of the differences, for <span class="math inline">\((J',J)\)</span> up to <span class="math inline">\((2,2)\)</span> (<a href="#tbl-rot-checks" class="quarto-xref">Table&nbsp;<span>6.9</span></a>). In the discrete space the assembled velocity forms are exactly anti-Hermitian. For random vectors <span class="math inline">\(\sqrt{2J+1}\,X_{J'\leftarrow J}\)</span> and <span class="math inline">\(\sqrt{2J'+1}\,X_{J\leftarrow J'}\)</span> agree in magnitude to <span class="math inline">\(10^{-14}\)</span>, with the opposite relative sign to the length form, for every parity and <span class="math inline">\(J\le3\)</span>. This is the integration by parts of <span class="math inline">\(\nabla_{\mathbf r}\)</span> holding on the mesh, including the faces of the octant.</p>
+<p><a href="#tbl-rot-dipole-sp" class="quarto-xref">Table&nbsp;<span>6.6</span></a> compares the oscillator strengths of S–P transitions with the laboratory frame. Both frames use the same mesh, and the S states in the body frame are the single component <span class="math inline">\(K=0\)</span>. The pattern is that of the energies: the body frame is less accurate for the singlets, whose coalescence lies on its singular line, and more accurate for the triplet. The velocity form has errors of the same sign as the length form and about twice as large for the singlets, and of comparable size for the triplet.</p>
+<div id="tbl-rot-dipole-sp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-dipole-sp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.6: Oscillator strengths at <span class="math inline">\(p=6\)</span>, with full degree in every element, on <span class="math inline">\(u\)</span> boundaries <span class="math inline">\(0,0.05,0.25,1,3,7,12\)</span> and <span class="math inline">\(v\)</span>, <span class="math inline">\(w\)</span> boundaries <span class="math inline">\(0,0.01,0.05,0.25,1,3,7,14,25\)</span>. References as in <a href="eigenstates.html#tbl-eigen-oscillator" class="quarto-xref">Table&nbsp;<span>7.7</span></a>. Colored: the digits from the first that differs from the reference.
+</figcaption>
+<div aria-describedby="tbl-rot-dipole-sp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Transition</th>
+<th style="text-align: right;">body, length</th>
+<th style="text-align: right;">body, velocity</th>
+<th style="text-align: right;">laboratory, length</th>
+<th style="text-align: right;">reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.276 1<span class="digits-differ">47</span></td>
+<td style="text-align: right;">0.276 1<span class="digits-differ">27</span></td>
+<td style="text-align: right;">0.276 16<span class="digits-differ">3</span></td>
+<td style="text-align: right;">0.276 165</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(2\,^1S\to2\,^1P\)</span></td>
+<td style="text-align: right;">0.376 4<span class="digits-differ">68</span></td>
+<td style="text-align: right;">0.376 4<span class="digits-differ">95</span></td>
+<td style="text-align: right;">0.376 44<span class="digits-differ">3</span></td>
+<td style="text-align: right;">0.376 440</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(2\,^3S\to2\,^3P\)</span></td>
+<td style="text-align: right;">0.539 08<span class="digits-differ">9</span></td>
+<td style="text-align: right;">0.539 08<span class="digits-differ">4</span></td>
+<td style="text-align: right;">0.539 0<span class="digits-differ">96</span></td>
+<td style="text-align: right;">0.539 086</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The new case is the decay of <span class="math inline">\(2p^2\,{}^3P^e\)</span>. It lies below the <span class="math inline">\(\mathrm{He}^+(n=2)\)</span> threshold and cannot autoionize, so it decays by emitting a photon. The only state below it that the dipole reaches with the same spin and the opposite parity is <span class="math inline">\(1s2p\,{}^3P^o\)</span>. <a href="#tbl-rot-dipole" class="quarto-xref">Table&nbsp;<span>6.7</span></a> gives the line on the mesh of <a href="#tbl-rot-dipole-sp" class="quarto-xref">Table&nbsp;<span>6.6</span></a>.</p>
+<div id="tbl-rot-dipole" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-dipole-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.7: The line <span class="math inline">\(2p^2\,{}^3P^e\to1s2p\,{}^3P^o\)</span>, nonrelativistic and for infinite nuclear mass. The unknowns are those of the two states. <span class="math inline">\(S\)</span> is the line strength of the orbital transition (<span class="math inline">\(L=1\to1\)</span>) in atomic units, <span class="math inline">\(f\)</span> the absorption oscillator strength from <span class="math inline">\(1s2p\,{}^3P^o\)</span> and <span class="math inline">\(A=\tfrac43\alpha^3\Delta E^3S/3\)</span> the emission rate, both in the length gauge, and <span class="math inline">\(\lambda\)</span> the wavelength from the computed <span class="math inline">\(\Delta E\)</span>.
+</figcaption>
+<div aria-describedby="tbl-rot-dipole-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(p\)</span></th>
+<th style="text-align: right;">unknowns</th>
+<th style="text-align: right;"><span class="math inline">\(S\)</span>, length</th>
+<th style="text-align: right;"><span class="math inline">\(S\)</span>, velocity</th>
+<th style="text-align: right;"><span class="math inline">\(f\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(A\)</span> (<span class="math inline">\(10^{10}\,\mathrm s^{-1}\)</span>)</th>
+<th style="text-align: right;"><span class="math inline">\(\lambda\)</span> (Å)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12 672 + 24 576</td>
+<td style="text-align: right;">0.570 860</td>
+<td style="text-align: right;">0.570 126</td>
+<td style="text-align: right;">0.180 458</td>
+<td style="text-align: right;">1.173 28</td>
+<td style="text-align: right;">320.300</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">24 600 + 48 000</td>
+<td style="text-align: right;">0.570 866</td>
+<td style="text-align: right;">0.570 830</td>
+<td style="text-align: right;">0.180 477</td>
+<td style="text-align: right;">1.173 64</td>
+<td style="text-align: right;">320.269</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">42 336 + 82 944</td>
+<td style="text-align: right;">0.570 874</td>
+<td style="text-align: right;">0.570 873</td>
+<td style="text-align: right;">0.180 481</td>
+<td style="text-align: right;">1.173 67</td>
+<td style="text-align: right;">320.268</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The line strength changes by <span class="math inline">\(1.5\times10^{-5}\)</span> relative from <span class="math inline">\(p=5\)</span> to <span class="math inline">\(p=6\)</span>, while the two energies improve twentyfold, to <span class="math inline">\(6\times10^{-7}\)</span> and <span class="math inline">\(7\times10^{-7}\)</span>. The two gauges converge onto each other: they differ by <span class="math inline">\(1.3\times10^{-3}\)</span>, <span class="math inline">\(6\times10^{-5}\)</span> and <span class="math inline">\(2.6\times10^{-6}\)</span> relative at <span class="math inline">\(p=4\)</span>, 5 and 6. The velocity form tests the derivatives of both states, so this agreement checks the unnatural-parity state and its coupling independently of the length form. The computed wavelength is <span class="math inline">\(0.02\)</span> Å shorter than the observed <span class="math inline">\(320.2926\)</span> Å <span class="citation" data-cites="mukherjee2004">(quoted in <a href="../references.html#ref-mukherjee2004" role="doc-biblioref">Mukherjee and Mukherjee 2004</a>)</span>, a difference due to relativity, QED and the finite nuclear mass rather than to the discretization. We have not found a computed rate in the literature to compare with. In an independent-electron picture, either <span class="math inline">\(2p\)</span> electron can fall to <span class="math inline">\(1s\)</span> at the rate of <span class="math inline">\(\mathrm{He}^+(2p)\)</span>, <span class="math inline">\(1.00\times10^{10}\,\mathrm s^{-1}\)</span>, which after scaling with <span class="math inline">\(\Delta E^3\)</span> gives <span class="math inline">\(1.7\times10^{10}\,\mathrm s^{-1}\)</span>. The computed rate is 30 % lower. A likely cause is that the spectator <span class="math inline">\(2p\)</span> electron is more compact in <span class="math inline">\(2p^2\)</span> than in <span class="math inline">\(1s2p\)</span>, so its overlap with the final orbital is below one.</p>
+<p><strong>Truncation in <span class="math inline">\(K\)</span>.</strong> Dropping <span class="math inline">\(|K|=1\)</span> from the <span class="math inline">\(2P\)</span> states raises both energies by <span class="math inline">\(0.049\,E_\mathrm h\)</span> at <span class="math inline">\(p=6\)</span>, although <span class="math inline">\(|K|=1\)</span> carries only 2 to 5 % of the norm. <a href="#tbl-rot-truncation" class="quarto-xref">Table&nbsp;<span>6.8</span></a> shows the same experiment for <span class="math inline">\(3\,^1D\)</span>, the lowest <span class="math inline">\(^1D\)</span> state, with <span class="math inline">\(J=2\)</span>.</p>
+<div id="tbl-rot-truncation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-truncation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.8: Energy error in hartree of <span class="math inline">\(3\,^1D\)</span> in the body frame along <span class="math inline">\(\mathbf R\)</span> with <span class="math inline">\(|K|\le K_\mathrm{max}\)</span>, at <span class="math inline">\(p=5\)</span> on the mesh of <a href="#tbl-rot-body" class="quarto-xref">Table&nbsp;<span>6.4</span></a> extended in <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> to 40 bohr. <span class="math inline">\(K_\mathrm{max}=2\)</span> is the full expansion. Reference <span class="math inline">\(-2.0556207328522\)</span> <span class="citation" data-cites="aznabaev2018">(<a href="../references.html#ref-aznabaev2018" role="doc-biblioref">Aznabaev et al. 2018</a>)</span>.
+</figcaption>
+<div aria-describedby="tbl-rot-truncation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(K_\mathrm{max}\)</span></th>
+<th style="text-align: right;">error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: right;"><span class="math inline">\(2.4\times10^{-2}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;"><span class="math inline">\(7.2\times10^{-4}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;"><span class="math inline">\(1.2\times10^{-5}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">laboratory frame</td>
+<td style="text-align: right;"><span class="math inline">\(1.6\times10^{-5}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Each additional <span class="math inline">\(|K|\)</span> lowers the error by a factor of about 30. The expansion in <span class="math inline">\(K\)</span> converges fast, but near the nucleus it does not stop at the first term. For bound states the full expansion costs only <span class="math inline">\(J+1\)</span> components. In strong fields the truncation must be tested for each process, as the convergence parameter it is.</p>
+</section>
+<section id="sec-rot-checks" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="sec-rot-checks"><span class="header-section-number">6.7</span> Verification</h2>
+<p>All conventions and formulas of this chapter are checked by <code>scripts/rotations.py check</code>, which writes the results to <code>figures/data/rotation_checks.json</code>.</p>
+<div id="tbl-rot-checks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rot-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.9: Numerical checks of the rotation formulas.
+</figcaption>
+<div aria-describedby="tbl-rot-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: left;">Cases</th>
+<th style="text-align: right;">Largest error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="#eq-rot-Y" class="quarto-xref">Eq.&nbsp;<span>6.2</span></a> with the <span class="math inline">\(D\)</span> convention, a random rotation</td>
+<td style="text-align: left;"><span class="math inline">\(l\le3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3\times10^{-16}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#eq-rot-body-kinetic" class="quarto-xref">Eq.&nbsp;<span>6.5</span></a> against 6D finite differences, <span class="math inline">\(h=0.002\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(J=1,2,3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2\times10^{-7}\)</span> (<span class="math inline">\(h^4\)</span> convergence)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">parity and exchange, <a href="#tbl-rot-symmetry" class="quarto-xref">Table&nbsp;<span>6.1</span></a></td>
+<td style="text-align: left;">both frames, <span class="math inline">\(J=1,2,3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2\times10^{-16}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body components <a href="#eq-rot-map" class="quarto-xref">Eq.&nbsp;<span>6.9</span></a>, resummed, against <span class="math inline">\(R_+^{J-l}r_+^l\)</span></td>
+<td style="text-align: left;">both frames, <span class="math inline">\(J=1,\ldots,4\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1\times10^{-13}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">unnatural-parity basis <a href="#eq-rot-unnatural" class="quarto-xref">Eq.&nbsp;<span>6.8</span></a>: <span class="math inline">\(K=0\)</span> part</td>
+<td style="text-align: left;"><span class="math inline">\(J=1,2,3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5\times10^{-14}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">norm of <span class="math inline">\(2\,^1P\)</span> and <span class="math inline">\(2\,^3P\)</span>, <a href="#eq-rot-norm" class="quarto-xref">Eq.&nbsp;<span>6.4</span></a> against orientation averages</td>
+<td style="text-align: left;">both frames</td>
+<td style="text-align: right;">15 digits</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dipole reduction <a href="#eq-rot-dipole" class="quarto-xref">Eq.&nbsp;<span>6.11</span></a> against orientation integrals</td>
+<td style="text-align: left;"><span class="math inline">\((J',J)=(1,0),(1,1),(2,1),(1,2),(3,2),(2,2)\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1\times10^{-14}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gradient <a href="#eq-rot-gradient" class="quarto-xref">Eq.&nbsp;<span>6.12</span></a> against 6D differences, <span class="math inline">\(h=10^{-5}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((J',J)=(1,0),(1,1),(2,1),(1,2),(2,2)\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(5\times10^{-11}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-rot-choice" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="sec-rot-choice"><span class="header-section-number">6.8</span> Which route to use</h2>
+<p>Both routes are implemented, and for bound states they are about equally accurate and fast. Solid harmonics in the laboratory frame keep the weak form polynomial and integrated exactly, and they converge faster for singlets, where the electron–electron coalescence lies on the singular line of the body frame. They remain the default for natural parity.</p>
+<p>The body frame along <span class="math inline">\(\mathbf R\)</span> is the way to unnatural parity, and the natural choice for the large <span class="math inline">\(J\)</span> reached in strong infrared fields:</p>
+<ul>
+<li>the components are orthogonal for every shape, so there is no conditioning problem;</li>
+<li>the weak form is rational, with denominators that are powers of <span class="math inline">\(v+w\)</span> only;</li>
+<li>its singular line, the <span class="math inline">\(u\)</span> axis, is already a refinement direction of the mesh and carries little probability, because the electrons repel;</li>
+<li>the expansion can be truncated in <span class="math inline">\(|K|\)</span> (<a href="#fig-rot-weights" class="quarto-xref">Figure&nbsp;<span>6.2</span></a>), at a cost that must be measured (<a href="#tbl-rot-truncation" class="quarto-xref">Table&nbsp;<span>6.8</span></a>).</li>
+</ul>
+<p>The frame along <span class="math inline">\(\mathbf r\)</span> concentrates the singlet P state slightly better in <span class="math inline">\(K=0\)</span>, but it loses rationality and puts its singular line across a face of the mesh. A frame along one electron puts the singularity on a Coulomb axis.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-aznabaev2018" class="csl-entry" role="listitem">
+Aznabaev, D. T., A. K. Bekbaev, and Vladimir I. Korobov. 2018. <span>“Nonrelativistic Energy Levels of Helium Atoms.”</span> <em>Physical Review A</em> 98: 012510. <a href="https://doi.org/10.1103/PhysRevA.98.012510">https://doi.org/10.1103/PhysRevA.98.012510</a>.
+</div>
+<div id="ref-bhatiatemkin1964" class="csl-entry" role="listitem">
+Bhatia, A. K., and A. Temkin. 1964. <span>“Symmetric <span>E</span>uler-Angle Decomposition of the Two-Electron Fixed-Nucleus Problem.”</span> <em>Reviews of Modern Physics</em> 36: 1050–64. <a href="https://doi.org/10.1103/RevModPhys.36.1050">https://doi.org/10.1103/RevModPhys.36.1050</a>.
+</div>
+<div id="ref-breit1930" class="csl-entry" role="listitem">
+Breit, G. 1930. <span>“Separation of Angles in the Two-Electron Problem.”</span> <em>Physical Review</em> 35: 569–78. <a href="https://doi.org/10.1103/PhysRev.35.569">https://doi.org/10.1103/PhysRev.35.569</a>.
+</div>
+<div id="ref-chi2006" class="csl-entry" role="listitem">
+Chi, Xuguang, Wuyi Hsiang, and Ping Sheng. 2006. <em>Kinetic Energy Operator Approach to the Quantum Three-Body Problem with <span>Coulomb</span> Interactions</em>. <a href="https://arxiv.org/abs/physics/0602139">https://arxiv.org/abs/physics/0602139</a>.
+</div>
+<div id="ref-edmonds1957" class="csl-entry" role="listitem">
+Edmonds, A. R. 1957. <em>Angular Momentum in Quantum Mechanics</em>. Princeton University Press. <a href="https://doi.org/10.1515/9781400884186">https://doi.org/10.1515/9781400884186</a>.
+</div>
+<div id="ref-mukherjee2004" class="csl-entry" role="listitem">
+Mukherjee, Tapan K., and Prasanta K. Mukherjee. 2004. <span>“Variational Calculation for the Doubly Excited State <span class="math inline">\((2p^2)\,{}^3P^e\)</span> of Helium.”</span> <em>Physical Review A</em> 69: 064501. <a href="https://doi.org/10.1103/PhysRevA.69.064501">https://doi.org/10.1103/PhysRevA.69.064501</a>.
+</div>
+<div id="ref-pack1974" class="csl-entry" role="listitem">
+Pack, Russell T. 1974. <span>“Space-Fixed Vs Body-Fixed Axes in Atom-Diatomic Molecule Scattering. <span>S</span>udden Approximations.”</span> <em>The Journal of Chemical Physics</em> 60: 633–39. <a href="https://doi.org/10.1063/1.1681085">https://doi.org/10.1063/1.1681085</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/elements.html" class="pagination-link" aria-label="Tensor-product spectral elements">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Tensor-product spectral elements</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/eigenstates.html" class="pagination-link" aria-label="Eigenstates">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Eigenstates</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,5 +1,6 @@
 project:
   type: book
+  output-dir: docs
 
 book:
   title: "Spectral Elements for Helium in Perimetric Coordinates"
