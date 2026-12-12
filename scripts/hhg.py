@@ -7,14 +7,19 @@ snapshots of the probability in the (v, w) plane, and checkpoints for restarts.
 Usage:
     python scripts/hhg.py run [--config test|small|production] [options]
     python scripts/hhg.py spectrum OUTDIR
+    python scripts/hhg.py density OUTDIR [--spacing 0.1] [--radius 10] [--plot]
 
 ``run`` writes into OUTDIR (default runs/hhg-CONFIG-GAUGE):
     run.json          parameters, sizes, timings and the records
     checkpoint.npz    the state for a restart (rerun the same command to continue)
-    snapshots/        stepNNNNNNN.npz: t, the (v, w) map per J, the population of
-                      every J, the v nodes, and with --states the full state
+    snapshots/        stepNNNNNNN.npz: t, the nodal (v, w) map per J, the population
+                      of every J, the v nodes, and the full state (not with --no-states)
 ``spectrum`` writes OUTDIR/spectrum.json: the harmonic spectrum from the dipole
 <z>, as the acceleration omega^4 |d(omega)|^2, and from its velocity form.
+``density`` evaluates the densities of every snapshot with a state
+(``helium_sem.density``): rho(r1, r2), D(r), the intracule and the (v, w) density
+per J, and the probabilities within and beyond --radius; it writes
+stepNNNNNNN.density.npz, and with --plot stepNNNNNNN.png.
 
 Records (every --record atomic units of time): t, E(t), A(t), the norm, the
 population of every J, <z_r> (gauge invariant), the velocity d<z_r>/dt from the
@@ -41,6 +46,7 @@ sys.path.insert(0, str(ROOT / "code"))
 from helium_sem import Line  # noqa: E402
 from helium_sem.operators import HELIUM  # noqa: E402
 from helium_sem.propagation import Absorber, CrankNicolson, LaserProblem, Pulse, kappa  # noqa: E402
+from helium_sem.density import densities  # noqa: E402
 from helium_sem.solver import Patches  # noqa: E402
 
 AU_TIME_NM = 45.5634  # omega in hartree = AU_TIME_NM / (wavelength in nm)
@@ -228,6 +234,59 @@ def spectrum(args):
           f"{result['cutoff_order']:.1f}; written to {out / 'spectrum.json'}")
 
 
+def density(args):
+    """Densities of the snapshots that hold a state; see ``helium_sem.density``."""
+    out = Path(args.outdir)
+    meta = json.loads((out / "run.json").read_text())
+    cfg = dict(meta["mesh"])
+    lp = build(cfg, meta["gauge"])
+    for path in sorted((out / "snapshots").glob("step???????.npz")):
+        target = path.with_suffix(".density.npz")
+        if target.exists() and not args.force:
+            continue
+        with np.load(path) as snap:
+            if "c" not in snap.files:
+                continue
+            c, t, pops = snap["c"], float(snap["t"]), snap["populations"]
+        start = time.time()
+        d = densities(lp.blocks, c, spacing=args.spacing, radius=args.radius, offsets=lp.offsets)
+        np.savez(target, t=t, populations=pops, spacing=args.spacing, radius=args.radius,
+                 **{k: (v.astype(np.float32) if k in ("rho12", "vw") else v) for k, v in d.items()})
+        inside, single, double = d["regions"].sum(axis=0)
+        print(f"{path.name}: t {t:7.2f}  norm {d['norm'].sum():.6f} (populations {pops.sum():.6f})  "
+              f"within {args.radius:g}: {inside:.6f}, one beyond: {single:.3e}, "
+              f"both beyond: {double:.3e}  [{time.time() - start:.0f} s]", flush=True)
+        if args.plot:
+            plot_density(d, t, pops, args.radius, path.with_suffix(".png"), meta)
+
+
+def plot_density(d, t, pops, radius, target, meta):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rho = d["rho12"].sum(axis=0)
+    r = d["r"]
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), gridspec_kw=dict(width_ratios=[1.2, 1, 0.8]))
+    top = rho.max()
+    img = ax[0].pcolormesh(r, r, np.log10(np.maximum(rho.T, top * 1e-12)), shading="auto",
+                           cmap="magma", vmin=np.log10(top) - 12, vmax=np.log10(top))
+    ax[0].plot([radius, radius, 0], [0, radius, radius], "w--", lw=0.8)
+    ax[0].set(xlabel="$r_1$ (bohr)", ylabel="$r_2$ (bohr)", aspect="equal",
+              title=r"$\log_{10}\rho(r_1,r_2)$")
+    fig.colorbar(img, ax=ax[0])
+    ax[1].semilogy(r, np.maximum(d["radial"].sum(axis=0), 1e-16))
+    ax[1].set(xlabel="$r$ (bohr)", ylabel="$D(r)$", title="radial density", ylim=(1e-12, None))
+    ax[2].semilogy(np.arange(len(pops)), np.maximum(pops, 1e-16), "o-")
+    ax[2].set(xlabel="$J$", ylabel="population", title="populations", ylim=(1e-14, 2))
+    fig.suptitle(f"t = {t:.1f} a.u. ({t / (2 * np.pi / meta['omega']):.2f} cycles), "
+                 f"{meta['intensity']:.1e} W/cm$^2$, {meta['wavelength_nm']:g} nm, {meta['gauge']} gauge")
+    fig.tight_layout()
+    fig.savefig(target, dpi=110)
+    plt.close(fig)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -248,7 +307,8 @@ def main(argv=None):
     r.add_argument("--workers", type=int, default=default_workers())
     r.add_argument("--record", type=float, default=0.5, help="a.u. of time between records")
     r.add_argument("--snapshots", type=float, default=4, help="snapshots per optical cycle")
-    r.add_argument("--states", action="store_true", help="save the full state in snapshots")
+    r.add_argument("--no-states", dest="states", action="store_false",
+                   help="do not save the full state in snapshots (no densities then)")
     r.add_argument("--interval", type=float, default=3600.0, help="seconds between checkpoints")
     r.add_argument("--out", help="output directory")
     r.add_argument("--checkpoint", help="checkpoint file (default OUT/checkpoint.npz)")
@@ -256,8 +316,14 @@ def main(argv=None):
     s = sub.add_parser("spectrum", help="harmonic spectrum of a finished run")
     s.add_argument("outdir")
     s.add_argument("--max-order", type=float, default=60)
+    d = sub.add_parser("density", help="densities of the snapshots with a state")
+    d.add_argument("outdir")
+    d.add_argument("--spacing", type=float, default=0.1, help="lattice spacing (bohr)")
+    d.add_argument("--radius", type=float, default=10.0, help="for the region probabilities")
+    d.add_argument("--plot", action="store_true", help="also a PNG per snapshot")
+    d.add_argument("--force", action="store_true", help="recompute existing densities")
     args = parser.parse_args(argv)
-    (run if args.command == "run" else spectrum)(args)
+    dict(run=run, spectrum=spectrum, density=density)[args.command](args)
 
 
 if __name__ == "__main__":

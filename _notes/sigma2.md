@@ -99,8 +99,14 @@ Result: one node is enough for HHG at 10¹⁴ W/cm². Phase 0 is done (2026-12-1
 - **Snapshots**, 4 per cycle plus the start and the end:
   - the probability map over the (v, w) node pairs per J;
   - the populations;
-  - with `--states`, the full state (160 MB each at production size).
+  - the full state, unless `--no-states` (160 MB each at production size; about 6.5 GB for 10 cycles).
 - `spectrum OUTDIR`: the harmonic spectrum from <z> (ω⁴|d|²) and from the velocity (ω²|v|²), with a Hann window, up to the cutoff estimate.
+- `density OUTDIR [--spacing 0.1] [--radius 10] [--plot]` (`helium_sem/density.py`): for each snapshot with a state, per J,
+  - ρ_J(r1, r2) on a lattice (trapezoid in u along each line u + w = r1, u + v = r2), the radial density, the intracule, the (v, w) map, the norm;
+  - the probability with both electrons within the radius, one beyond, both beyond (ionization and double ionization);
+  - stored as stepNNNNNNN.density.npz; with `--plot`, a PNG with log ρ(r1, r2), D(r) and the populations.
+  - Second order in the spacing: norm error about 5e-4 at 0.1, 1e-4 at 0.05.
+  - Run it in a separate `small` job after the propagation (not on the login node); it reads one state at a time. Time per snapshot at production size not yet measured (lattice about 100 × 700 × 700 points per J and K at spacing 0.1).
 - Tested on a laptop (test mesh, J_max = 2, 1 cycle, Δt = 0.2, 4 workers):
   - stopped with SIGUSR1 at t = 20, then resumed with the same command, to the end;
   - 17–19 iterations per step, as for the random right-hand sides;
