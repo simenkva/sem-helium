@@ -144,13 +144,13 @@ The matrix element is again an exact quadrature of polynomials in the perimetric
 
 | Transition | Base mesh | $v$ refined | $u$ refined | Reference |
 |:--|--:|--:|--:|--:|
-| $1\,^1S\to2\,^1P$ | 0.276 164 54 | 0.276 164 54 | 0.276 164 69 | 0.276 164 70 |
-| $1\,^1S\to3\,^1P$ | 0.073 435 17 | 0.073 434 86 | 0.073 435 21 | 0.073 434 90 |
-| $2\,^1S\to2\,^1P$ | 0.376 440 98 | 0.376 440 98 | 0.376 440 37 | 0.376 440 29 |
-| $2\,^1S\to3\,^1P$ | 0.151 342 10 | 0.151 341 47 | 0.151 342 26 | 0.151 341 67 |
-| $2\,^3S\to2\,^3P$ | 0.539 086 71 | | | 0.539 086 4 |
+| $1\,^1S\to2\,^1P$ | 0.276 164 [54]{.digits-differ} | 0.276 164 [54]{.digits-differ} | 0.276 164 [69]{.digits-differ} | 0.276 164 70 |
+| $1\,^1S\to3\,^1P$ | 0.073 43[5 17]{.digits-differ} | 0.073 434 [86]{.digits-differ} | 0.073 43[5 21]{.digits-differ} | 0.073 434 90 |
+| $2\,^1S\to2\,^1P$ | 0.376 440 [98]{.digits-differ} | 0.376 440 [98]{.digits-differ} | 0.376 440 [37]{.digits-differ} | 0.376 440 29 |
+| $2\,^1S\to3\,^1P$ | 0.151 34[2 10]{.digits-differ} | 0.151 341 [47]{.digits-differ} | 0.151 34[2 26]{.digits-differ} | 0.151 341 67 |
+| $2\,^3S\to2\,^3P$ | 0.539 086 [71]{.digits-differ} | | | 0.539 086 4 |
 
-: Length-gauge oscillator strengths. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 ($v$) and 81 648 ($u$). References: @sims2026 for the singlets, the extrapolated value of @zhang2015 for the triplet. {#tbl-eigen-oscillator}
+: Length-gauge oscillator strengths. Highlighted: the digits of a computed value from the first one that differs from the reference. The P states on the base mesh have 69 984 unknowns, the refined meshes 86 400 ($v$) and 81 648 ($u$). References: @sims2026 for the singlets, the extrapolated value of @zhang2015 for the triplet. {#tbl-eigen-oscillator}
 
 On the base mesh every value agrees with the reference to within $7\times10^{-7}$, consistent with the P-state energies. The two refinements act where expected, and each moves the values it affects toward the reference. The $v$ refinement changes only the transitions to $3\,^1P$, whose outer lobe reaches the end of the line. It brings $1\,^1S\to3\,^1P$ to within $4\times10^{-8}$ of the reference. The $u$ refinement improves the inner electron and brings $1\,^1S\to2\,^1P$ to within $2\times10^{-8}$ and $2\,^1S\to2\,^1P$ to within $8\times10^{-8}$. The triplet transition agrees with the extrapolated reference to $3\times10^{-7}$. Achieving more digits would require the two-channel P states at the accuracy of the S states, that is, a factorization that does not hold a dense block for each $u$ element. That is a matter of solver engineering, not of the discretization.
 
