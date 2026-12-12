@@ -274,9 +274,24 @@ class KroneckerSum:
             terms[0][0].shape[1] * terms[0][1].shape[1],
         )
 
+    @cached_property
+    def _sparse_terms(self):
+        """The (v, w) factors in CSR form where they are sparse, for products.
+
+        Basis functions of different elements do not overlap, so the factors are
+        mostly zero (a few per cent on typical meshes). The dense factors are
+        kept for the block factorizations.
+        """
+        out = []
+        for U, X in self.terms:
+            if np.count_nonzero(X) < 0.25 * X.size:
+                X = sp.csr_matrix(X)
+            out.append((U, X))
+        return out
+
     def __matmul__(self, c):
         c = np.asarray(c).reshape(self.terms[0][0].shape[1], self.terms[0][1].shape[1])
-        return sum(U @ (c @ X.T) for U, X in self.terms).ravel()
+        return sum(U @ (X @ c.T).T for U, X in self._sparse_terms).ravel()
 
     def add_dense_block(self, out, rows, cols, scale=1.0):
         """Add the block of u nodes (rows, cols) to the dense array ``out``."""
@@ -287,6 +302,11 @@ class KroneckerSum:
                     if U[r, c] != 0:
                         block = out[i * n : (i + 1) * n, j * n : (j + 1) * n]
                         block += (scale * U[r, c]) * X
+
+    @property
+    def T(self):
+        """The transpose, sum_t U_t^T x X_t^T."""
+        return KroneckerSum([(U.T, X.T) for U, X in self.terms])
 
     def toarray(self):
         return sum(np.kron(U, X) for U, X in self.terms)

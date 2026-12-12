@@ -74,6 +74,65 @@ class ShiftedCholesky:
         return np.concatenate(y)
 
 
+class BlockLU:
+    """LU factorization of a A + b M for complex a, b, block tridiagonal in the u cells.
+
+    The blocks are those of ``ShiftedCholesky``. The matrix is complex symmetric
+    but not Hermitian, so the diagonal blocks use pivoted LU. Only the interface
+    node of block e-1 couples to block e, through C (n rows), and the Schur
+    complement is S_e = D_e - C^T (S_(e-1)^-1)[last, last] C. With
+    X_e = S_e^-1[:, last] stored, a solve costs one LU solve per block.
+    """
+
+    def __init__(self, problem, a=1.0, b=0.0):
+        from scipy.linalg import lu_factor, lu_solve
+
+        self._lu_solve = lu_solve
+        A, M = problem.A, problem.M
+        self.n = n = A.block_shape[1]
+        line = problem.line_u
+        self.blocks = [
+            nodes[nodes < line.size]
+            for nodes in (line.dofs(e)[(e > 0) :] for e in range(line.n_cells))
+        ]
+        self.blocks = [nodes for nodes in self.blocks if nodes.size]
+        self.lu, self.C, self.X = [], [], []
+        for e, nodes in enumerate(self.blocks):
+            m = nodes.size * n
+            D = np.zeros((m, m), complex, order="F")
+            A.add_dense_block(D, nodes, nodes, a)
+            M.add_dense_block(D, nodes, nodes, b)
+            if e:
+                interface = self.blocks[e - 1][-1:]
+                C = np.zeros((n, m), complex, order="F")
+                A.add_dense_block(C, interface, nodes, a)
+                M.add_dense_block(C, interface, nodes, b)
+                D -= C.T @ (self.X[-1][-n:] @ C)
+                self.C.append(C)
+            lu = lu_factor(D, overwrite_a=True, check_finite=False)
+            last = np.zeros((m, n), complex)
+            last[-n:] = np.eye(n)
+            self.X.append(lu_solve(lu, last, check_finite=False))
+            self.lu.append(lu)
+
+    def solve(self, rhs):
+        """x with (a A + b M) x = rhs; rhs may have several columns."""
+        n = self.n
+        rhs = np.asarray(rhs)
+        shape = rhs.shape
+        rhs = rhs.reshape(rhs.shape[0], -1)
+        w = []
+        for e, nodes in enumerate(self.blocks):
+            z = rhs[nodes[0] * n : (nodes[-1] + 1) * n].astype(complex)
+            if e:
+                z -= self.C[e - 1].T @ w[-1][-n:]
+            w.append(self._lu_solve(self.lu[e], z, check_finite=False))
+        x = [None] * len(w)
+        for e in reversed(range(len(w))):
+            x[e] = w[e] if e + 1 == len(w) else w[e] - self.X[e] @ (self.C[e] @ x[e + 1])
+        return np.concatenate(x).reshape(shape)
+
+
 @dataclass(frozen=True)
 class Solution:
     """Eigenpairs; ``vectors[:, i]`` is normalized as c^T M c = 1."""
