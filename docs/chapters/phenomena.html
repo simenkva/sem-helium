@@ -493,10 +493,11 @@ window.Quarto = {
    
   <ul>
   <li><a href="#sec-phenomena-hhg" id="toc-sec-phenomena-hhg" class="nav-link active" data-scroll-target="#sec-phenomena-hhg"><span class="header-section-number">10.1</span> High-harmonic generation</a></li>
-  <li><a href="#sec-phenomena-2pdi" id="toc-sec-phenomena-2pdi" class="nav-link" data-scroll-target="#sec-phenomena-2pdi"><span class="header-section-number">10.2</span> Two-photon double ionization</a></li>
-  <li><a href="#sec-phenomena-nsdi" id="toc-sec-phenomena-nsdi" class="nav-link" data-scroll-target="#sec-phenomena-nsdi"><span class="header-section-number">10.3</span> Nonsequential double ionization</a></li>
-  <li><a href="#sec-phenomena-attosecond" id="toc-sec-phenomena-attosecond" class="nav-link" data-scroll-target="#sec-phenomena-attosecond"><span class="header-section-number">10.4</span> Doubly excited states and attosecond spectroscopy</a></li>
-  <li><a href="#a-path-through-the-targets" id="toc-a-path-through-the-targets" class="nav-link" data-scroll-target="#a-path-through-the-targets"><span class="header-section-number">10.5</span> A path through the targets</a></li>
+  <li><a href="#sec-phenomena-der" id="toc-sec-phenomena-der" class="nav-link" data-scroll-target="#sec-phenomena-der"><span class="header-section-number">10.2</span> Double-electron recombination</a></li>
+  <li><a href="#sec-phenomena-2pdi" id="toc-sec-phenomena-2pdi" class="nav-link" data-scroll-target="#sec-phenomena-2pdi"><span class="header-section-number">10.3</span> Two-photon double ionization</a></li>
+  <li><a href="#sec-phenomena-nsdi" id="toc-sec-phenomena-nsdi" class="nav-link" data-scroll-target="#sec-phenomena-nsdi"><span class="header-section-number">10.4</span> Nonsequential double ionization</a></li>
+  <li><a href="#sec-phenomena-attosecond" id="toc-sec-phenomena-attosecond" class="nav-link" data-scroll-target="#sec-phenomena-attosecond"><span class="header-section-number">10.5</span> Doubly excited states and attosecond spectroscopy</a></li>
+  <li><a href="#a-path-through-the-targets" id="toc-a-path-through-the-targets" class="nav-link" data-scroll-target="#a-path-through-the-targets"><span class="header-section-number">10.6</span> A path through the targets</a></li>
   </ul>
 </nav>
     </div>
@@ -523,7 +524,7 @@ window.Quarto = {
 </header>
 
 
-<p>Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes four of them, what each demands from the method of <a href="laser.html" class="quarto-xref"><span>Chapter 9</span></a>, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:</p>
+<p>Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes five of them, what each demands from the method of <a href="laser.html" class="quarto-xref"><span>Chapter 9</span></a>, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:</p>
 <ul>
 <li>a propagation in weak fields with a few <span class="math inline">\(J\)</span>, in both gauges (<a href="laser.html#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>);</li>
 <li>an absorbing boundary;</li>
@@ -559,18 +560,24 @@ Table&nbsp;10.1: Target processes.
 <td style="text-align: left;">long propagation, many <span class="math inline">\(J\)</span></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Double-electron recombination</td>
+<td style="text-align: left;">ultraviolet, <span class="math inline">\(2\times10^{15}\,\mathrm{W/cm^2}\)</span></td>
+<td style="text-align: left;">both electrons return and recombine together</td>
+<td style="text-align: left;">the double continuum, ten orders of dynamic range</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Two-photon double ionization</td>
 <td style="text-align: left;">extreme ultraviolet, 40–55 eV</td>
 <td style="text-align: left;">the joint emission of both electrons</td>
 <td style="text-align: left;">the double continuum, asymptotic analysis</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Nonsequential double ionization</td>
 <td style="text-align: left;">infrared, <span class="math inline">\(10^{14}\)</span>–<span class="math inline">\(10^{15}\,\mathrm{W/cm^2}\)</span></td>
 <td style="text-align: left;">recollision of one electron with the ion</td>
 <td style="text-align: left;">everything at once</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Doubly excited states, attosecond spectroscopy</td>
 <td style="text-align: left;">extreme ultraviolet plus infrared</td>
 <td style="text-align: left;">autoionization and shake-up</td>
@@ -588,8 +595,71 @@ Table&nbsp;10.1: Target processes.
 <p><strong>What the method must provide.</strong> A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> reaching a few quiver amplitudes and <span class="math inline">\(J\)</span> up to some tens (<a href="laser.html#tbl-laser-scales" class="quarto-xref">Table&nbsp;<span>9.6</span></a>, <a href="laser.html#tbl-laser-angular" class="quarto-xref">Table&nbsp;<span>9.1</span></a>). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. Since <span class="math inline">\(r_{12}\)</span> is a coordinate, the electron–electron cusp is resolved (<a href="wavefunctions.html#sec-eigen-cusps" class="quarto-xref"><span>Section 8.2</span></a>), and the energy exchange with the bound electron at return is computed without a model potential. The cost is set by the extent and the number of <span class="math inline">\(J\)</span>; <a href="laser.html#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a> estimates <span class="math inline">\(10^7\)</span> unknowns at <span class="math inline">\(10^{14}\,\mathrm{W/cm^2}\)</span>, beyond the present factorization.</p>
 <p><strong>Observable.</strong> The harmonic spectrum is the squared Fourier transform of the dipole acceleration, computed with <a href="laser.html#eq-discrete-ehrenfest" class="quarto-xref">Eq.&nbsp;<span>9.9</span></a>. Comparing length, velocity, and acceleration forms tests convergence.</p>
 </section>
-<section id="sec-phenomena-2pdi" class="level2" data-number="10.2">
-<h2 data-number="10.2" class="anchored" data-anchor-id="sec-phenomena-2pdi"><span class="header-section-number">10.2</span> Two-photon double ionization</h2>
+<section id="sec-phenomena-der" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="sec-phenomena-der"><span class="header-section-number">10.2</span> Double-electron recombination</h2>
+<p>Both electrons can take part in high-harmonic generation. The first electron tunnels out and the second leaves He<span class="math inline">\(^+\)</span> half a cycle or a full cycle later. If both return to the nucleus at the same instant, they recombine together and emit one photon. Its energy is the double-ionization energy <span class="math inline">\(I_p^{(1)}+I_p^{(2)}=79.0\,\mathrm{eV}\)</span> plus the kinetic energy of both electrons, up to about <span class="math inline">\(4.7\,U_p\)</span> or <span class="math inline">\(5.5\,U_p\)</span> for the two families of trajectories <span class="citation" data-cites="koval2007">(<a href="../references.html#ref-koval2007" role="doc-biblioref">Koval et al. 2007</a>)</span>. The emission forms a second, much weaker plateau beyond the usual cutoff <span class="math inline">\(I_p+3.17\,U_p\)</span>.</p>
+<p><span class="citation" data-cites="wang2026">Wang et al. (<a href="../references.html#ref-wang2026" role="doc-biblioref">2026</a>)</span> observed this plateau in helium. They used 400 nm pulses of 28 fs in a gas-filled waveguide. Above <span class="math inline">\(2\times10^{15}\,\mathrm{W/cm^2}\)</span> the spectrum extends from the usual cutoff at 120–140 eV to 270–280 eV, and the second cutoff follows the <span class="math inline">\(5.5\,U_p\)</span> law. Argon and neon show no such plateau. The supporting calculation solves the Schrödinger equation with each electron confined to the polarization axis <span class="citation" data-cites="heras2020">(<a href="../references.html#ref-heras2020" role="doc-biblioref">Heras et al. 2020</a>)</span>: a box of 1200 bohr, <span class="math inline">\(\Delta x=0.2\)</span> and <span class="math inline">\(\Delta t=0.11\)</span>. It reproduces the cutoffs, but not the strength. In the experiment the second plateau is about four orders of magnitude below the first; in the one-dimensional calculation it is about ten. The authors attribute the difference to the overdriven, plasma-rich medium and to phase matching over several cycles. An analytic strong-field model of the same process neglects the interaction of the electrons in the continuum <span class="citation" data-cites="mcsweeney2026">(<a href="../references.html#ref-mcsweeney2026" role="doc-biblioref">McSweeney et al. 2026</a>)</span>.</p>
+<p><strong>What a full calculation would add.</strong> The single-atom ratio of the two plateaus in full dimensionality, with the electron–electron interaction and the spreading of both returning wavepackets treated without model potentials. In three dimensions a wavepacket spreads in all directions, and the double return involves two long excursions. One should therefore expect the full ratio to differ from the one-dimensional one, probably toward a weaker second plateau. That would sharpen the question of how the medium raises it to the observed level.</p>
+<p><strong>What the method must provide.</strong> The calculation behind <span class="citation" data-cites="wang2026">Wang et al. (<a href="../references.html#ref-wang2026" role="doc-biblioref">2026</a>)</span>, <span class="math inline">\(2.25\times10^{15}\,\mathrm{W/cm^2}\)</span> at 400 nm with an eight-cycle <span class="math inline">\(\sin^2\)</span> pulse, sets the scales in <a href="#tbl-phenomena-der" class="quarto-xref">Table&nbsp;<span>10.2</span></a>.</p>
+<div id="tbl-phenomena-der" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-phenomena-der-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.2: Estimated requirements for the single-atom calculation of <span class="citation" data-cites="wang2026">Wang et al. (<a href="../references.html#ref-wang2026" role="doc-biblioref">2026</a>)</span> with the method of this book.
+</figcaption>
+<div aria-describedby="tbl-phenomena-der-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(U_p\)</span>, <span class="math inline">\(E_0\)</span>, quiver amplitude <span class="math inline">\(\alpha\)</span></td>
+<td style="text-align: left;">33.6 eV, 0.253 a.u., 19.5 bohr</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cutoffs: He, He<span class="math inline">\(^+\)</span>, double recombination (<span class="math inline">\(5.5\,U_p\)</span>)</td>
+<td style="text-align: left;">131, 161, 264 eV (harmonic 85)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Extent</td>
+<td style="text-align: left;">about 55 bohr in <span class="math inline">\(u\)</span>, <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>: two quiver amplitudes, the ion, and the absorber</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Resolution</td>
+<td style="text-align: left;"><span class="math inline">\(k_\mathrm{max}\approx3\)</span>, so about 3 nodes per bohr (<a href="laser.html#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a>); 180 nodes per coordinate, <span class="math inline">\(1.6\times10^4\)</span> symmetric <span class="math inline">\((v,w)\)</span> functions, <span class="math inline">\(3\times10^6\)</span> unknowns per <span class="math inline">\((J,K)\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Angular momentum</td>
+<td style="text-align: left;"><span class="math inline">\(J_\mathrm{max}\)</span> of 60 to 100, <span class="math inline">\(\lvert K\rvert\le2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unknowns</td>
+<td style="text-align: left;"><span class="math inline">\(5\times10^8\)</span> to <span class="math inline">\(10^9\)</span>, 8 to 16 GB per complex vector; the one-dimensional model has <span class="math inline">\(3.6\times10^7\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Time</td>
+<td style="text-align: left;">441 a.u.; <span class="math inline">\(2\)</span>–<span class="math inline">\(4\times10^4\)</span> steps at <span class="math inline">\(\Delta t=0.01\)</span>–<span class="math inline">\(0.02\)</span>, some ten products per step</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Work</td>
+<td style="text-align: left;">about <span class="math inline">\(10^{19}\)</span> operations, a few hundred GPU-hours per run on one node with eight GPUs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Three features set this apart from the single-electron harmonics of <a href="#sec-phenomena-hhg" class="quarto-xref"><span>Section 10.1</span></a>:</p>
+<ul>
+<li><strong>The double continuum.</strong> Both electrons travel a quiver amplitude or more before they return. When they are on the same side of the nucleus, <span class="math inline">\(r_{12}\)</span> is small and <span class="math inline">\(u\approx r_2\)</span> is large. When they are on opposite sides, <span class="math inline">\(u\approx0\)</span> and <span class="math inline">\(v\)</span>, <span class="math inline">\(w\)</span> are large. All three coordinates must therefore be long, and that is what raises the count from the <span class="math inline">\(10^7\)</span> of <a href="laser.html#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a> to <span class="math inline">\(10^9\)</span>.</li>
+<li><strong>Collinear motion.</strong> Both electrons move along the field axis, close to the faces of the octant, where the triangle is collinear. In the body frame along <span class="math inline">\(\mathbf R\)</span> this keeps <span class="math inline">\(K\)</span> small, which is why <span class="math inline">\(\lvert K\rvert\le2\)</span> is expected to suffice.</li>
+<li><strong>Dynamic range.</strong> If the full ratio is near the ten orders of the one-dimensional model, the spectrum must be clean to <span class="math inline">\(10^{-10}\)</span> in intensity, <span class="math inline">\(10^{-5}\)</span> in amplitude. Reflection by the absorber, the phase error of <a href="laser.html#eq-crank-nicolson" class="quarto-xref">Eq.&nbsp;<span>9.11</span></a>, and mesh noise must all stay below that.</li>
+</ul>
+<p>The intensity cannot be lowered much to save cost. In the experiment the second plateau vanishes below <span class="math inline">\(2\times10^{15}\,\mathrm{W/cm^2}\)</span>, because the second electron must tunnel out of He<span class="math inline">\(^+\)</span>, whose barrier-suppression field is 0.5 a.u. A pulse with a flat top of about five cycles would suffice, since in the one-dimensional calculation the double-recombination emission begins only after 2.5 cycles. The absorber also removes the He<span class="math inline">\(^+\)</span> harmonics of atoms whose first electron has left. That does not affect the second cutoff; keeping those harmonics would need longer <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span> lines along the single-ionization tubes. With the factorization of <a href="laser.html#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a> a single block would need more than 2 TB. The calculation therefore needs the structured preconditioner of <a href="laser.html#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a>, a GPU implementation of the Kronecker products, and a measured noise floor first. A converged result, with variations of <span class="math inline">\(J_\mathrm{max}\)</span>, mesh, and absorber, would then take some 1000 to 2000 GPU-hours.</p>
+</section>
+<section id="sec-phenomena-2pdi" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="sec-phenomena-2pdi"><span class="header-section-number">10.3</span> Two-photon double ionization</h2>
 <p>A photon of energy <span class="math inline">\(\hbar\omega\)</span> between <span class="math inline">\(39.5\)</span> and <span class="math inline">\(54.4\,\mathrm{eV}\)</span> cannot remove both electrons alone, and two photons cannot remove them one after the other, because the second step needs <span class="math inline">\(54.4\,\mathrm{eV}\)</span>. Yet two photons together carry more than the <span class="math inline">\(79.0\,\mathrm{eV}\)</span> needed for double ionization. In this window double ionization is <strong>nonsequential</strong>: it happens only because the electrons interact. Above <span class="math inline">\(54.4\,\mathrm{eV}\)</span> the sequential path opens and dominates, but correlation still shapes the energy and angular distributions.</p>
 <p>Calculations in the 2000s disagreed by an order of magnitude on the total cross section. The disagreement came from the double continuum: slow electrons, long-range Coulomb interaction among three particles, and the extraction of asymptotic amplitudes. Converged results now exist from several methods <span class="citation" data-cites="feist2008 horner2007">(<a href="../references.html#ref-feist2008" role="doc-biblioref">Feist et al. 2008</a>; <a href="../references.html#ref-horner2007" role="doc-biblioref">Horner et al. 2007</a>)</span>, and experiments with free-electron lasers have measured the process <span class="citation" data-cites="rudenko2008">(<a href="../references.html#ref-rudenko2008" role="doc-biblioref">Rudenko et al. 2008</a>)</span>.</p>
 <p><strong>What the method must provide.</strong> Only <span class="math inline">\(J=0\)</span> and <span class="math inline">\(J=2\)</span> are reached in the final state, and <span class="math inline">\(J=1\)</span> in between, so the solid harmonics of <a href="perimetric.html#eq-natural-parity" class="quarto-xref">Eq.&nbsp;<span>4.11</span></a> are sufficient. All integrals are exact. The challenge is the double continuum in the interior of the octant: the three distances grow linearly with time, and the mesh must extend far, or the analysis must happen on a surface.</p>
@@ -600,19 +670,19 @@ Table&nbsp;10.1: Target processes.
 <p>with outgoing boundary conditions. With exterior complex scaling (<a href="laser.html#sec-laser-channels" class="quarto-xref"><span>Section 9.6</span></a>) these are complex-symmetric linear systems with exactly the matrices of <a href="elements.html" class="quarto-xref"><span>Chapter 5</span></a>, and the shift-invert machinery of <a href="elements.html#sec-solver" class="quarto-xref"><span>Section 5.6</span></a> applies with a complex shift. This route avoids long propagations and has been used successfully with other coordinates <span class="citation" data-cites="mccurdy2004 horner2007">(<a href="../references.html#ref-mccurdy2004" role="doc-biblioref">McCurdy et al. 2004</a>; <a href="../references.html#ref-horner2007" role="doc-biblioref">Horner et al. 2007</a>)</span>. With the absorbing potential in place of complex scaling, these are the systems that <a href="laser.html#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a> already factors for the resonances, <span class="math inline">\(A-i\eta\Gamma-E\,\mathsf M\)</span> by complex block LU. For double ionization the absorber must act in <span class="math inline">\(u\)</span> as well, so the <span class="math inline">\(u\)</span> line must be as long as those of <span class="math inline">\(v\)</span> and <span class="math inline">\(w\)</span>, and the factorization outgrows a workstation (<a href="laser.html#sec-laser-grid" class="quarto-xref"><span>Section 9.10</span></a>).</p>
 <p><strong>Observables.</strong> Total and differential cross sections, the energy sharing between the electrons, and the angular distribution at given energies. These require the amplitude for two free electrons, from surface fluxes <span class="citation" data-cites="scrinzi2012">(<a href="../references.html#ref-scrinzi2012" role="doc-biblioref">Scrinzi 2012</a>)</span> or from projection on approximate final states after a long propagation <span class="citation" data-cites="feist2008">(<a href="../references.html#ref-feist2008" role="doc-biblioref">Feist et al. 2008</a>)</span>.</p>
 </section>
-<section id="sec-phenomena-nsdi" class="level2" data-number="10.3">
-<h2 data-number="10.3" class="anchored" data-anchor-id="sec-phenomena-nsdi"><span class="header-section-number">10.3</span> Nonsequential double ionization</h2>
+<section id="sec-phenomena-nsdi" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="sec-phenomena-nsdi"><span class="header-section-number">10.4</span> Nonsequential double ionization</h2>
 <p>In a strong infrared field, the yield of doubly charged helium exceeds the sequential prediction by orders of magnitude at intensities below saturation. The ion yield against intensity shows the famous “knee” <span class="citation" data-cites="walker1994">(<a href="../references.html#ref-walker1994" role="doc-biblioref">Walker et al. 1994</a>)</span>. The mechanism is recollision: the first electron is driven back and knocks out the second, either directly or by excitation followed by field ionization <span class="citation" data-cites="becker2012">(<a href="../references.html#ref-becker2012" role="doc-biblioref">Becker et al. 2012</a>)</span>. The full two-electron calculation of this process at 390 nm was one of the largest computations in atomic physics <span class="citation" data-cites="parker2006">(<a href="../references.html#ref-parker2006" role="doc-biblioref">Parker et al. 2006</a>)</span>.</p>
 <p><strong>What the method must provide.</strong> Everything at once: the strong field and many <span class="math inline">\(J\)</span> of high-harmonic generation, the double continuum of two-photon double ionization, and large <span class="math inline">\(K\)</span> in the body frame for two electrons emitted in different directions. The recollision itself is a close encounter of the two electrons near the nucleus, where perimetric coordinates resolve the electron–electron cusp, since <span class="math inline">\(r_{12}\)</span> is a coordinate. This is the long-term target.</p>
 </section>
-<section id="sec-phenomena-attosecond" class="level2" data-number="10.4">
-<h2 data-number="10.4" class="anchored" data-anchor-id="sec-phenomena-attosecond"><span class="header-section-number">10.4</span> Doubly excited states and attosecond spectroscopy</h2>
+<section id="sec-phenomena-attosecond" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="sec-phenomena-attosecond"><span class="header-section-number">10.5</span> Doubly excited states and attosecond spectroscopy</h2>
 <p>Below each threshold <span class="math inline">\(\mathrm{He}^+(n\ge2)\)</span> lie doubly excited states, such as <span class="math inline">\(2s^2\,{}^1S\)</span> and <span class="math inline">\(2s2p\,{}^1P\)</span>, which decay by autoionization. In photoabsorption from the ground state the <span class="math inline">\(2s2p\,{}^1P\)</span> resonance at <span class="math inline">\(60.15\,\mathrm{eV}\)</span> has an asymmetric Fano profile <span class="citation" data-cites="madden1963 fano1961">(<a href="../references.html#ref-madden1963" role="doc-biblioref">Madden and Codling 1963</a>; <a href="../references.html#ref-fano1961" role="doc-biblioref">Fano 1961</a>)</span>. Attosecond pulses can follow the decay in time, and an infrared field can reshape the line <span class="citation" data-cites="ott2013">(<a href="../references.html#ref-ott2013" role="doc-biblioref">Ott et al. 2013</a>)</span>. Photoionization with simultaneous excitation of the ion (shake-up) reveals the time scale of electron correlation in the emission process <span class="citation" data-cites="ossiander2017">(<a href="../references.html#ref-ossiander2017" role="doc-biblioref">Ossiander et al. 2017</a>)</span>.</p>
 <p><strong>What the method must provide.</strong> <span class="math inline">\(J\le3\)</span>, where the solid harmonics and the body frame with all <span class="math inline">\(K\)</span> are both exact (<a href="laser.html#tbl-laser-angular" class="quarto-xref">Table&nbsp;<span>9.1</span></a>). Resonance positions and widths are complex eigenvalues of the Hamiltonian with complex scaling or a complex absorbing potential, found with the shift-invert solver of <a href="elements.html#sec-solver" class="quarto-xref"><span>Section 5.6</span></a> at a complex shift. This is the natural next test after the bound states: the widths are small, <span class="math inline">\(10^{-4}\)</span> to <span class="math inline">\(10^{-2}\,E_\mathrm h\)</span>, and sensitive to the correlated wavefunction near the nucleus. <a href="laser.html#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a> does this with an absorbing potential for the two lowest <span class="math inline">\(^1S^e\)</span> resonances, at 32 000 unknowns and 6 GB.</p>
 <p>The <span class="math inline">\(2s2p\,{}^1P\)</span> resonance, the one seen in photoabsorption, has <span class="math inline">\(J=1\)</span> and two components, <span class="math inline">\(K=0\)</span> and 1. That doubles the unknowns per node in <span class="math inline">\(u\)</span> and quadruples the memory of the factorization, beyond 16 GB on the same mesh. The propagation that attosecond spectroscopy needs is in place, with a few <span class="math inline">\(J\)</span>, both gauges, and an absorber (<a href="laser.html#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>, <a href="laser.html#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a>). It has been run only in weak fields so far.</p>
 </section>
-<section id="a-path-through-the-targets" class="level2" data-number="10.5">
-<h2 data-number="10.5" class="anchored" data-anchor-id="a-path-through-the-targets"><span class="header-section-number">10.5</span> A path through the targets</h2>
+<section id="a-path-through-the-targets" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="a-path-through-the-targets"><span class="header-section-number">10.6</span> A path through the targets</h2>
 <p>The processes form a natural sequence of increasing difficulty, each reusing the pieces of the previous ones:</p>
 <ol type="1">
 <li><strong>Bound states and dipole couplings.</strong> Done; <a href="eigenstates.html" class="quarto-xref"><span>Chapter 7</span></a>.</li>
@@ -621,6 +691,7 @@ Table&nbsp;10.1: Target processes.
 <li><strong>Two-photon double ionization</strong> from <a href="#eq-driven" class="quarto-xref">Eq.&nbsp;<span>10.1</span></a>, with the absorber in all three coordinates, compared with the published cross sections.</li>
 <li><strong>Propagation with a few <span class="math inline">\(J\)</span></strong>: attosecond transient absorption of the <span class="math inline">\(2s2p\)</span> resonance. The propagation with an absorber exists and has been tested in weak fields (<a href="laser.html#sec-laser-propagation" class="quarto-xref"><span>Section 9.8</span></a>, <a href="laser.html#sec-laser-cap" class="quarto-xref"><span>Section 9.9</span></a>).</li>
 <li><strong>The body frame with <span class="math inline">\(|K|\le K_\mathrm{max}\)</span></strong> and high-harmonic generation at 800 nm.</li>
+<li><strong>Double-electron recombination</strong> at 400 nm, the single-atom spectrum behind <span class="citation" data-cites="wang2026">Wang et al. (<a href="../references.html#ref-wang2026" role="doc-biblioref">2026</a>)</span> (<a href="#sec-phenomena-der" class="quarto-xref"><span>Section 10.2</span></a>). It needs the double continuum of step 4 and the strong field of step 6, on a GPU node.</li>
 <li><strong>Nonsequential double ionization.</strong></li>
 </ol>
 
@@ -638,8 +709,14 @@ Fano, U. 1961. <span>“Effects of Configuration Interaction on Intensities and 
 <div id="ref-feist2008" class="csl-entry" role="listitem">
 Feist, J., S. Nagele, R. Pazourek, et al. 2008. <span>“Nonsequential Two-Photon Double Ionization of Helium.”</span> <em>Physical Review A</em> 77: 043420. <a href="https://doi.org/10.1103/PhysRevA.77.043420">https://doi.org/10.1103/PhysRevA.77.043420</a>.
 </div>
+<div id="ref-heras2020" class="csl-entry" role="listitem">
+Heras, A. de las, C. Hernández-García, and L. Plaja. 2020. <span>“Spectral Signature of Back Reaction in Correlated Electron Dynamics in Intense Electromagnetic Fields.”</span> <em>Physical Review Research</em> 2: 033047. <a href="https://doi.org/10.1103/PhysRevResearch.2.033047">https://doi.org/10.1103/PhysRevResearch.2.033047</a>.
+</div>
 <div id="ref-horner2007" class="csl-entry" role="listitem">
 Horner, D. A., F. Morales, T. N. Rescigno, F. Martín, and C. W. McCurdy. 2007. <span>“Two-Photon Double Ionization of Helium Above and Below the Threshold for Sequential Ionization.”</span> <em>Physical Review A</em> 76: 030701. <a href="https://doi.org/10.1103/PhysRevA.76.030701">https://doi.org/10.1103/PhysRevA.76.030701</a>.
+</div>
+<div id="ref-koval2007" class="csl-entry" role="listitem">
+Koval, P., F. Wilken, D. Bauer, and C. H. Keitel. 2007. <span>“Nonsequential Double Recombination in Intense Laser Fields.”</span> <em>Physical Review Letters</em> 98: 043904. <a href="https://doi.org/10.1103/PhysRevLett.98.043904">https://doi.org/10.1103/PhysRevLett.98.043904</a>.
 </div>
 <div id="ref-krause1992" class="csl-entry" role="listitem">
 Krause, Jeffrey L., Kenneth J. Schafer, and Kenneth C. Kulander. 1992. <span>“High-Order Harmonic Generation from Atoms and Ions in the High Intensity Regime.”</span> <em>Physical Review Letters</em> 68: 3535–38. <a href="https://doi.org/10.1103/PhysRevLett.68.3535">https://doi.org/10.1103/PhysRevLett.68.3535</a>.
@@ -652,6 +729,9 @@ Madden, R. P., and K. Codling. 1963. <span>“New Autoionizing Atomic Energy Lev
 </div>
 <div id="ref-mccurdy2004" class="csl-entry" role="listitem">
 McCurdy, C. W., M. Baertschy, and T. N. Rescigno. 2004. <span>“Solving the Three-Body <span>Coulomb</span> Breakup Problem Using Exterior Complex Scaling.”</span> <em>Journal of Physics B</em> 37: R137–87. <a href="https://doi.org/10.1088/0953-4075/37/17/R01">https://doi.org/10.1088/0953-4075/37/17/R01</a>.
+</div>
+<div id="ref-mcsweeney2026" class="csl-entry" role="listitem">
+McSweeney, Isobel, Andres Marchisio, Javier Rivera-Dean, et al. 2026. <em>Two-Electron Effects Extend High-Harmonic Generation into the <span class="nocase">keV</span> Regime</em>. <a href="https://arxiv.org/abs/2606.24765">https://arxiv.org/abs/2606.24765</a>.
 </div>
 <div id="ref-ossiander2017" class="csl-entry" role="listitem">
 Ossiander, M., F. Siegrist, V. Shirvanyan, et al. 2017. <span>“Attosecond Correlation Dynamics.”</span> <em>Nature Physics</em> 13: 280–85. <a href="https://doi.org/10.1038/nphys3941">https://doi.org/10.1038/nphys3941</a>.
@@ -670,6 +750,9 @@ Scrinzi, Armin. 2012. <span>“T-<span>SURFF</span>: Fully Differential Two-Elec
 </div>
 <div id="ref-walker1994" class="csl-entry" role="listitem">
 Walker, B., B. Sheehy, L. F. DiMauro, P. Agostini, K. J. Schafer, and K. C. Kulander. 1994. <span>“Precision Measurement of Strong Field Double Ionization of Helium.”</span> <em>Physical Review Letters</em> 73: 1227–30. <a href="https://doi.org/10.1103/PhysRevLett.73.1227">https://doi.org/10.1103/PhysRevLett.73.1227</a>.
+</div>
+<div id="ref-wang2026" class="csl-entry" role="listitem">
+Wang, Siyang, Jieyu Yan, Alba de las Heras, et al. 2026. <span>“Correlated Electrons Extend <span>X</span>-Ray High-Harmonic Generation Beyond the Single-Electron Limit.”</span> <em>Nature Photonics</em> 20: 1092–98. <a href="https://doi.org/10.1038/s41566-026-01976-2">https://doi.org/10.1038/s41566-026-01976-2</a>.
 </div>
 </div>
 </section>

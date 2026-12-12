@@ -1,6 +1,6 @@
 # Target phenomena {#sec-phenomena}
 
-Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes four of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:
+Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes five of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:
 
 - a propagation in weak fields with a few $J$, in both gauges (@sec-laser-propagation);
 - an absorbing boundary;
@@ -11,6 +11,7 @@ What limits the size of a calculation today is the memory of the factorization u
 | Process | Field | Correlation enters through | Hardest requirement |
 |:--|:--|:--|:--|
 | High-harmonic generation | infrared, $10^{14}$–$10^{15}\,\mathrm{W/cm^2}$ | the response of the bound electron during return | long propagation, many $J$ |
+| Double-electron recombination | ultraviolet, $2\times10^{15}\,\mathrm{W/cm^2}$ | both electrons return and recombine together | the double continuum, ten orders of dynamic range |
 | Two-photon double ionization | extreme ultraviolet, 40–55 eV | the joint emission of both electrons | the double continuum, asymptotic analysis |
 | Nonsequential double ionization | infrared, $10^{14}$–$10^{15}\,\mathrm{W/cm^2}$ | recollision of one electron with the ion | everything at once |
 | Doubly excited states, attosecond spectroscopy | extreme ultraviolet plus infrared | autoionization and shake-up | resonance widths, phases |
@@ -26,6 +27,37 @@ Most theory treats only one active electron. In helium the second electron is ti
 **What the method must provide.** A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with $v$ and $w$ reaching a few quiver amplitudes and $J$ up to some tens (@tbl-laser-scales, @tbl-laser-angular). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. Since $r_{12}$ is a coordinate, the electron–electron cusp is resolved (@sec-eigen-cusps), and the energy exchange with the bound electron at return is computed without a model potential. The cost is set by the extent and the number of $J$; @sec-laser-grid estimates $10^7$ unknowns at $10^{14}\,\mathrm{W/cm^2}$, beyond the present factorization.
 
 **Observable.** The harmonic spectrum is the squared Fourier transform of the dipole acceleration, computed with @eq-discrete-ehrenfest. Comparing length, velocity, and acceleration forms tests convergence.
+
+## Double-electron recombination {#sec-phenomena-der}
+
+Both electrons can take part in high-harmonic generation. The first electron tunnels out and the second leaves He$^+$ half a cycle or a full cycle later. If both return to the nucleus at the same instant, they recombine together and emit one photon. Its energy is the double-ionization energy $I_p^{(1)}+I_p^{(2)}=79.0\,\mathrm{eV}$ plus the kinetic energy of both electrons, up to about $4.7\,U_p$ or $5.5\,U_p$ for the two families of trajectories [@koval2007]. The emission forms a second, much weaker plateau beyond the usual cutoff $I_p+3.17\,U_p$.
+
+@wang2026 observed this plateau in helium. They used 400 nm pulses of 28 fs in a gas-filled waveguide. Above $2\times10^{15}\,\mathrm{W/cm^2}$ the spectrum extends from the usual cutoff at 120–140 eV to 270–280 eV, and the second cutoff follows the $5.5\,U_p$ law. Argon and neon show no such plateau. The supporting calculation solves the Schrödinger equation with each electron confined to the polarization axis [@heras2020]: a box of 1200 bohr, $\Delta x=0.2$ and $\Delta t=0.11$. It reproduces the cutoffs, but not the strength. In the experiment the second plateau is about four orders of magnitude below the first; in the one-dimensional calculation it is about ten. The authors attribute the difference to the overdriven, plasma-rich medium and to phase matching over several cycles. An analytic strong-field model of the same process neglects the interaction of the electrons in the continuum [@mcsweeney2026].
+
+**What a full calculation would add.** The single-atom ratio of the two plateaus in full dimensionality, with the electron–electron interaction and the spreading of both returning wavepackets treated without model potentials. In three dimensions a wavepacket spreads in all directions, and the double return involves two long excursions. One should therefore expect the full ratio to differ from the one-dimensional one, probably toward a weaker second plateau. That would sharpen the question of how the medium raises it to the observed level.
+
+**What the method must provide.** The calculation behind @wang2026, $2.25\times10^{15}\,\mathrm{W/cm^2}$ at 400 nm with an eight-cycle $\sin^2$ pulse, sets the scales in @tbl-phenomena-der.
+
+| | |
+|:--|:--|
+| $U_p$, $E_0$, quiver amplitude $\alpha$ | 33.6 eV, 0.253 a.u., 19.5 bohr |
+| Cutoffs: He, He$^+$, double recombination ($5.5\,U_p$) | 131, 161, 264 eV (harmonic 85) |
+| Extent | about 55 bohr in $u$, $v$ and $w$: two quiver amplitudes, the ion, and the absorber |
+| Resolution | $k_\mathrm{max}\approx3$, so about 3 nodes per bohr (@sec-laser-grid); 180 nodes per coordinate, $1.6\times10^4$ symmetric $(v,w)$ functions, $3\times10^6$ unknowns per $(J,K)$ |
+| Angular momentum | $J_\mathrm{max}$ of 60 to 100, $\lvert K\rvert\le2$ |
+| Unknowns | $5\times10^8$ to $10^9$, 8 to 16 GB per complex vector; the one-dimensional model has $3.6\times10^7$ |
+| Time | 441 a.u.; $2$–$4\times10^4$ steps at $\Delta t=0.01$–$0.02$, some ten products per step |
+| Work | about $10^{19}$ operations, a few hundred GPU-hours per run on one node with eight GPUs |
+
+: Estimated requirements for the single-atom calculation of @wang2026 with the method of this book. {#tbl-phenomena-der}
+
+Three features set this apart from the single-electron harmonics of @sec-phenomena-hhg:
+
+- **The double continuum.** Both electrons travel a quiver amplitude or more before they return. When they are on the same side of the nucleus, $r_{12}$ is small and $u\approx r_2$ is large. When they are on opposite sides, $u\approx0$ and $v$, $w$ are large. All three coordinates must therefore be long, and that is what raises the count from the $10^7$ of @sec-laser-grid to $10^9$.
+- **Collinear motion.** Both electrons move along the field axis, close to the faces of the octant, where the triangle is collinear. In the body frame along $\mathbf R$ this keeps $K$ small, which is why $\lvert K\rvert\le2$ is expected to suffice.
+- **Dynamic range.** If the full ratio is near the ten orders of the one-dimensional model, the spectrum must be clean to $10^{-10}$ in intensity, $10^{-5}$ in amplitude. Reflection by the absorber, the phase error of @eq-crank-nicolson, and mesh noise must all stay below that.
+
+The intensity cannot be lowered much to save cost. In the experiment the second plateau vanishes below $2\times10^{15}\,\mathrm{W/cm^2}$, because the second electron must tunnel out of He$^+$, whose barrier-suppression field is 0.5 a.u. A pulse with a flat top of about five cycles would suffice, since in the one-dimensional calculation the double-recombination emission begins only after 2.5 cycles. The absorber also removes the He$^+$ harmonics of atoms whose first electron has left. That does not affect the second cutoff; keeping those harmonics would need longer $v$ and $w$ lines along the single-ionization tubes. With the factorization of @sec-laser-propagation a single block would need more than 2 TB. The calculation therefore needs the structured preconditioner of @sec-laser-grid, a GPU implementation of the Kronecker products, and a measured noise floor first. A converged result, with variations of $J_\mathrm{max}$, mesh, and absorber, would then take some 1000 to 2000 GPU-hours.
 
 ## Two-photon double ionization {#sec-phenomena-2pdi}
 
@@ -69,4 +101,5 @@ The processes form a natural sequence of increasing difficulty, each reusing the
 4. **Two-photon double ionization** from @eq-driven, with the absorber in all three coordinates, compared with the published cross sections.
 5. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance. The propagation with an absorber exists and has been tested in weak fields (@sec-laser-propagation, @sec-laser-cap).
 6. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.
-7. **Nonsequential double ionization.**
+7. **Double-electron recombination** at 400 nm, the single-atom spectrum behind @wang2026 (@sec-phenomena-der). It needs the double continuum of step 4 and the strong field of step 6, on a GPU node.
+8. **Nonsequential double ionization.**
