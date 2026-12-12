@@ -29,23 +29,27 @@ Nothing here has been run on the clusters yet. The folder starts with `_` so Qua
 | Target | Solver | Memory | Where |
 |:--|:--|:--|:--|
 | 2s2p ¹P resonance (J = 1, K = 0, 1) | exact `BlockLU`, complex shift | > 16 GB on the CAP mesh, tens to hundreds of GB converged | Olivia `small`, no code changes |
-| HHG, 800 nm, 10¹⁴ W/cm², ~10⁷ unknowns, 40 J | Crank–Nicolson + `AdditiveSchwarz` | about 600 GB of patch factors | one Olivia `small` node |
+| HHG, 800 nm, 10¹⁴ W/cm², ~10⁷ unknowns, 40 J | Crank–Nicolson + `AdditiveSchwarz(single=True)` | about 300 GB of patch factors | one Olivia `small` node |
 | Larger extent (higher intensity, longer wavelength: extent grows as λ²) | same | > 741 GiB | Olivia `large`, 2–9 nodes, needs MPI |
 | Driven equations / 2PDI at a real energy, exact | `BlockLU` | up to several TB | Saga `hugemem` (cheap memory, 64 cores) |
 | Double-electron recombination, 5×10⁸–10⁹ unknowns | cheaper patch solves, GPU Kronecker products | 30–60 TB with today's patches | Olivia `accel`, later |
 
-### HHG on one node: estimate
+### HHG on one node: estimate (updated after Phase 0, items 2 and 4)
 
-- Patch factors (from `project.py`, see the book's section on patches):
-  - one-cell patches in double precision: 15 GB per J, about 600 GB for 40 J, about 20 iterations per step;
-  - two-cell patches in single precision: also about 600 GB, 8–10 iterations.
+- Patch factors in single precision (the book's section on patches):
+  - one-cell patches: 7.5 GB per J, about 300 GB for 40 J;
+  - two-cell patches: about 600 GB.
+- Iterations at the peak of the field, 10¹⁴ W/cm², flat in J_max (the book's strong-field table):
+  - one-cell: 17 in the length gauge, 20 in the velocity gauge;
+  - two-cell: 13 and 15.
 - Every GMRES iteration reads all factors once.
   - Peak memory bandwidth of a node: 24 channels × DDR5-6000, about 1.1 TB/s.
-  - So at least 0.6 s per iteration, and 5–12 s per step.
+  - One-cell patches, 300 GB × 17–20: at least about 6 s per step.
+  - Two-cell patches, 600 GB × 13–15: at least about 8 s per step.
+  - So use one-cell patches, which also leave 440 GiB free on the node.
 - Steps: 1100 a.u. (ten cycles) at Δt = 0.05 is 22 000 steps.
-  - That gives 35–75 h at the bandwidth limit, perhaps twice that in practice.
-  - So one or two 7-day jobs: 25 000–50 000 billing units per run.
-- Caveat: every iteration count so far is for the field-free step matrix at J ≤ 1. The patches are block-diagonal in J and leave out the field coupling. Strong-field counts must be measured first.
+  - That gives about 35 h at the bandwidth limit, perhaps 70 h in practice.
+  - So one 7-day job: about 10 000–20 000 billing units per run.
 
 ## Phases
 
@@ -55,16 +59,21 @@ Nothing here has been run on the clusters yet. The folder starts with `_` so Qua
    - SciPy's LU solves release the GIL: on 8 threads, independent `lu_solve` calls ran 4.3× faster.
    - So one node can work through all (J, patch) solves from shared memory with a thread pool, BLAS single-threaded, no MPI.
    - Parallelize the factorization the same way.
-2. **Single-precision patch factors** (complex64), with GMRES and the products in double precision.
-   - Halves memory and the time spent reading the factors.
-   - Check: iteration counts unchanged, and the absorber run still agrees with `BlockLU` to 1e-12.
+2. **Single-precision patch factors** (complex64), with GMRES and the products in double precision. **Done.**
+   - `single=True` on `BlockLU` and `AdditiveSchwarz`; the outer solver is the new `solver.fgmres`.
+   - Same iterations and true residual as in double precision; half the memory; solves 7–44 % faster.
+   - The absorber run agrees with `BlockLU` to 3.9e-13.
+   - Stage `single`.
 3. **Checkpoint/restart** in `CrankNicolson.run`.
    - Save the state, t, the step count and observables to `/cluster/work` every hour or so, using `storage.py`.
    - Rebuild the factors on restart.
    - Stream the dipole and acceleration to disk.
-4. **Strong-field iteration counts.** Test 800 nm on a reduced extent with J_max ≈ 10, length and velocity gauge.
+4. **Strong-field iteration counts.** **Done** (stage `strongfield`).
+   - Setup: 800 nm, peak field, 48 bohr, K_max = 2, J_max = 2, 4, 8.
+   - One-cell patches: 17 without field. At 10¹⁴: 17 (length), 20 (velocity). At 4×10¹⁴: 19 and 26.
+   - No growth from J_max = 4 to 8.
 
-Items 2 and 4 decide whether one node is enough.
+Result: one node is enough for HHG at 10¹⁴ W/cm². Remaining Phase 0 work: items 1 (threads) and 3 (checkpointing).
 
 ### Phase 1: port and benchmark (Olivia `small`, `devel` QoS)
 
@@ -93,8 +102,8 @@ Items 2 and 4 decide whether one node is enough.
 |:--|--:|
 | Development and benchmarks | about 50 000 |
 | 2s2p ¹P | under 10 000 |
-| HHG campaign (about 10 runs) | 250 000 – 500 000 |
-| **Request on Olivia CPU** | **0.5 – 1 million per period** |
+| HHG campaign (about 10 runs) | 100 000 – 200 000 |
+| **Request on Olivia CPU** | **0.3 – 0.5 million per period** |
 
 If the group already has an NRIS project, an extra allocation in the current period may cover Phases 0–1.
 

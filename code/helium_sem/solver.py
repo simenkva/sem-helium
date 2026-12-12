@@ -85,23 +85,28 @@ class BlockLU:
     node of block e-1 couples to block e, through C (n rows), and the Schur
     complement is S_e = D_e - C^T (S_(e-1)^-1)[last, last] C. With
     X_e = S_e^-1[:, last] stored, a solve costs one LU solve per block.
+
+    With ``single=True`` the factorization is computed in double precision and
+    stored in single: half the memory, and a solve accurate to about 1e-7, enough
+    for a preconditioner inside ``fgmres``.
     """
 
-    def __init__(self, problem, a=1.0, b=0.0, extra=()):
+    def __init__(self, problem, a=1.0, b=0.0, extra=(), single=False):
         terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
-        self._factor(problem.line_u, terms)
+        self._factor(problem.line_u, terms, single)
 
     @classmethod
-    def of_terms(cls, line_u, terms):
+    def of_terms(cls, line_u, terms, single=False):
         """The factorization of sum_i c_i K_i, terms = [(K_i, c_i), ...]."""
         out = cls.__new__(cls)
-        out._factor(line_u, terms)
+        out._factor(line_u, terms, single)
         return out
 
-    def _factor(self, line, terms):
+    def _factor(self, line, terms, single=False):
         from scipy.linalg import lu_factor, lu_solve
 
         self._lu_solve = lu_solve
+        self.dtype = dtype = np.complex64 if single else np.complex128
         self.n = n = terms[0][0].block_shape[1]
         self.blocks = [
             nodes[nodes < line.size]
@@ -109,6 +114,7 @@ class BlockLU:
         ]
         self.blocks = [nodes for nodes in self.blocks if nodes.size]
         self.lu, self.C, self.X = [], [], []
+        X = None  # the last X_e in double precision, for the next Schur complement
         for e, nodes in enumerate(self.blocks):
             m = nodes.size * n
             D = np.zeros((m, m), complex, order="F")
@@ -119,13 +125,14 @@ class BlockLU:
                 C = np.zeros((n, m), complex, order="F")
                 for K, c in terms:
                     K.add_dense_block(C, interface, nodes, c)
-                D -= C.T @ (self.X[-1][-n:] @ C)
-                self.C.append(C)
+                D -= C.T @ (X[-n:] @ C)
+                self.C.append(C.astype(dtype))
             lu = lu_factor(D, overwrite_a=True, check_finite=False)
             last = np.zeros((m, n), complex)
             last[-n:] = np.eye(n)
-            self.X.append(lu_solve(lu, last, check_finite=False))
-            self.lu.append(lu)
+            X = lu_solve(lu, last, check_finite=False)
+            self.X.append(X.astype(dtype, copy=False))
+            self.lu.append((lu[0].astype(dtype, copy=False), lu[1]))
 
     @property
     def memory(self):
@@ -141,7 +148,7 @@ class BlockLU:
         rhs = rhs.reshape(rhs.shape[0], -1)
         w = []
         for e, nodes in enumerate(self.blocks):
-            z = rhs[nodes[0] * n : (nodes[-1] + 1) * n].astype(complex)
+            z = rhs[nodes[0] * n : (nodes[-1] + 1) * n].astype(self.dtype)
             if e:
                 z -= self.C[e - 1].T @ w[-1][-n:]
             w.append(self._lu_solve(self.lu[e], z, check_finite=False))
@@ -201,9 +208,11 @@ class AdditiveSchwarz:
     decays over a length of order sqrt(dt), shorter than a patch. The dense blocks
     hold (p_u + 1) m rows, m the number of functions of a patch, so the memory per
     unknown is proportional to (p_u + 1) m: linear in the number of unknowns.
+    ``single=True`` stores them in single precision (``BlockLU``); the outer
+    iteration must then be ``fgmres``.
     """
 
-    def __init__(self, problem, a=1.0, b=0.0, extra=(), cells=2, overlap=1):
+    def __init__(self, problem, a=1.0, b=0.0, extra=(), cells=2, overlap=1, single=False):
         terms = [(problem.A, a), (problem.M, b)] + [(K, c) for c, K in extra]
         self.shape = problem.A.block_shape
         self.parts = []
@@ -211,7 +220,7 @@ class AdditiveSchwarz:
             local = [(KroneckerSum([(U, X[np.ix_(ext, ext)]) for U, X in K.terms]), c)
                      for K, c in terms]
             keep = np.isin(ext, core)
-            self.parts.append((ext, keep, BlockLU.of_terms(problem.line_u, local)))
+            self.parts.append((ext, keep, BlockLU.of_terms(problem.line_u, local, single)))
 
     @property
     def memory(self):
@@ -229,6 +238,52 @@ class AdditiveSchwarz:
             y = F.solve(R[:, ext].reshape(nu * ext.size, -1)).reshape(nu, ext.size, -1)
             out[:, ext[keep]] = y[:, keep]
         return out.reshape(shape)
+
+
+def fgmres(matvec, precondition, b, x0=None, tol=1e-12, restart=100, maxiter=50):
+    """Flexible GMRES, preconditioned from the right [saad1993]: x with S x = b.
+
+    Keeps z_k = P^-1 v_k and builds x from them, so x is accurate to ``tol`` even if
+    the preconditioner is inexact or changes (single precision, for instance); plain
+    right-preconditioned GMRES would end with one more application of P^-1 and keep
+    its rounding error. Every restart recomputes the true residual, and the iteration
+    stops when |b - S x| <= tol |b|. Returns (x, Arnoldi steps); raises if it fails.
+    """
+    b = np.asarray(b, complex)
+    nb = np.linalg.norm(b)
+    x = np.zeros_like(b) if x0 is None else np.array(x0, complex)
+    steps = 0
+    for _ in range(maxiter):
+        r = b - matvec(x)
+        beta = np.linalg.norm(r)
+        if beta <= tol * nb:
+            return x, steps
+        V = np.empty((restart + 1, b.size), complex)
+        Z = np.empty((restart, b.size), complex)
+        H = np.zeros((restart + 1, restart), complex)
+        g = np.zeros(restart + 1, complex)
+        g[0] = beta
+        V[0] = r / beta
+        for k in range(restart):
+            Z[k] = precondition(V[k])
+            w = matvec(Z[k])
+            for _ in range(2):  # classical Gram-Schmidt, repeated once for stability
+                h = V[: k + 1].conj() @ w
+                w -= h @ V[: k + 1]
+                H[: k + 1, k] += h
+            H[k + 1, k] = np.linalg.norm(w)
+            steps += 1
+            y = np.linalg.lstsq(H[: k + 2, : k + 1], g[: k + 2], rcond=None)[0]
+            residual = np.linalg.norm(H[: k + 2, : k + 1] @ y - g[: k + 2])
+            if residual <= 0.5 * tol * nb or H[k + 1, k] <= 1e-14 * beta:
+                break
+            V[k + 1] = w / H[k + 1, k]
+        x = x + y @ Z[: k + 1]
+    r = b - matvec(x)
+    if np.linalg.norm(r) <= tol * nb:
+        return x, steps
+    raise RuntimeError(f"fgmres: relative residual {np.linalg.norm(r) / nb:.1e} "
+                       f"after {steps} steps")
 
 
 @dataclass(frozen=True)

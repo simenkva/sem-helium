@@ -40,13 +40,12 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import numpy as np
-from scipy.sparse.linalg import LinearOperator, gmres
 
 from .body import BodyProblem, dipole_form
 from .lines import Line
 from .operators import HELIUM, System
 from .rotations import clebsch_gordan
-from .solver import BlockLU, solve
+from .solver import BlockLU, fgmres, solve
 
 
 def kappa(system):
@@ -222,8 +221,9 @@ class CrankNicolson:
     ``factor(block, a, b, extra)`` factors the field-free step matrix of one J,
     a A + b M + sum c_i K_i, and has a ``solve`` method: ``solver.BlockLU`` (exact,
     the default) or ``solver.AdditiveSchwarz`` (approximate, with far less memory).
-    GMRES is preconditioned from the right with it, so ``tol`` bounds the relative
-    residual of the step equations whatever the preconditioner.
+    Flexible GMRES (``solver.fgmres``) is preconditioned from the right with it, so
+    ``tol`` bounds the relative residual of the step equations whatever the
+    preconditioner, also one stored in single precision.
     """
 
     def __init__(self, problem, dt, tol=1e-12, factor=BlockLU):
@@ -252,25 +252,14 @@ class CrankNicolson:
             return p.H0(x) + (p.field_term(x, E, A) if (E or A) else 0)
 
         rhs = p.M(c) - h * H(c)
+        x0 = self._precondition(rhs)  # the field-free step
         if self.exact and not (E or A):
             self.iterations.append(0)
-            return self._precondition(rhs)
-        n = p.size
-        # Right preconditioning: S P^-1 y = rhs, x = P^-1 y.
-        op = LinearOperator(
-            (n, n), dtype=complex,
-            matvec=lambda y: (lambda x: p.M(x) + h * H(x))(self._precondition(y)))
-        count = [0]
-
-        def callback(_):
-            count[0] += 1
-
-        y, info = gmres(op, rhs, x0=rhs, rtol=self.tol, atol=0, restart=100, maxiter=50,
-                        callback=callback, callback_type="pr_norm")
-        if info:
-            raise RuntimeError(f"GMRES did not converge at t = {t} (info {info})")
-        self.iterations.append(count[0])
-        return self._precondition(y)
+            return x0
+        x, steps = fgmres(lambda x: p.M(x) + h * H(x), self._precondition, rhs, x0,
+                          tol=self.tol)
+        self.iterations.append(steps)
+        return x
 
     def run(self, c, pulse, t_end, observe=None, every=1):
         """Propagate from t = 0 to t_end; observe(t, c) is called every ``every`` steps."""

@@ -15,6 +15,14 @@ Stages:
                memory, time and GMRES iterations for one step matrix on four meshes,
                and the absorb run with eta = 1 repeated with it;
                writes figures/data/schwarz.json
+    single     the patches of the schwarz stage stored in single precision, with flexible
+               GMRES: memory, iterations and the absorb run;
+               writes figures/data/single.json
+    strongfield
+               GMRES iterations of the Crank-Nicolson step at the peak of an 800 nm
+               field of 1e14 and 4e14 W/cm^2, both gauges, J_max = 2, 4, 8, K_max = 2,
+               with patches of one and two cells stored in single precision;
+               writes figures/data/strongfield.json
 
 Usage: python scripts/propagate.py [stage ...]
 """
@@ -34,8 +42,7 @@ from helium_sem import BodyProblem, Line, Problem  # noqa: E402
 from helium_sem.body import dipole_form  # noqa: E402
 from helium_sem.propagation import (  # noqa: E402
     Absorber, CrankNicolson, LaserProblem, Pulse, kappa)
-from helium_sem.solver import AdditiveSchwarz, BlockLU  # noqa: E402
-from scipy.sparse.linalg import gmres  # noqa: E402
+from helium_sem.solver import AdditiveSchwarz, BlockLU, fgmres  # noqa: E402
 
 DATA = ROOT / "figures" / "data"
 
@@ -169,14 +176,9 @@ def absorb():
 
 
 def _iterations(p, S, F, b, tol=1e-12):
-    """GMRES iterations, right-preconditioned with F, and the true relative residual."""
-    n = p.size
-    count = [0]
-    op = LinearOperator((n, n), matvec=lambda y: S(F.solve(y)), dtype=complex)
-    y, info = gmres(op, b, rtol=tol, atol=0, restart=200, maxiter=1,
-                    callback=lambda _: count.__setitem__(0, count[0] + 1), callback_type="pr_norm")
-    x = F.solve(y)
-    return count[0], float(np.linalg.norm(S(x) - b) / np.linalg.norm(b))
+    """Flexible GMRES iterations, right-preconditioned with F, and the true relative residual."""
+    x, count = fgmres(S, F.solve, b, tol=tol, restart=200, maxiter=1)
+    return count, float(np.linalg.norm(S(x) - b) / np.linalg.norm(b))
 
 
 def schwarz():
@@ -249,7 +251,133 @@ def schwarz():
     save("schwarz", dict(solve=rows, propagation=prop))
 
 
+def single():
+    """Patch factors in single precision against double, with flexible GMRES."""
+    import gc
+
+    dt, eta = 0.05, 1.0
+    rows = []
+    for pu, pv in ((3, 5), (4, 6), (5, 7)):
+        for J in (0, 1):
+            p = BodyProblem(*cap_mesh(pu, pv), J=J)
+            G = p.absorber(16.0, power=2)
+            b = np.random.default_rng(1).standard_normal(p.size) * (1 + 1j)
+            S = lambda x: p.M @ x + 0.5j * dt * (p.A @ x) + 0.5 * dt * eta * (G @ x)  # noqa: E731
+            for cells in (1, 2):
+                for precision in ("double", "single"):
+                    t = time.time()
+                    F = AdditiveSchwarz(p, 0.5j * dt, 1.0, [(0.5 * dt * eta, G)], cells=cells,
+                                        single=precision == "single")
+                    factor = time.time() - t
+                    t = time.time()
+                    its, res = _iterations(p, S, F, b)
+                    rows.append(dict(pu=pu, pv=pv, J=J, size=p.size, cells=cells,
+                                     precision=precision, memory=F.memory, iterations=its,
+                                     residual=res, factor_seconds=factor,
+                                     solve_seconds=time.time() - t))
+                    print(rows[-1], flush=True)
+                    del F
+                    gc.collect()
+            save("single", dict(solve=rows))
+
+    # The absorb run with eta = 1 and patches of two cells, now in single precision.
+    lu, lv = cap_mesh(3, 5)
+    pulse = Pulse(A0=0.01 / 1.3, omega=1.3, T=30.0)
+    lp = LaserProblem(lu, lv, J_max=1, absorber=Absorber(16.0, 1.0))
+    c0, E0 = lp.ground_state(shift=-2.95)
+    t = time.time()
+    cn = CrankNicolson(lp, 0.1, factor=lambda *a: AdditiveSchwarz(*a, cells=2, single=True))
+    factor = time.time() - t
+
+    def observe(time_, c):
+        return dict(t=time_, norm=lp.norm2(c))
+
+    t = time.time()
+    c, history = cn.run(c0, pulse, 90.0, observe, 10)
+    its = np.array(cn.iterations)
+    prop = dict(size=lp.size, factor_seconds=factor, step_seconds=(time.time() - t) / its.size,
+                memory=sum(F.memory for F in cn.factors), iterations_mean=float(its.mean()),
+                iterations_max=int(its.max()), history=history)
+    print({k: v for k, v in prop.items() if k != "history"}, history[-1], flush=True)
+    save("single", dict(solve=rows, propagation=prop))
+
+
+STRONG_V = (0, 0.3, 1.5) + tuple(range(4, 49, 4))  # 48 bohr, three quiver amplitudes
+STRONG_U = (0, 0.5, 2, 5, 10)
+STRONG_ABSORBER = 40.0
+
+
+def strongfield():
+    """GMRES iterations of the step matrix at the peak of a strong 800 nm field.
+
+    The patches are block diagonal in J and leave out the field, which couples J to
+    J +- 1. The step matrix M + (dt/2) eta Gamma + i (dt/2) (A + field) is taken at the
+    peak of the field: E = E0, A = 0 in the length gauge, A = A0 = E0/omega in the
+    velocity gauge. Random right-hand side, relative residual 1e-12.
+    """
+    import gc
+
+    omega = 45.5634 / 800  # 800 nm
+    E0 = np.sqrt(1e14 / 3.50945e16)  # 1e14 W/cm^2
+    lu, lv = Line(STRONG_U, (3,) * (len(STRONG_U) - 1)), Line(STRONG_V, (5,) * (len(STRONG_V) - 1))
+    absorber = Absorber(STRONG_ABSORBER, 1.0)
+    top = {g: LaserProblem(lu, lv, J_max=8, K_max=2, gauge=g, absorber=absorber)
+           for g in ("length", "velocity")}
+    blocks, gammas = top["length"].blocks, top["length"].absorbers
+    top["velocity"].__dict__.update(blocks=blocks, absorbers=gammas)
+    couplings = {g: lp.couplings for g, lp in top.items()}
+    out = dict(E0=E0, omega=omega, A0=E0 / omega, v_max=STRONG_V[-1], absorber=STRONG_ABSORBER,
+               pu=3, pv=5, K_max=2, rows=[])
+    for dt, cells_list, J_list in ((0.05, (1, 2), (2, 4, 8)), (0.02, (1,), (8,))):
+        for cells in cells_list:
+            factors, memory, seconds = [], [], []
+            for J, p in enumerate(blocks):
+                if J > max(j for j in J_list if cells == 1 or j <= 4):
+                    break
+                t = time.time()
+                factors.append(AdditiveSchwarz(p, 0.5j * dt, 1.0, [(0.5 * dt * absorber.eta, gammas[J])],
+                                               cells=cells, single=True))
+                memory.append(factors[-1].memory)
+                seconds.append(time.time() - t)
+            for J_max in J_list:
+                if J_max >= len(factors):
+                    continue
+                size = sum(p.size for p in blocks[: J_max + 1])
+                b = np.array([1, 1j]) @ np.random.default_rng(0).standard_normal((2, size))
+                for gauge in ("length", "velocity"):
+                    lp = LaserProblem(lu, lv, J_max=J_max, K_max=2, gauge=gauge, absorber=absorber)
+                    lp.__dict__.update(blocks=blocks[: J_max + 1], absorbers=gammas[: J_max + 1],
+                                       couplings={J: c for J, c in couplings[gauge].items() if J < J_max})
+
+                    def precondition(r):
+                        x = np.empty_like(r)
+                        for J in range(J_max + 1):
+                            x[lp.offsets[J] : lp.offsets[J + 1]] = factors[J].solve(lp.part(r, J))
+                        return x
+
+                    for scale in ((0.0, 1.0, 2.0) if gauge == "length" else (1.0, 2.0)):
+                        E, A = (scale * E0, 0.0) if gauge == "length" else (0.0, scale * E0 / omega)
+
+                        def S(x):
+                            return lp.M(x) + 0.5j * dt * (lp.H0(x) + lp.field_term(x, E, A))
+
+                        t = time.time()
+                        x, count = fgmres(S, precondition, b, tol=1e-12, restart=200, maxiter=1)
+                        row = dict(dt=dt, cells=cells, J_max=J_max, gauge=gauge, scale=scale,
+                                   size=lp.size, iterations=count,
+                                   residual=float(np.linalg.norm(S(x) - b) / np.linalg.norm(b)),
+                                   seconds=time.time() - t,
+                                   memory_GB=sum(memory[: J_max + 1]) / 1e9,
+                                   factor_seconds=sum(seconds[: J_max + 1]))
+                        out["rows"].append(row)
+                        print(row, flush=True)
+                        save("strongfield", out)
+            del factors
+            gc.collect()
+
+
 STAGES = dict(stiffness=stiffness, weak=weak, resonance=resonance, absorb=absorb,
+              strongfield=strongfield, single=single,
               schwarz=schwarz)
 
 if __name__ == "__main__":

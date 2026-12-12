@@ -7,7 +7,7 @@ from helium_sem import Line
 from helium_sem.body import BodyProblem, _mul, dipole_form
 from helium_sem.operators import distance_polynomials, weight_and_potential
 from helium_sem.propagation import Absorber, CrankNicolson, LaserProblem, Pulse, kappa
-from helium_sem.solver import AdditiveSchwarz, BlockLU, vw_patches
+from helium_sem.solver import AdditiveSchwarz, BlockLU, fgmres, vw_patches
 
 
 def tiny():
@@ -137,7 +137,35 @@ def test_schwarz_propagation_agrees_with_block_lu():
     exact = CrankNicolson(lp, 0.1, tol=1e-12)
     patches = CrankNicolson(lp, 0.1, tol=1e-12,
                             factor=lambda *a: AdditiveSchwarz(*a, cells=2, overlap=1))
+    single = CrankNicolson(lp, 0.1, tol=1e-12,
+                           factor=lambda *a: AdditiveSchwarz(*a, cells=2, single=True))
     a, _ = exact.run(c0, pulse, 4.0)
     b, _ = patches.run(c0, pulse, 4.0)
+    c, _ = single.run(c0, pulse, 4.0)
     assert np.sqrt(lp.norm2(a - b)) < 1e-10  # the M norm, in which |c| = 1
+    assert np.sqrt(lp.norm2(a - c)) < 1e-10  # single-precision factors, same step
     assert max(patches.iterations) < 30
+    assert single.iterations == patches.iterations
+
+
+def test_single_precision_block_lu():
+    """Half the memory; a solve accurate to single precision."""
+    p = BodyProblem(*tiny(), J=1)
+    double, single = BlockLU(p, 0.05j, 1.0), BlockLU(p, 0.05j, 1.0, single=True)
+    b = np.random.default_rng(0).standard_normal(p.size) + 0j
+    x, y = double.solve(b), single.solve(b)
+    assert single.memory < 0.51 * double.memory
+    assert 1e-12 < np.linalg.norm(x - y) / np.linalg.norm(x) < 1e-5
+
+
+def test_fgmres_with_an_inexact_preconditioner():
+    """The answer is as accurate as tol, not as the preconditioner."""
+    rng = np.random.default_rng(1)
+    n = 300
+    S = np.eye(n) + 0.3 * rng.standard_normal((n, n)) / np.sqrt(n) + 0.2j * np.diag(rng.random(n))
+    P = np.linalg.inv(S + 0.05 * rng.standard_normal((n, n)) / np.sqrt(n)).astype(np.complex64)
+    b = rng.standard_normal(n) + 0j
+    x, steps = fgmres(lambda x: S @ x, lambda r: (P @ r.astype(np.complex64)).astype(complex),
+                      b, tol=1e-13, restart=10)
+    assert np.linalg.norm(S @ x - b) <= 1e-13 * np.linalg.norm(b)
+    assert steps < 40
