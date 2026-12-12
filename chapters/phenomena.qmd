@@ -1,13 +1,13 @@
 # Target phenomena {#sec-phenomena}
 
-Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes five of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Three pieces are in place:
+Helium in a laser field is the benchmark for electron correlation in real time. Its processes are simple enough to be computed from first principles and rich enough that approximate theories disagree. This chapter describes five of them, what each demands from the method of @sec-laser, and which quantities a calculation should deliver. None of them has been computed with the present code yet. Four pieces are in place:
 
 - a propagation in weak fields with a few $J$, in both gauges (@sec-laser-propagation);
 - an absorbing boundary;
 - resonance positions and widths (@sec-laser-cap);
 - a preconditioner for the time step whose memory grows linearly with the mesh (@sec-laser-schwarz).
 
-What limits the size of a calculation today is still memory. For the time step the patches of @sec-laser-schwarz need about 60 kB per unknown instead of a dense factorization that grows as the square of the mesh. The resonances and the driven equations still use the exact factorization (@sec-laser-grid).
+What limits the size of a calculation today is still memory. For the time step the patches of @sec-laser-schwarz need about 60 kB per unknown instead of a dense factorization that grows as the square of the mesh. The resonances and the driven equations still use the exact factorization (@sec-laser-grid). Everything in this chapter beyond the resonances of @sec-laser-cap is meant for a compute node with several hundred GB of memory, not a workstation.
 
 | Process | Field | Correlation enters through | Hardest requirement |
 |:--|:--|:--|:--|
@@ -25,7 +25,7 @@ An intense infrared field tunnels an electron out of the atom, accelerates it, a
 
 Most theory treats only one active electron. In helium the second electron is tightly bound, and the single-active-electron picture works well for the plateau. Correlation shows up in the details: the polarization of the bound electron by the field and by the returning electron, excitation of the ion during recombination, and the contribution of doubly excited states. A full two-electron calculation tests where the simple picture fails.
 
-**What the method must provide.** A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with $v$ and $w$ reaching a few quiver amplitudes and $J$ up to some tens (@tbl-laser-scales, @tbl-laser-angular). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. Since $r_{12}$ is a coordinate, the electron–electron cusp is resolved (@sec-eigen-cusps), and the energy exchange with the bound electron at return is computed without a model potential. The cost is set by the extent and the number of $J$; @sec-laser-grid estimates $10^7$ unknowns at $10^{14}\,\mathrm{W/cm^2}$, beyond the present factorization.
+**What the method must provide.** A propagation over several optical cycles, about 110 atomic units of time each at 800 nm, with $v$ and $w$ reaching a few quiver amplitudes and $J$ up to some tens (@tbl-laser-scales, @tbl-laser-angular). In the octant, the returning electron travels along the single-ionization tubes. The bound electron lives in the cross-section of the tube, where the mesh is as fine as for the eigenstates. Since $r_{12}$ is a coordinate, the electron–electron cusp is resolved (@sec-eigen-cusps), and the energy exchange with the bound electron at return is computed without a model potential. The cost is set by the extent and the number of $J$; @sec-laser-grid estimates $10^7$ unknowns at $10^{14}\,\mathrm{W/cm^2}$, far beyond the exact factorization. With the patches of @sec-laser-schwarz the time step needs about 600 GB, one compute node. The iteration counts there are measured without a field. In a strong field the coupling between the values of $J$, which the patches leave out, may raise them; that is the first thing to measure.
 
 **Observable.** The harmonic spectrum is the squared Fourier transform of the dipole acceleration, computed with @eq-discrete-ehrenfest. Comparing length, velocity, and acceleration forms tests convergence.
 
@@ -90,7 +90,7 @@ Below each threshold $\mathrm{He}^+(n\ge2)$ lie doubly excited states, such as $
 
 **What the method must provide.** $J\le3$, where the solid harmonics and the body frame with all $K$ are both exact (@tbl-laser-angular). Resonance positions and widths are complex eigenvalues of the Hamiltonian with complex scaling or a complex absorbing potential, found with the shift-invert solver of @sec-solver at a complex shift. This is the natural next test after the bound states: the widths are small, $10^{-4}$ to $10^{-2}\,E_\mathrm h$, and sensitive to the correlated wavefunction near the nucleus. @sec-laser-cap does this with an absorbing potential for the two lowest $^1S^e$ resonances, at 32 000 unknowns and 6 GB.
 
-The $2s2p\,{}^1P$ resonance, the one seen in photoabsorption, has $J=1$ and two components, $K=0$ and 1. That doubles the unknowns per node in $u$ and quadruples the memory of the factorization, beyond 16 GB on the same mesh. The propagation that attosecond spectroscopy needs is in place, with a few $J$, both gauges, and an absorber (@sec-laser-propagation, @sec-laser-cap). It has been run only in weak fields so far.
+The $2s2p\,{}^1P$ resonance, the one seen in photoabsorption, has $J=1$ and two components, $K=0$ and 1. That doubles the unknowns per node in $u$ and quadruples the memory of the factorization, beyond 16 GB on the same mesh: too much for a workstation, but a small part of one compute node. The propagation that attosecond spectroscopy needs is in place, with a few $J$, both gauges, and an absorber (@sec-laser-propagation, @sec-laser-cap). It has been run only in weak fields so far.
 
 ## A path through the targets
 
@@ -98,9 +98,9 @@ The processes form a natural sequence of increasing difficulty, each reusing the
 
 1. **Bound states and dipole couplings.** Done; @sec-eigenstates.
 2. **Resonances**: positions and widths of $2s^2\,{}^1S$ and $2s2p\,{}^1P$. This tests the absorbing boundary on known numbers. Done for $2s^2$ and $2p^2\,{}^1S$ with a complex absorbing potential (@sec-laser-cap); $2s2p\,{}^1P$ and complex scaling remain.
-3. **A preconditioner that keeps the Kronecker structure**, so that the time step and the driven equations no longer hold dense blocks. Started: for the time step, patches in $(v,w)$ that are exact in $u$ converge in 8 to 21 GMRES iterations on every mesh tried, with memory linear in the unknowns (@sec-laser-schwarz). Open: cheaper solves inside the patches, and the equations at a real energy, where the same patches need 35 to 72 iterations already on a small mesh. $2s2p\,{}^1P$ needs one of the two on a workstation.
+3. **A preconditioner that keeps the Kronecker structure**, so that the time step and the driven equations no longer hold dense blocks. Started: for the time step, patches in $(v,w)$ that are exact in $u$ converge in 8 to 21 GMRES iterations on every mesh tried, with memory linear in the unknowns (@sec-laser-schwarz). Open: cheaper solves inside the patches, and the equations at a real energy, where the same patches need 35 to 72 iterations already on a small mesh. $2s2p\,{}^1P$ needs one of the two on a workstation; on a compute node the exact factorization suffices.
 4. **Two-photon double ionization** from @eq-driven, with the absorber in all three coordinates, compared with the published cross sections.
 5. **Propagation with a few $J$**: attosecond transient absorption of the $2s2p$ resonance. The propagation with an absorber exists and has been tested in weak fields (@sec-laser-propagation, @sec-laser-cap).
-6. **The body frame with $|K|\le K_\mathrm{max}$** and high-harmonic generation at 800 nm.
+6. **High-harmonic generation at 800 nm**, in the body frame with $|K|\le K_\mathrm{max}$. The truncation is implemented in the propagation (@sec-laser-propagation), and with the patches of step 3 the time step fits one compute node; tens of $J$ in a strong field have not been run.
 7. **Double-electron recombination** at 400 nm, the single-atom spectrum behind @wang2026 (@sec-phenomena-der). It needs the double continuum of step 4 and the strong field of step 6, on a GPU node.
 8. **Nonsequential double ionization.**
